@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.repository }}-${{ github.ref }}
@@ -167,6 +167,15 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
           mkdir -p app/build/outputs/apk/verified
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/app-release-standalone.apk
+
+      - name: Publish direct APK download (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}-${{ github.run_attempt }}
+          name: Android APK ${{ github.run_number }}
+          prerelease: true
+          draft: false
+          files: expo-app/android/app/build/outputs/apk/verified/app-release-standalone.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
