@@ -36,3 +36,15 @@ export function showContactOptions(rawPhone: string): void {
     { text: "إلغاء", style: "cancel" },
   ]);
 }
+
+/** Opens the native phone dialer directly for a clear one-tap call action. */
+export function callMamnoonPhone(rawPhone: string): void {
+  const normalized = normalizePhone(rawPhone);
+  if (!isValidPhone(normalized)) {
+    Alert.alert("تعذر الاتصال", "رقم الهاتف غير صالح أو غير متوفر.");
+    return;
+  }
+  void Linking.openURL(`tel:${normalized}`).catch(() => {
+    Alert.alert("تعذر الاتصال", "لم نتمكن من فتح تطبيق الهاتف على هذا الجهاز.");
+  });
+}
