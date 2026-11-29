@@ -135,7 +135,7 @@ check("Android button pressed and disabled states", nativeButton.includes("press
 
 check("Android shared action button uses web size scale", nativeButton.includes("export function ActionButton") && nativeButton.includes("actionDefault: { minHeight: 50") && nativeButton.includes("actionSmall: { minHeight: 44") && nativeButton.includes("actionLarge: { minHeight: 58"));
 check("Android admin primary actions use shared minimum height", nativeAdmin.includes("supportButton: { minHeight: 40") && nativeAdmin.includes("reportAction: { minHeight: 36") && nativeAdmin.includes("inboxOpen: { minHeight: 36"));
-check("Android request actions use consistent heights", nativeRequestDetail.includes("actionBtn: { flex: 1, minHeight: 40") && nativeRequestDetail.includes("navigationButton: { minHeight: 45") && nativeRequestDetail.includes("personQuickButton: { minHeight: 36"));
+check("Android request actions use consistent heights", nativeRequestDetail.includes("actionBtn: { flex: 1, minHeight: 40") && nativeRequestDetail.includes("navigationButton: { minHeight: 45") && nativeRequestDetail.includes("personQuickButton: { minHeight: 44"));
 
 check("Web Tajawal font token", css.includes('--font-sans: "Tajawal"'));
 check("Web 112.5% root type scale", /html\s*\{[^}]*font-size:\s*112\.5%/s.test(css));
