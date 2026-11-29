@@ -1903,10 +1903,20 @@ export default function RequestDetail() {
               <Text style={styles.personName}>{otherProfile.full_name || "مستخدم"}</Text>
               {!!otherProfile.phone && <Text style={styles.personPhone}>{otherProfile.phone}</Text>}
               <View style={styles.personQuickActions}>
-                {!!otherProfile.phone && <TouchableOpacity style={styles.personQuickButton} onPress={() => showContactOptions(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>اتصال</Text></TouchableOpacity>}
-                {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity style={styles.personQuickButton} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
+                {!!otherProfile.phone && <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={[styles.personQuickButton, styles.personCallButton]} onPress={() => showContactOptions(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>📞 اتصال هاتفي</Text></TouchableOpacity>}
+                {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="فتح المحادثة" style={[styles.personQuickButton, styles.personChatButton]} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>💬 المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
               </View>
-              <Text style={styles.personRole}>{isCustomer ? "مقدم الخدمة" : "الزبون"}</Text>
+              <Text style={styles.personRole}>{isCustomer ? (request.type === "taxi" ? "السائق" : "مقدم الخدمة") : "الزبون"}</Text>
+              {isCustomer && request.type === "taxi" && vehicleDetails && (
+                <View style={styles.vehicleIdentityCard}>
+                  <Text style={styles.vehicleIdentityTitle}>معلومات المركبة</Text>
+                  <Text style={styles.vehicleIdentityText}>
+                    {[vehicleDetails.vehicle_make, vehicleDetails.vehicle_model, vehicleDetails.vehicle_year].filter(Boolean).join(" ") || (request.vehicle_category === "large" ? "سيارة كبيرة" : "سيارة أجرة")}
+                    {vehicleDetails.vehicle_color ? ` · اللون ${vehicleDetails.vehicle_color}` : ""}
+                  </Text>
+                  {!!vehicleDetails.vehicle_plate && <Text style={styles.vehicleIdentityPlate}>رقم اللوحة: {vehicleDetails.vehicle_plate}</Text>}
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -2538,9 +2548,15 @@ const styles = StyleSheet.create({
   personName: { color: palette.ink, fontSize: 15, fontWeight: "900" },
   personPhone: { color: palette.muted, fontSize: 12, marginTop: 3 },
   personRole: { color: palette.brand, fontSize: 11, fontWeight: "900", marginTop: 3 },
-  personQuickActions: { flexDirection: "row", gap: 7, marginTop: 7 },
-  personQuickButton: { minHeight: 36, borderRadius: 16, backgroundColor: palette.brandSoft, paddingHorizontal: 12, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
-  personQuickButtonText: { color: palette.brand, fontWeight: "900", fontSize: 11 },
+  personQuickActions: { flexDirection: "row", gap: 9, marginTop: 10, flexWrap: "wrap" },
+  personQuickButton: { minHeight: 44, minWidth: 118, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center", elevation: 2 },
+  personCallButton: { backgroundColor: "#168653" },
+  personChatButton: { backgroundColor: palette.brand },
+  personQuickButtonText: { color: "#FFFFFF", fontWeight: "900", fontSize: 13 },
+  vehicleIdentityCard: { marginTop: 9, padding: 10, borderRadius: 11, backgroundColor: "#F1F6FA", borderWidth: 1, borderColor: "#D8E4EE", gap: 3 },
+  vehicleIdentityTitle: { color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" },
+  vehicleIdentityText: { color: palette.ink, fontSize: 12, fontWeight: "800", textAlign: "right" },
+  vehicleIdentityPlate: { color: palette.muted, fontSize: 11, textAlign: "right" },
   infoCard: { backgroundColor: palette.surface, borderRadius: radius.lg, padding: 17, margin: 16, borderWidth: 1, borderColor: palette.line },
   taxiInfoCard: { padding: 9, marginTop: 8, marginBottom: 8 },
   vehicleDetailsText: { fontSize: 11, color: palette.muted, marginTop: 3, textAlign: "right" },
