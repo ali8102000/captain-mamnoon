@@ -61,7 +61,12 @@ export function useCompanyBranding() {
         logoUrl: data.company_logo_url || null,
         welcomeMessage: data.welcome_message || DEFAULT_BRANDING.welcomeMessage,
         welcomeVisualUrl: (Array.isArray(data.company_welcome_visual_targets) ? data.company_welcome_visual_targets : ["customer","worker","driver","large_driver"]).includes(APP_VARIANT) ? data.company_welcome_visual_url || null : null,
-        splashScreenUrl: (Array.isArray(data.company_splash_screen_targets) ? data.company_splash_screen_targets : ["customer","worker","driver","large_driver"]).includes(APP_VARIANT) ? data.company_splash_screen_url || null : null,
+         splashScreenUrl: ({
+          customer: data.company_splash_customer_url,
+          driver: data.company_splash_captain_url,
+          worker: data.company_splash_usta_url,
+          large_driver: data.company_splash_naqil_url,
+        } as Record<string, string | null | undefined>)[APP_VARIANT] || null,
         splashScreenTargets: Array.isArray(data.company_splash_screen_targets) ? data.company_splash_screen_targets : ["customer","worker","driver","large_driver"],
         welcomeVisualAnimated: data.company_welcome_visual_animated === true,
         welcomeVisualSizePx: Number.isInteger(data.company_welcome_visual_size_px) ? Math.max(80, Math.min(320, data.company_welcome_visual_size_px)) : 180,
@@ -78,7 +83,7 @@ export function useCompanyBranding() {
     };
     void (supabase as any)
       .from("company_settings")
-      .select("company_name,company_logo_url,welcome_message,company_welcome_visual_url,company_welcome_visual_targets,company_welcome_visual_animated,company_welcome_visual_size_px,company_splash_screen_url,company_splash_screen_targets,home_visual_url,home_visual_animated,home_visual_enabled,home_visual_size_px,home_visual_width_px,home_visual_height_px,home_visual_position,home_visual_link_url")
+      .select("company_name,company_logo_url,welcome_message,company_welcome_visual_url,company_welcome_visual_targets,company_welcome_visual_animated,company_welcome_visual_size_px,company_splash_screen_url,company_splash_screen_targets,company_splash_customer_url,company_splash_captain_url,company_splash_usta_url,company_splash_naqil_url,home_visual_url,home_visual_animated,home_visual_enabled,home_visual_size_px,home_visual_width_px,home_visual_height_px,home_visual_position,home_visual_link_url")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data, error }: any) => {
