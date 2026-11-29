@@ -22,6 +22,18 @@ export const isSupabaseConfigured = Boolean(
 const supabaseUrl = configuredUrl || "https://missing-config.invalid";
 const supabaseAnonKey = configuredPublishableKey || "missing-publishable-key";
 
+// Supabase's original default key was used before the native chunked adapter
+// introduced mamnoon-auth-session-v1. Read it once so upgrades keep existing
+// signed-in users instead of sending them back to the login screen.
+const legacyAuthStorageKey = (() => {
+  try {
+    const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
+    return projectRef ? `sb-${projectRef}-auth-token` : "";
+  } catch {
+    return "";
+  }
+})();
+
 // Expo SecureStore rejects empty keys and characters outside [A-Za-z0-9._-].
 // Use a stable, explicit Supabase auth storage key below and defensively
 // normalize any key supplied by auth-js before it reaches the native module.
@@ -64,9 +76,15 @@ const storageAdapter =
           const safeKey = secureStorageKey(key);
           const rawManifest = await SecureStore.getItemAsync(manifestKey(safeKey));
           if (!rawManifest) {
-            // Backward compatibility with sessions written by the previous
-            // single-value adapter. The next refresh will migrate it to chunks.
-            return SecureStore.getItemAsync(safeKey);
+            // First check the current single-value key, then the original
+            // Supabase default key used by app versions before the explicit
+            // mamnoon-auth-session-v1 key was introduced.
+            const currentValue = await SecureStore.getItemAsync(safeKey);
+            if (currentValue !== null) return currentValue;
+            if (legacyAuthStorageKey && legacyAuthStorageKey !== safeKey) {
+              return SecureStore.getItemAsync(legacyAuthStorageKey);
+            }
+            return null;
           }
 
           let manifest: SecureManifest;
@@ -140,8 +158,13 @@ const storageAdapter =
           // has been committed successfully. Cleanup must not undo a committed
           // token rotation if the platform refuses to delete the old key.
           await SecureStore.deleteItemAsync(safeKey).catch((error) => {
-            console.warn("[auth] Could not clean the legacy secure session key:", error);
+            console.warn("[auth] Could not clean the previous secure session key:", error);
           });
+          if (legacyAuthStorageKey && legacyAuthStorageKey !== safeKey) {
+            await SecureStore.deleteItemAsync(legacyAuthStorageKey).catch((error) => {
+              console.warn("[auth] Could not clean the original Supabase session key:", error);
+            });
+          }
         },
 
         async removeItem(key: string): Promise<void> {
@@ -171,6 +194,9 @@ const storageAdapter =
           await Promise.all([
             SecureStore.deleteItemAsync(manifestName),
             SecureStore.deleteItemAsync(safeKey),
+            ...(legacyAuthStorageKey && legacyAuthStorageKey !== safeKey
+              ? [SecureStore.deleteItemAsync(legacyAuthStorageKey)]
+              : []),
           ]);
         },
       };
