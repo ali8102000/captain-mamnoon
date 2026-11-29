@@ -17,6 +17,10 @@ export default function CompanySettingsScreen() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoAsset, setLogoAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [welcomeVisualUrl, setWelcomeVisualUrl] = useState<string | null>(null);
+  const [splashScreenUrl, setSplashScreenUrl] = useState<string | null>(null);
+  const [splashScreenAsset, setSplashScreenAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [splashScreenTargets, setSplashScreenTargets] = useState<string[]>(["customer","worker","driver","large_driver"]);
+  const [removeSplashScreen, setRemoveSplashScreen] = useState(false);
   const [welcomeVisualTargets, setWelcomeVisualTargets] = useState<string[]>(["customer","worker","driver","large_driver"]);
   const [welcomeVisualAsset, setWelcomeVisualAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [welcomeVisualAnimated, setWelcomeVisualAnimated] = useState(false);
@@ -43,7 +47,7 @@ export default function CompanySettingsScreen() {
       try {
         const [{ data: owner, error: permissionError }, { data, error }] = await Promise.all([
           supabase.rpc("is_super_admin", { p_user_id: user.id }),
-          (supabase as any).from("company_settings").select("company_name,company_logo_url,welcome_message,company_welcome_visual_url,company_welcome_visual_targets,company_welcome_visual_animated,company_welcome_visual_size_px,home_visual_url,home_visual_animated,home_visual_enabled,home_visual_size_px").eq("id",1).maybeSingle(),
+          (supabase as any).from("company_settings").select("company_name,company_logo_url,welcome_message,company_welcome_visual_url,company_welcome_visual_targets,company_welcome_visual_animated,company_welcome_visual_size_px,company_splash_screen_url,company_splash_screen_targets,home_visual_url,home_visual_animated,home_visual_enabled,home_visual_size_px").eq("id",1).maybeSingle(),
         ]);
         if (!active) return;
         setAllowed(!permissionError && owner === true);
@@ -52,6 +56,8 @@ export default function CompanySettingsScreen() {
         setLogoUrl(data?.company_logo_url || branding.logoUrl);
         setWelcome(data?.welcome_message || branding.welcomeMessage);
         setWelcomeVisualUrl(data?.company_welcome_visual_url || branding.welcomeVisualUrl);
+        setSplashScreenUrl(data?.company_splash_screen_url || null);
+        setSplashScreenTargets(Array.isArray(data?.company_splash_screen_targets) && data.company_splash_screen_targets.length ? data.company_splash_screen_targets : ["customer","worker","driver","large_driver"]);
         setWelcomeVisualTargets(Array.isArray(data?.company_welcome_visual_targets) && data.company_welcome_visual_targets.length ? data.company_welcome_visual_targets : ["customer","worker","driver","large_driver"]);
         setWelcomeVisualAnimated(data?.company_welcome_visual_animated === true);
         setWelcomeVisualSizePx(Number.isInteger(data?.company_welcome_visual_size_px) ? Math.max(80, Math.min(320, data.company_welcome_visual_size_px)) : 180);
@@ -82,6 +88,13 @@ export default function CompanySettingsScreen() {
     if (!permission.granted) { Alert.alert("إذن الصور مطلوب", "اسمح للتطبيق بالوصول إلى الصور حتى تختار صورة البداية."); return; }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 1 });
     if (!result.canceled && result.assets[0]) { setWelcomeVisualAsset(result.assets[0]); setRemoveWelcomeVisual(false); }
+  }
+
+  async function chooseSplashScreen() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { Alert.alert("إذن الصور مطلوب", "اسمح للتطبيق بالوصول إلى الصور حتى تختار صورة الافتتاح."); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [9,16], quality: 0.9 });
+    if (!result.canceled && result.assets[0]) { setSplashScreenAsset(result.assets[0]); setRemoveSplashScreen(false); }
   }
 
   async function chooseHomeVisual() {
@@ -126,6 +139,18 @@ export default function CompanySettingsScreen() {
         if (visualUploadError) throw visualUploadError;
         nextWelcomeVisualUrl = supabase.storage.from("app-visuals").getPublicUrl(visualPath).data.publicUrl;
       }
+      let nextSplashScreenUrl = removeSplashScreen ? null : splashScreenUrl;
+      if (splashScreenAsset) {
+        if (!splashScreenAsset.mimeType?.startsWith("image/") || (splashScreenAsset.fileSize != null && splashScreenAsset.fileSize > 12 * 1024 * 1024)) throw new Error("اختار صورة افتتاح حجمها 12 ميغابايت أو أقل.");
+        const splashResponse = await fetch(splashScreenAsset.uri);
+        if (!splashResponse.ok) throw new Error("تعذر قراءة صورة الافتتاح المختارة.");
+        const splashBytes = await splashResponse.arrayBuffer();
+        const splashExt = (splashScreenAsset.mimeType?.split("/")[1] || "jpeg").replace(/[^a-z0-9]/gi,"").toLowerCase() || "jpg";
+        const splashPath = `company-branding/splash-${Date.now()}.${splashExt}`;
+        const { error: splashUploadError } = await supabase.storage.from("app-visuals").upload(splashPath, splashBytes, { upsert: false, contentType: splashScreenAsset.mimeType || "image/jpeg" });
+        if (splashUploadError) throw splashUploadError;
+        nextSplashScreenUrl = supabase.storage.from("app-visuals").getPublicUrl(splashPath).data.publicUrl;
+      }
       let nextHomeVisualUrl = removeHomeVisual ? null : homeVisualUrl;
       if (homeVisualAsset) {
         if (!homeVisualAsset.mimeType?.startsWith("image/") || (homeVisualAsset.fileSize != null && homeVisualAsset.fileSize > 12 * 1024 * 1024)) throw new Error("اختار GIF أو صورة للصفحة الرئيسية بحجم 12 ميغابايت أو أقل.");
@@ -137,10 +162,10 @@ export default function CompanySettingsScreen() {
       }
       const { error } = await (supabase as any).from("company_settings").upsert({
         id: 1, company_name: companyName, company_logo_url: nextLogoUrl,
-        welcome_message: message, company_welcome_visual_url: nextWelcomeVisualUrl, company_welcome_visual_targets: welcomeVisualTargets, company_welcome_visual_animated: welcomeVisualAnimated, company_welcome_visual_size_px: welcomeVisualSizePx, home_visual_url: nextHomeVisualUrl, home_visual_animated: homeVisualAnimated, home_visual_enabled: homeVisualEnabled, home_visual_size_px: homeVisualSizePx, home_visual_width_px: homeVisualWidthPx, home_visual_height_px: homeVisualHeightPx, home_visual_position: homeVisualPosition, home_visual_link_url: homeVisualLinkUrl.trim() || null, updated_by: user.id, updated_at: new Date().toISOString(),
+        welcome_message: message, company_welcome_visual_url: nextWelcomeVisualUrl, company_welcome_visual_targets: welcomeVisualTargets, company_splash_screen_url: nextSplashScreenUrl, company_splash_screen_targets: splashScreenTargets, company_welcome_visual_animated: welcomeVisualAnimated, company_welcome_visual_size_px: welcomeVisualSizePx, home_visual_url: nextHomeVisualUrl, home_visual_animated: homeVisualAnimated, home_visual_enabled: homeVisualEnabled, home_visual_size_px: homeVisualSizePx, home_visual_width_px: homeVisualWidthPx, home_visual_height_px: homeVisualHeightPx, home_visual_position: homeVisualPosition, home_visual_link_url: homeVisualLinkUrl.trim() || null, updated_by: user.id, updated_at: new Date().toISOString(),
       }, { onConflict: "id" });
       if (error) throw error;
-      if (welcomeVisualUrl && nextWelcomeVisualUrl !== welcomeVisualUrl) {
+      if (welcomeVisualUrl && nextWelcomeVisualUrl !== welcomeVisualUrl && nextSplashScreenUrl !== welcomeVisualUrl) {
         const marker = "/storage/v1/object/public/app-visuals/";
         const storedPath = welcomeVisualUrl.split(marker)[1]?.split("?")[0];
         if (storedPath) await supabase.storage.from("app-visuals").remove([decodeURIComponent(storedPath)]);
@@ -148,6 +173,8 @@ export default function CompanySettingsScreen() {
       setLogoUrl(nextLogoUrl);
       setLogoAsset(null);
       setWelcomeVisualUrl(nextWelcomeVisualUrl);
+      if (splashScreenUrl && nextSplashScreenUrl !== splashScreenUrl && nextWelcomeVisualUrl !== splashScreenUrl) { const marker = "/storage/v1/object/public/app-visuals/"; const oldPath = splashScreenUrl.split(marker)[1]?.split("?")[0]; if (oldPath) await supabase.storage.from("app-visuals").remove([decodeURIComponent(oldPath)]); }
+      setSplashScreenUrl(nextSplashScreenUrl); setSplashScreenAsset(null); setRemoveSplashScreen(false);
       setWelcomeVisualAsset(null);
       if (homeVisualUrl && nextHomeVisualUrl !== homeVisualUrl) { const marker = "/storage/v1/object/public/app-visuals/"; const oldPath = homeVisualUrl.split(marker)[1]?.split("?")[0]; if (oldPath) await supabase.storage.from("app-visuals").remove([decodeURIComponent(oldPath)]); }
       setHomeVisualUrl(nextHomeVisualUrl); setHomeVisualAsset(null); setRemoveHomeVisual(false);
@@ -178,9 +205,17 @@ export default function CompanySettingsScreen() {
         <Text style={s.label}>شعار الشركة</Text>
         <TouchableOpacity onPress={()=>void chooseLogo()} style={s.pickButton}><Text style={s.pickText}>{logoAsset ? "اختيار صورة أخرى" : logoUrl ? "تغيير صورة الشعار" : "اختيار صورة الشعار"}</Text></TouchableOpacity>
         {!!logoAsset && <Text style={s.muted}>الصورة الجديدة محددة وجاهزة للحفظ.</Text>}
-        <Text style={s.label}>صورة شاشة بداية التطبيق (تقبل GIF متحرك)</Text>
-        <Text style={s.label}>الفئات التي تظهر لها صورة الافتتاحية</Text>
-        <Text style={s.muted}>حدد فئة واحدة أو أكثر. الصورة تظهر فقط عند فتح التطبيق ولا تتغير أي شاشة بعد الدخول.</Text>
+        <Text style={s.label}>صورة الافتتاح الكبيرة (تظهر أول ما ينفتح التطبيق قبل تسجيل الدخول)</Text>
+        <Text style={s.muted}>هذه الصورة مستقلة تماماً عن صورة شاشة تسجيل الدخول. اختار صورة عمودية، وتظهر بملء الشاشة لمدة قصيرة ثم ينتقل التطبيق تلقائياً.</Text>
+        {(splashScreenAsset?.uri || (!removeSplashScreen && splashScreenUrl)) ? <Image source={{uri:splashScreenAsset?.uri || splashScreenUrl || undefined}} style={s.splashPreview} resizeMode="cover"/> : <View style={s.splashPreviewEmpty}><Text style={s.muted}>ماكو صورة افتتاح حالياً</Text></View>}
+        <Text style={s.label}>التطبيقات التي تظهر لها صورة الافتتاح</Text>
+        {([{value:"customer",label:"تطبيق الزبون والإدارة"},{value:"worker",label:"تطبيق الأسطة"},{value:"driver",label:"تطبيق الكابتن"},{value:"large_driver",label:"تطبيق الناقل"}] as const).map(option=><TouchableOpacity key={option.value} onPress={()=>setSplashScreenTargets(current=>current.includes(option.value)?current.filter(value=>value!==option.value):[...current,option.value])} style={s.animationToggle}><View style={[s.toggleDot,splashScreenTargets.includes(option.value)&&s.toggleDotOn]}/><Text style={s.pickText}>{option.label}</Text></TouchableOpacity>)}
+        <TouchableOpacity onPress={()=>void chooseSplashScreen()} style={s.pickButton}><Text style={s.pickText}>{splashScreenAsset ? "اختيار صورة افتتاح أخرى" : splashScreenUrl ? "تبديل صورة الافتتاح" : "اختيار صورة الافتتاح"}</Text></TouchableOpacity>
+        {!!splashScreenAsset && <TouchableOpacity onPress={()=>setSplashScreenAsset(null)} style={s.removeButton}><Text style={s.removeButtonText}>إلغاء الصورة المختارة</Text></TouchableOpacity>}
+        {!!splashScreenUrl && !removeSplashScreen && <TouchableOpacity onPress={()=>Alert.alert("حذف صورة الافتتاح","راح تختفي الصورة من أول فتح التطبيق بعد الحفظ، وتبقى صورة تسجيل الدخول كما هي. متأكد؟",[{text:"إلغاء",style:"cancel"},{text:"حذف",style:"destructive",onPress:()=>{setSplashScreenAsset(null);setRemoveSplashScreen(true);}}])} style={s.removeButton}><Text style={s.removeButtonText}>إلغاء صورة الافتتاح</Text></TouchableOpacity>}
+        <Text style={s.label}>صورة شاشة تسجيل الدخول (تقبل GIF متحرك)</Text>
+        <Text style={s.label}>الفئات التي تظهر لها صورة شاشة تسجيل الدخول</Text>
+        <Text style={s.muted}>حدد فئة واحدة أو أكثر. هذه الصورة تظهر في شاشة تسجيل الدخول فقط، ولا تؤثر على صورة الافتتاح الكبيرة.</Text>
         {([{value:"customer",label:"تطبيق الزبائن"},{value:"worker",label:"تطبيق الفني"},{value:"driver",label:"تطبيق التكسي"},{value:"large_driver",label:"تطبيق الناقل"}] as const).map(option=><TouchableOpacity key={option.value} onPress={()=>setWelcomeVisualTargets(current=>current.includes(option.value)?current.filter(value=>value!==option.value):[...current,option.value])} style={s.animationToggle}><View style={[s.toggleDot,welcomeVisualTargets.includes(option.value)&&s.toggleDotOn]}/><Text style={s.pickText}>{option.label}</Text></TouchableOpacity>)}
         <Text style={s.label}>الفئات التي تظهر لها صورة الافتتاحية</Text>
         <Text style={s.muted}>حدد فئة واحدة أو أكثر. الصورة تظهر فقط عند فتح التطبيق ولا تتغير أي شاشة بعد الدخول.</Text>
@@ -221,7 +256,8 @@ const s=StyleSheet.create({
   logo:{width:96,height:96,borderRadius:22,backgroundColor:"#fff"},fallback:{width:96,height:96,borderRadius:22,backgroundColor:palette.brand,alignItems:"center",justifyContent:"center"},
   fallbackText:{color:palette.white,fontSize:48,fontWeight:"900"},previewName:{color:palette.ink,fontSize:20,fontWeight:"900"},
   animationToggle:{minHeight:48,borderRadius:radius.md,borderWidth:1,borderColor:palette.line,backgroundColor:palette.canvas,flexDirection:"row",alignItems:"center",justifyContent:"flex-end",gap:10,padding:12},toggleDot:{width:18,height:18,borderRadius:9,borderWidth:2,borderColor:palette.muted},toggleDotOn:{backgroundColor:palette.gold,borderColor:palette.gold},
-  welcomeVisual:{borderRadius:24,backgroundColor:"#050B13",overflow:"hidden"},welcomeVisualEmpty:{borderRadius:24,backgroundColor:"#EAF0F4",alignItems:"center",justifyContent:"center"},
+  welcomeVisual:{borderRadius:24,backgroundColor:"#050B13",overflow:"hidden"},
+  splashPreview:{width:150,height:250,alignSelf:"center",borderRadius:18,backgroundColor:"#050B13"},splashPreviewEmpty:{width:150,height:250,alignSelf:"center",borderRadius:18,backgroundColor:"#EAF0F4",alignItems:"center",justifyContent:"center"},welcomeVisualEmpty:{borderRadius:24,backgroundColor:"#EAF0F4",alignItems:"center",justifyContent:"center"},
   removeButton:{minHeight:42,borderRadius:radius.md,borderWidth:1,borderColor:"#D96B6B",backgroundColor:"#FFF3F3",alignItems:"center",justifyContent:"center",padding:10},removeButtonText:{color:"#B42318",fontWeight:"900",fontSize:12},
   input:{minHeight:48,borderWidth:1,borderColor:palette.line,borderRadius:radius.md,paddingHorizontal:13,paddingVertical:10,color:palette.ink,backgroundColor:palette.canvas,fontSize:13},
   pickButton:{minHeight:46,backgroundColor:palette.brandSoft,borderRadius:radius.md,alignItems:"center",justifyContent:"center",padding:12,borderWidth:1,borderColor:palette.brand},
