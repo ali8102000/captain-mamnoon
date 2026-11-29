@@ -1,7 +1,6 @@
 import { Redirect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { Image as ExpoImage } from "expo-image";
 import { useAuth } from "@/lib/auth-context";
 import mamnoonLogo from "../assets/mamnoon-logo.png";
 import { useCompanyBranding } from "@/lib/company-branding";
@@ -12,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 
 export default function Index() {
   const { loading, session, roles } = useAuth();
-  const { companyName, logoUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, welcomeVisualSizePx, isLoaded: brandingLoaded } = useCompanyBranding();
+  const { companyName, logoUrl, welcomeMessage, welcomeVisualAnimated, splashScreenUrl, isLoaded: brandingLoaded } = useCompanyBranding();
   const [splashFinished, setSplashFinished] = useState(false);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState<boolean | null>(null);
   const shouldAnimateBranding = welcomeVisualAnimated && reduceMotionEnabled === false;
@@ -27,7 +26,6 @@ export default function Index() {
     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotionEnabled);
     return () => { active = false; subscription.remove(); };
   }, []);
-  const visualScale = useRef(new Animated.Value(1)).current;
   const logoScale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!shouldAnimateBranding) { logoScale.stopAnimation(); logoScale.setValue(1); return; }
@@ -38,21 +36,14 @@ export default function Index() {
     logoLoop.start();
     return () => logoLoop.stop();
   }, [shouldAnimateBranding, logoScale]);
-  useEffect(() => {
-    if (!shouldAnimateBranding || !welcomeVisualUrl) { visualScale.stopAnimation(); visualScale.setValue(1); return; }
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(visualScale, { toValue: 1.035, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(visualScale, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    loop.start();
-    return () => loop.stop();
-  }, [shouldAnimateBranding, welcomeVisualUrl, visualScale]);
   const [nextRoute, setNextRoute] = useState<"/select-governorate" | "/auth" | "/home" | "/admin/bootstrap" | null>(null);
 
   // Do not add an artificial splash delay; route as soon as auth is ready.
   useEffect(() => {
-    if (!loading) setSplashFinished(true);
-  }, [loading]);
+    if (loading || !brandingLoaded) return;
+    const timer = setTimeout(() => setSplashFinished(true), splashScreenUrl ? 2200 : 0);
+    return () => clearTimeout(timer);
+  }, [loading, brandingLoaded, splashScreenUrl]);
 
   useEffect(() => {
     if (loading || !brandingLoaded || !splashFinished || nextRoute) return;
@@ -78,14 +69,13 @@ export default function Index() {
   }, [loading, brandingLoaded, splashFinished, nextRoute, session?.user.id, roles]);
 
   if (loading || !brandingLoaded || !splashFinished || !nextRoute) {
-    if (welcomeVisualUrl) return <View style={styles.splash}><StatusBar hidden /><ImageBackground source={{ uri: welcomeVisualUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /></View>;
+    if (splashScreenUrl) return <View style={styles.splash}><StatusBar hidden /><ImageBackground source={{ uri: splashScreenUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /></View>;
     return (
       <View style={styles.center}>
         <Animated.View style={{ transform: [{ scale: logoScale }] }}>
           <Image source={logoUrl ? { uri: logoUrl } : mamnoonLogo} style={styles.logo} resizeMode="contain" />
         </Animated.View>
         <Text style={styles.brand}>أهلاً بك في {companyName}</Text>
-        {welcomeVisualUrl ? <Animated.View style={{ transform: [{ scale: visualScale }] }}><ExpoImage source={{ uri: welcomeVisualUrl }} style={[styles.welcomeVisual,{width:welcomeVisualSizePx,height:welcomeVisualSizePx}]} contentFit="cover" autoplay={reduceMotionEnabled === false} /></Animated.View> : null}
         <Text style={styles.tagline}>{welcomeMessage}</Text>
         {loading ? <ActivityIndicator size="small" color="#C99A35" style={styles.loader} /> : <View style={styles.loaderSpace} />}
       </View>
@@ -100,7 +90,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "transparent", padding: 24 },
   logo: { width: 164, height: 164, marginBottom: 14, borderRadius: 24, backgroundColor: "#FFFFFF" },
   brand: { color: "#17324D", fontSize: 27, fontWeight: "900", letterSpacing: 0.1, textAlign: "center", width: "100%", maxWidth: 340, lineHeight: 38, flexShrink: 1 },
-  welcomeVisual: { maxWidth: "100%", borderRadius: 24, marginTop: 14, backgroundColor: "#050B13", overflow: "hidden" },
   tagline: { color: "#526477", fontSize: 15, fontWeight: "700", marginTop: 12, width: "100%", maxWidth: 340, textAlign: "center", lineHeight: 27, flexWrap: "wrap", includeFontPadding: false },
   loader: { marginTop: 26 },
   loaderSpace: { height: 42 },
