@@ -1753,7 +1753,6 @@ export default function RequestDetail() {
                 ? Math.max(0.018, Math.abs(mapRouteTarget.longitude - mapRouteOrigin.longitude) * 1.6)
                 : 0.018,
             }}
-            showsUserLocation={request.type !== "taxi"}
             showsCompass
             showsTraffic
             toolbarEnabled={false}
@@ -1774,9 +1773,7 @@ export default function RequestDetail() {
                 })}
               </>
             )}
-            {providerRoutePoints.length > 1 && (
-              <Polyline coordinates={providerRoutePoints} strokeColor="#D6A43B" strokeWidth={5} geodesic />
-            )}
+            
             {request.type === "taxi" ? (
               <>
                 {request.pickup_lat != null && request.pickup_lng != null && (
@@ -2156,7 +2153,6 @@ export default function RequestDetail() {
                   latitudeDelta: 0.009,
                   longitudeDelta: 0.009,
                 }}
-                showsUserLocation={request.type !== "taxi"}
               >
                 {roadRoutePoints.length > 1 && (
                   <Polyline
@@ -2165,14 +2161,7 @@ export default function RequestDetail() {
                     strokeWidth={6}
                   />
                 )}
-                {providerRoutePoints.length > 1 && (
-                  <Polyline
-                    coordinates={providerRoutePoints}
-                    strokeColor="#D6A43B"
-                    strokeWidth={5}
-                    geodesic
-                  />
-                )}
+                
                 {request.type === "taxi" ? (
                   <>
                     {(isProvider ? myLocation : otherLocation) && <TaxiCarMarker coordinate={(isProvider ? myLocation : otherLocation)!} heading={(isProvider ? myLocation : otherLocation)?.heading} />}
