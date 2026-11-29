@@ -8,7 +8,7 @@ import { useCompanyBranding } from "@/lib/company-branding";
 
 export default function WelcomeScreen() {
   const { session, loading, roles } = useAuth();
-  const { companyName, logoUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, isLoaded: brandingLoaded } = useCompanyBranding();
+  const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, isLoaded: brandingLoaded } = useCompanyBranding();
 
   useEffect(() => {
     if (loading || !brandingLoaded) return;
@@ -23,7 +23,7 @@ export default function WelcomeScreen() {
   return (
     <View style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      {logoUrl ? <Image source={{ uri: logoUrl }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><Text style={styles.markText}>م</Text></View>}
+      {(splashScreenUrl || logoUrl) ? <Image source={{ uri: splashScreenUrl || logoUrl || "" }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><Text style={styles.markText}>م</Text></View>}
       <Text style={styles.brand}>{companyName}</Text>
       <Text style={styles.title}>أهلاً بك في ممنون</Text>
       {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : null}
