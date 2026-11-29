@@ -38,6 +38,7 @@ export default function RequestChatScreen() {
   const [chatId, setChatId] = useState<string | null>(null);
   const [request, setRequest] = useState<any>(null);
   const [otherProfile, setOtherProfile] = useState<any>(null);
+  const [vehicleDetails, setVehicleDetails] = useState<any>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -84,6 +85,14 @@ export default function RequestChatScreen() {
           .eq("id", otherId)
           .maybeSingle();
         if (active) setOtherProfile(profile ?? null);
+      }
+      if (req.type === "taxi" && req.customer_id === user.id && req.provider_id) {
+        const { data: vehicle } = await (supabase as any)
+          .from("provider_vehicle_public")
+          .select("vehicle_make, vehicle_model, vehicle_year, vehicle_color, vehicle_plate")
+          .eq("provider_id", req.provider_id)
+          .maybeSingle();
+        if (active) setVehicleDetails(vehicle ?? null);
       }
       const { data: chat } = await supabase
         .from("chats")
@@ -158,11 +167,16 @@ export default function RequestChatScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.name} numberOfLines={1}>{otherProfile?.full_name || "المستخدم"}</Text>
             <Text style={styles.subtitle}>{request.type === "taxi" ? "محادثة الرحلة" : "محادثة الخدمة"} · رقم الطلب {request.request_code || request.id.slice(0, 8).toUpperCase()}</Text>
+            {request.type === "taxi" && user?.id === request.customer_id && vehicleDetails && (
+              <Text style={styles.vehicleSubtitle} numberOfLines={2}>
+                المركبة: {[vehicleDetails.vehicle_make, vehicleDetails.vehicle_model, vehicleDetails.vehicle_year].filter(Boolean).join(" ") || "مركبة مسجلة"}{vehicleDetails.vehicle_color ? ` · ${vehicleDetails.vehicle_color}` : ""}{vehicleDetails.vehicle_plate ? ` · اللوحة ${vehicleDetails.vehicle_plate}` : ""}
+              </Text>
+            )}
           </View>
         </View>
         {otherProfile?.phone ? (
-          <TouchableOpacity style={styles.callButton} onPress={() => showContactOptions(otherProfile.phone!)}>
-            <Text style={styles.callText}>اتصال</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={styles.callButton} onPress={() => showContactOptions(otherProfile.phone!)}>
+            <Text style={styles.callText}>📞 اتصال</Text>
           </TouchableOpacity>
         ) : null}
         <TouchableOpacity
@@ -183,6 +197,7 @@ export default function RequestChatScreen() {
           senderId: message.sender_id,
           body: message.content,
           createdAt: message.created_at,
+          senderLabel: message.sender_id === user?.id ? "أنت" : (otherProfile?.full_name || (request.type === "taxi" ? "السائق" : "الزبون")),
         }))}
         currentUserId={user?.id ?? ""}
         draft={draft}
@@ -211,8 +226,9 @@ const styles = StyleSheet.create({
   avatarFallback: { color: palette.brand, fontWeight: "900", fontSize: 17 },
   name: { color: palette.ink, fontWeight: "900", fontSize: 14, textAlign: "right" },
   subtitle: { color: palette.muted, fontSize: 10, marginTop: 3, textAlign: "right" },
-  callButton: { backgroundColor: palette.brand, paddingHorizontal: 13, paddingVertical: 10, borderRadius: radius.md },
-  callText: { color: palette.white, fontWeight: "900", fontSize: 12 },
+  callButton: { minHeight: 44, minWidth: 92, backgroundColor: "#168653", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 13, alignItems: "center", justifyContent: "center", elevation: 2 },
+  callText: { color: "#FFFFFF", fontWeight: "900", fontSize: 13 },
+  vehicleSubtitle: { color: palette.brand, fontSize: 10, fontWeight: "800", marginTop: 3, textAlign: "right" },
   soundButton: { width: 40, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: palette.line, alignItems: "center", justifyContent: "center", backgroundColor: palette.surface },
   soundText: { fontSize: 17 },
   messages: { flex: 1 },
