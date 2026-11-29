@@ -57,7 +57,7 @@ export default function CompanySettingsScreen() {
         setWelcome(data?.welcome_message || branding.welcomeMessage);
         setWelcomeVisualUrl(data?.company_welcome_visual_url || branding.welcomeVisualUrl);
         setSplashScreenUrl(data?.company_splash_screen_url || null);
-        setSplashScreenTargets(Array.isArray(data?.company_splash_screen_targets) && data.company_splash_screen_targets.length ? data.company_splash_screen_targets : ["customer","worker","driver","large_driver"]);
+        setSplashScreenTargets(Array.isArray(data?.company_splash_screen_targets) ? data.company_splash_screen_targets : ["customer","worker","driver","large_driver"]);
         setWelcomeVisualTargets(Array.isArray(data?.company_welcome_visual_targets) && data.company_welcome_visual_targets.length ? data.company_welcome_visual_targets : ["customer","worker","driver","large_driver"]);
         setWelcomeVisualAnimated(data?.company_welcome_visual_animated === true);
         setWelcomeVisualSizePx(Number.isInteger(data?.company_welcome_visual_size_px) ? Math.max(80, Math.min(320, data.company_welcome_visual_size_px)) : 180);
