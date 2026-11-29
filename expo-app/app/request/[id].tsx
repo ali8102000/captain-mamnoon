@@ -51,7 +51,7 @@ import service_phone_repair from "../../assets/services/phone_repair.jpg";
 import service_security_cameras from "../../assets/services/security_cameras.jpg";
 import { palette, radius } from "@/styles/theme";
 import { callMamnoonMapsApi } from "@/lib/maps-api";
-import { showContactOptions } from "@/lib/contact-actions";
+import { callMamnoonPhone } from "@/lib/contact-actions";
 
 const QUICK_REPLIES_CUSTOMER = ["وصلت!", "كم دقيقة؟", "أين أنت؟", "شكراً جزيلاً", "هل أنت قريب؟"];
 function normalizeCashDigits(value: string) {
@@ -1903,7 +1903,7 @@ export default function RequestDetail() {
               <Text style={styles.personName}>{otherProfile.full_name || "مستخدم"}</Text>
               {!!otherProfile.phone && <Text style={styles.personPhone}>{otherProfile.phone}</Text>}
               <View style={styles.personQuickActions}>
-                {!!otherProfile.phone && <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={[styles.personQuickButton, styles.personCallButton]} onPress={() => showContactOptions(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>📞 اتصال هاتفي</Text></TouchableOpacity>}
+                {!!otherProfile.phone && <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={[styles.personQuickButton, styles.personCallButton]} onPress={() => callMamnoonPhone(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>📞 اتصال هاتفي</Text></TouchableOpacity>}
                 {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="فتح المحادثة" style={[styles.personQuickButton, styles.personChatButton]} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>💬 المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
               </View>
               <Text style={styles.personRole}>{isCustomer ? (request.type === "taxi" ? "السائق" : "مقدم الخدمة") : "الزبون"}</Text>
