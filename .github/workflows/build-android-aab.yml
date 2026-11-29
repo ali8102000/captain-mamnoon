@@ -2,7 +2,7 @@ name: Build Android Play AAB
 
 on:
   push:
-    branches: [feature/live-navigation-v1]
+    branches: [main]
     paths:
       - ".github/workflows/build-android-aab.yml"
       - "expo-app/**"
