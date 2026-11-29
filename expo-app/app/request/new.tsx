@@ -513,49 +513,10 @@ export default function NewRequest() {
 
 
   useEffect(() => {
-    let mounted = true;
-    async function locateInitialPosition() {
-      try {
-        const permission = await Location.requestForegroundPermissionsAsync();
-        if (permission.status !== "granted") {
-          if (mounted) {
-            Alert.alert(
-              "إذن الموقع مطلوب",
-              "اسمح لممنون بتحديد موقعك حتى يضع نقطة الانطلاق أو موقع الخدمة تلقائياً. تقدر تختار الموقع يدوياً إذا ما تريد تفعيل الإذن.",
-            );
-          }
-          return;
-        }
-        const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.BestForNavigation,
-          mayShowUserSettingsDialog: true,
-        });
-        if (position.coords.accuracy != null && position.coords.accuracy > 50) {
-          throw new Error("GPS accuracy is too low for automatic pickup selection");
-        }
-        if (!mounted) return;
-        const coords = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        };
-        setPickupCoords(coords);
-        setPickupGovernorateKey(nearestGovernorateKey(coords));
-        void callMamnoonMapsApi<{ key: string }>({ action: "detectGovernorate", center: { lat: coords.latitude, lng: coords.longitude } })
-          .then((result) => { if (mounted) setPickupGovernorateKey(result.key); })
-          .catch(() => {});
-        moveMap({ ...coords, latitudeDelta: 0.0025, longitudeDelta: 0.0025 });
-        const address = formatAddress(await Location.reverseGeocodeAsync(coords));
-        if (address) setPickup(address);
-      } catch {
-        if (mounted) Alert.alert("تعذر تحديد الموقع", "حدد موقع الانطلاق يدوياً من الخريطة.");
-      } finally {
-        if (mounted) setLocationLoading(false);
-      }
-    }
-    locateInitialPosition();
-    return () => {
-      mounted = false;
-    };
+    // Automatically acquire the customer's pickup/service location on every
+    // request category, using the same multi-sample GPS routine as the
+    // explicit locate-me action (accuracy checks, retry and reverse geocoding).
+    void locateMe();
   }, []);
 
   useEffect(() => {
