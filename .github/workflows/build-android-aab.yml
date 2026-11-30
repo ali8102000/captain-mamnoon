@@ -87,6 +87,17 @@ jobs:
               raise SystemExit("Unexpected Firebase project ID")
           print("Firebase Android configuration verified (credentials hidden)")
           PY
+      - name: Convert launch image to Android-compatible PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          if ! ffmpeg -hide_banner -loglevel error -y -i assets/mamnoon-launch.webp -frames:v 1 -vf format=rgb24 assets/mamnoon-launch.png; then
+            echo 'Splash WebP is not decodable; using the bundled PNG logo as a safe native splash fallback.'
+            cp assets/mamnoon-logo.png assets/mamnoon-launch.png
+          fi
+          test -s assets/mamnoon-launch.png
+          file assets/mamnoon-launch.png
+
       - name: Generate Android project
         env:
           CI: "1"
