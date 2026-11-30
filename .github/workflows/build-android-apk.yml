@@ -30,6 +30,7 @@ jobs:
         working-directory: expo-app
     env:
       EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY }}
+      GOOGLE_SERVICES_FILE: ./google-services.json
     steps:
       - name: Check out app source
         uses: actions/checkout@v4
@@ -115,6 +116,24 @@ jobs:
           test -s assets/mamnoon-launch.png
           file assets/mamnoon-launch.png
 
+      - name: Install Firebase Android configuration
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.GOOGLE_SERVICES_CAPTAIN }}
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_CONFIG_JSON" || { echo "::error::Missing GitHub Actions secret GOOGLE_SERVICES_CAPTAIN"; exit 1; }
+          printf '%s' "$FIREBASE_CONFIG_JSON" > google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("google-services.json").read_text())
+          packages = {c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in data.get("client", [])}
+          if "com.mamnoon.captain" not in packages:
+              raise SystemExit("Firebase config does not contain package com.mamnoon.captain")
+          if data.get("project_info", {}).get("project_id") != "mamnoon-bbc0f":
+              raise SystemExit("Unexpected Firebase project ID")
+          print("Firebase Android configuration verified (credentials hidden)")
+          PY
       - name: Generate native Android project
         env:
           CI: "1"
