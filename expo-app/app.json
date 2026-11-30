@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/mamnoon-launch.png",
+      "image": "./assets/mamnoon-launch.webp",
       "resizeMode": "cover",
       "backgroundColor": "#0800ff"
     },
