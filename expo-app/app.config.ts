@@ -64,6 +64,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       ...config.android,
+      ...(process.env.GOOGLE_SERVICES_FILE
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_FILE }
+        : {}),
       ...(mapsKey
         ? {
             config: {
