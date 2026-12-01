@@ -1256,14 +1256,21 @@ function ProviderHome({
     return () => { active = false; subscription?.remove(); };
   }, []);
 
+  // Re-enable camera follow whenever the provider turns availability on.
+  // This makes activation behave like tapping the locate-me control, while
+  // still allowing manual map panning to disable follow afterwards.
+  useEffect(() => {
+    if (available) setFollowUser(true);
+  }, [available]);
+
   useEffect(() => {
     if (!mapReady || !currentCoords || !followUser) return;
     mapRef.current?.animateCamera({
       center: { latitude: currentCoords.latitude, longitude: currentCoords.longitude },
       heading: 0,
       pitch: 0,
-      zoom: 17,
-    }, { duration: 700 });
+      zoom: 18,
+    }, { duration: 850 });
   }, [mapReady, currentCoords, followUser]);
 
   const walletBlocked = walletBalance !== null && walletBalance <= -5000;
