@@ -1256,11 +1256,27 @@ function ProviderHome({
     return () => { active = false; subscription?.remove(); };
   }, []);
 
-  // Re-enable camera follow whenever the provider turns availability on.
-  // This makes activation behave like tapping the locate-me control, while
-  // still allowing manual map panning to disable follow afterwards.
+  // When availability is enabled, perform the same fresh GPS locate action
+  // as the locate-me button, then let the camera-follow effect center the map.
+  // Do not rely on the map's potentially stale last watched coordinate.
   useEffect(() => {
-    if (available) setFollowUser(true);
+    if (!available) return;
+    let active = true;
+    setFollowUser(true);
+    void (async () => {
+      try {
+        const point = await getFreshProviderLocation();
+        if (!active) return;
+        setCurrentCoords({
+          latitude: point.coords.latitude,
+          longitude: point.coords.longitude,
+          heading: point.coords.heading,
+        });
+      } catch (error) {
+        console.warn("[provider-map] fresh location on availability activation failed:", error);
+      }
+    })();
+    return () => { active = false; };
   }, [available]);
 
   useEffect(() => {
