@@ -322,7 +322,9 @@ export default function HomeScreen() {
       if (!mounted) return;
       const code = presenceError instanceof Error ? presenceError.message : "";
       const message =
-        code === "foreground_location_denied"
+        code.includes("provider_wallet_debt_limit_reached")
+          ? "وصل رصيد محفظتك إلى الحد الأدنى -5,000 د.ع. اشحن المحفظة حتى تفعّل استقبال الطلبات من جديد."
+          : code === "foreground_location_denied"
           ? "اسمح لممنون باستخدام موقعك أثناء استعمال التطبيق حتى تستقبل الطلبات."
           : code === "background_location_denied"
             ? "حتى يستمر استقبال الطلبات إذا صغّرت التطبيق، فعّل إذن الموقع «السماح طوال الوقت» من إعدادات ممنون، ثم ارجع وشغّل الاستقبال."
@@ -449,9 +451,13 @@ export default function HomeScreen() {
       void Haptics.notificationAsync(next ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
     } catch (error) {
       setAvailable(previous);
-      const code = error instanceof Error ? error.message : "";
+      const code = error instanceof Error ? error.message : String((error as any)?.message ?? "");
       const message =
-        code === "foreground_location_denied"
+        code.includes("provider_wallet_debt_limit_reached")
+          ? "وصل رصيد محفظتك إلى الحد الأدنى -5,000 د.ع. اشحن المحفظة حتى تفعّل استقبال الطلبات من جديد."
+          : code.includes("provider_wallet_commission_unaffordable")
+            ? "رصيد محفظتك ما يكفي لعمولة هذا الطلب. اشحن المحفظة حتى تستقبل طلبات أكثر."
+            : code === "foreground_location_denied"
           ? "اسمح لممنون باستخدام موقعك أثناء استعمال التطبيق."
           : code === "location_services_disabled"
             ? "شغّل GPS وخدمات الموقع من إعدادات الهاتف ثم حاول مرة ثانية."
