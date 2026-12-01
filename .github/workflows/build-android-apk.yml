@@ -207,3 +207,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 # Rebuild latest captain APK from main after integration batch (2026-11-30)
+# Rebuild trigger: verified main source after offer-range backend enforcement (captain).
