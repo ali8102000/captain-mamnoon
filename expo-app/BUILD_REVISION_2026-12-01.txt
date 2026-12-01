@@ -1,0 +1,3 @@
+Mamnoon captain Android release build metadata.
+Build from the latest main branch with the shared Supabase dispatch/commission fixes.
+No runtime code is loaded from this file.
