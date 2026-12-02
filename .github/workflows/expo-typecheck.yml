@@ -32,7 +32,6 @@ jobs:
       - name: Install dependencies
         run: |
           yarn install
-          npx expo install --fix
           yarn install --frozen-lockfile
       - name: TypeScript validation
         run: yarn tsc --noEmit
