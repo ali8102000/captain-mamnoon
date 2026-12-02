@@ -8,7 +8,7 @@ name: Build Android APK (GitHub Actions)
 
 on:
   push:
-    branches: [main, feature/app-role-separation, feature/live-navigation-v1, feature/role-isolation-v1]
+    branches: [main, feature/app-role-separation, feature/live-navigation-v1, feature/role-isolation-v1, chore/captain-sdk54-api36]
     paths:
       - ".github/workflows/build-android-apk.yml"
       - "expo-app/**"
@@ -68,11 +68,13 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Install Yarn and project dependencies
         run: |
           npm install --global yarn@1.22.22
+          yarn install
+          npx expo install --fix
           yarn install --frozen-lockfile
 
       - name: Verify native route and screen parity
