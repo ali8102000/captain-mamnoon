@@ -53,6 +53,8 @@ import { palette, radius } from "@/styles/theme";
 import { callMamnoonMapsApi } from "@/lib/maps-api";
 import { callMamnoonPhone } from "@/lib/contact-actions";
 
+let liveLocationChannelSequence = 0;
+
 const QUICK_REPLIES_CUSTOMER = ["وصلت!", "كم دقيقة؟", "أين أنت؟", "شكراً جزيلاً", "هل أنت قريب؟"];
 function normalizeCashDigits(value: string) {
   return value
@@ -865,7 +867,7 @@ export default function RequestDetail() {
       });
 
     const channel = supabase
-      .channel(`locations-${id}`)
+      .channel(`locations-${id}-${++liveLocationChannelSequence}`)
       .on(
         "postgres_changes",
         {
