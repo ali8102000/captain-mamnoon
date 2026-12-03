@@ -64,9 +64,10 @@ jobs:
             if [ -z "${!name:-}" ]; then echo "::error::Missing GitHub Actions secret: $name"; exit 1; fi
           done
 
-      - name: Install dependencies
+      - name: Install dependencies and synchronize lockfile
         run: |
           npm install --global yarn@1.22.22
+          yarn install
           yarn install --frozen-lockfile
 
       - name: Install Firebase Android configuration
