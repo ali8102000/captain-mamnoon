@@ -7,6 +7,12 @@ on:
       - ".github/workflows/build-android-aab.yml"
       - "expo-app/**"
       - "config/public-backend.json"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-android-aab.yml"
+      - "expo-app/**"
+      - "config/public-backend.json"
   workflow_dispatch:
 
 permissions:
