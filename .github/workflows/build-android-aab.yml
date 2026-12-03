@@ -2,7 +2,7 @@ name: Build Android Play AAB
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/aab-yarn-lock-sync]
     paths:
       - ".github/workflows/build-android-aab.yml"
       - "expo-app/**"
