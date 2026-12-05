@@ -21,8 +21,8 @@ jobs:
             echo "::error::Add the repository Actions secret CAPTAIN_NEW_UPLOAD_KEY_PASSWORD before running this workflow."
             exit 1
           fi
-          if [ "${#KEY_PASSWORD}" -lt 20 ]; then
-            echo "::error::The keystore password must be at least 20 characters."
+          if [ "${#KEY_PASSWORD}" -lt 16 ]; then
+            echo "::error::The keystore password must be at least 16 characters."
             exit 1
           fi
 
