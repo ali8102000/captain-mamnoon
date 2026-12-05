@@ -1,0 +1,64 @@
+name: Generate Captain Google Play Upload Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-upload-key:
+    name: Generate captain upload JKS and certificate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate password secret
+        env:
+          KEY_PASSWORD: ${{ secrets.CAPTAIN_NEW_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::Add the repository Actions secret CAPTAIN_NEW_UPLOAD_KEY_PASSWORD before running this workflow."
+            exit 1
+          fi
+          if [ "${#KEY_PASSWORD}" -lt 20 ]; then
+            echo "::error::The keystore password must be at least 20 characters."
+            exit 1
+          fi
+
+      - name: Generate captain upload keystore and public certificate
+        env:
+          KEY_PASSWORD: ${{ secrets.CAPTAIN_NEW_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore mamnoon-captain-new-upload.jks \
+            -storetype JKS \
+            -storepass "$KEY_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias mamnoon-captain-upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Mamnoon Captain, OU=Release, O=Mamnoon, L=Diwaniyah, ST=Iraq, C=IQ"
+          keytool -exportcert -rfc \
+            -keystore mamnoon-captain-new-upload.jks \
+            -storepass "$KEY_PASSWORD" \
+            -alias mamnoon-captain-upload \
+            -file mamnoon-captain-new-upload.pem
+          keytool -list -v \
+            -keystore mamnoon-captain-new-upload.jks \
+            -storepass "$KEY_PASSWORD" \
+            -alias mamnoon-captain-upload > captain-upload-key-details.txt
+          keytool -printcert -file mamnoon-captain-new-upload.pem >> captain-upload-key-details.txt
+          echo "Generated JKS and matching public PEM certificate."
+          grep -A1 "SHA256:" captain-upload-key-details.txt || true
+
+      - name: Upload key files
+        uses: actions/upload-artifact@v4
+        with:
+          name: mamnoon-captain-new-upload-key
+          path: |
+            mamnoon-captain-new-upload.jks
+            mamnoon-captain-new-upload.pem
+            captain-upload-key-details.txt
+          if-no-files-found: error
+          retention-days: 3
