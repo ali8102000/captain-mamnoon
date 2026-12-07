@@ -35,6 +35,22 @@ import service_general from "../../assets/services/general.jpg";
 import { palette, radius } from "@/styles/theme";
 import { getNotificationChannelId, loadNotificationPreferences } from "@/lib/notification-sound";
 
+
+function formatSupabaseError(error: unknown, fallback: string): string {
+  if (error && typeof error === "object") {
+    const value = error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown };
+    const parts: string[] = [];
+    if (typeof value.message === "string" && value.message.trim()) parts.push(value.message.trim());
+    if (typeof value.code === "string" && value.code.trim()) parts.push(`رمز الخطأ: ${value.code.trim()}`);
+    if (typeof value.details === "string" && value.details.trim()) parts.push(`التفاصيل: ${value.details.trim()}`);
+    if (typeof value.hint === "string" && value.hint.trim()) parts.push(`التلميح: ${value.hint.trim()}`);
+    if (parts.length) return parts.join("\\n");
+  }
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "string" && error.trim()) return error;
+  return fallback;
+}
+
 type Offer = {
   id: string;
   request_id: string;
@@ -290,7 +306,7 @@ export function IncomingRequestModal() {
       setLargeOfferMessage("");
       Alert.alert("تم إرسال عرض السعر", "وصل عرضك إلى الزبون، وسيختار العرض المناسب.");
     } catch (error) {
-      Alert.alert("تعذر إرسال العرض", error instanceof Error ? error.message : "حاول مرة ثانية.");
+      Alert.alert("تعذر إرسال العرض", formatSupabaseError(error, "حاول مرة ثانية."));
     } finally {
       setBusy(null);
     }
@@ -320,7 +336,7 @@ export function IncomingRequestModal() {
     } catch (error) {
       Alert.alert(
         "تعذّر تنفيذ الطلب",
-        error instanceof Error ? error.message : "انتهت صلاحية العرض أو لم يعد متاحاً.",
+        formatSupabaseError(error, "انتهت صلاحية العرض أو لم يعد متاحاً."),
       );
       await loadOffer();
     } finally {
