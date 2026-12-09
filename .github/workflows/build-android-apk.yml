@@ -8,7 +8,7 @@ name: Build Android APK (GitHub Actions)
 
 on:
   push:
-    branches: [main, feature/app-role-separation, feature/live-navigation-v1, feature/role-isolation-v1, chore/captain-sdk54-api36]
+    branches: [main, feature/app-role-separation, feature/live-navigation-v1, feature/role-isolation-v1, chore/captain-sdk54-api36, qa/verify-apk-identity-api36]
     paths:
       - ".github/workflows/build-android-apk.yml"
       - "expo-app/**"
