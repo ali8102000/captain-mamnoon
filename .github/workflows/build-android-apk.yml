@@ -170,7 +170,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           set -euo pipefail
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
           test -n "$APK"
           test -s "$APK"
@@ -187,7 +187,9 @@ jobs:
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk"
-          "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
+          "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/app-badging.txt"
+          grep -Fq "package: name='com.mamnoon.captain'" "$RUNNER_TEMP/app-badging.txt" || { echo "::error::APK package identity mismatch"; exit 1; }
+          grep -Fq "targetSdkVersion:'36'" "$RUNNER_TEMP/app-badging.txt" || { echo "::error::APK target SDK is not 36"; exit 1; }
           mkdir -p app/build/outputs/apk/verified
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/app-release-standalone.apk
 
