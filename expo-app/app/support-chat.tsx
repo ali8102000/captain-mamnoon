@@ -6,11 +6,44 @@ import { useLocalSearchParams } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
+import { useLanguage } from "@/lib/language-preference";
 import { getNotificationChannelId, isNotificationSoundEnabled, isNotificationVibrationEnabled, loadNotificationPreferences } from "@/lib/notification-sound";
 import MamnoonChatThread from "../components/MamnoonChatThread";
 
 export default function SupportChatScreen() {
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const supportUi = language === "en" ? {
+    customerService: "Customer service", companyChat: "Mamnoon administration chat", supportCenter: "Support center",
+    subtitle: "Ask Mamnoon's assistant about the app and services. If your issue needs personal follow-up, it will be referred to support.",
+    start: "Start a conversation with a technician or driver", search: "Search by name or phone", provider: "Service provider",
+    inbox: "Inbox", muted: "🔕 Muted", sound: "🔔 Sound", enable: "Enable notifications",
+    all: "All", waiting: "Awaiting reply", waitingHuman: "Waiting for a support agent",
+    noWaiting: "No messages awaiting a reply", noConversations: "No conversations yet",
+    loadError: "Refresh the page and try again", placeholder: "Write a message to Mamnoon support...",
+    welcome: "Welcome. Write your message to Mamnoon support.", assistant: "Mamnoon AI assistant",
+    company: "Mamnoon Company · Verified", user: "User",
+  } : language === "ku" ? {
+    customerService: "ناوەندی خزمەتگوزاری کڕیار", companyChat: "گفتوگۆ لەگەڵ بەڕێوەبەرایەتی ممنون", supportCenter: "ناوەندی پشتگیری",
+    subtitle: "پرسیار لە یاریدەدەری ممنون بکە دەربارەی ئەپ و خزمەتگوزارییەکان. ئەگەر پێویستی بە بەدواداچوونی تایبەت هەبوو، بۆ تیمی پشتگیری دەنێردرێت.",
+    start: "دەستپێکردنی گفتوگۆ لەگەڵ تەکنیکار یان شۆفێر", search: "گەڕان بە ناو یان ژمارەی تەلەفۆن", provider: "دابینکەری خزمەتگوزاری",
+    inbox: "سندوقی هاتوو", muted: "🔕 بێدەنگ", sound: "🔔 دەنگ", enable: "چالاککردنی ئاگادارکردنەوە",
+    all: "هەموو", waiting: "چاوەڕوانی وەڵام", waitingHuman: "چاوەڕوانی کارمەندی پشتگیری",
+    noWaiting: "هیچ پەیامێک چاوەڕوانی وەڵام نییە", noConversations: "هێشتا هیچ گفتوگۆیەک نییە",
+    loadError: "پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە", placeholder: "پەیامێک بۆ تیمی پشتگیری ممنون بنووسە...",
+    welcome: "بەخێربێیت، پەیامەکەت بۆ تیمی پشتگیری ممنون بنووسە.", assistant: "یاریدەدەری زیرەکی ممنون",
+    company: "کۆمپانیای ممنون · پشتڕاستکراوە", user: "بەکارهێنەر",
+  } : {
+    customerService: "مركز خدمة العملاء", companyChat: "محادثة إدارة ممنون", supportCenter: "مركز الدعم",
+    subtitle: "اسأل مساعد ممنون الذكي عن التطبيق والخدمات. وإذا احتاج موضوعك متابعة خاصة، يحوّلك إلى فريق الدعم.",
+    start: "ابدأ محادثة مع فني أو سائق", search: "ابحث بالاسم أو الهاتف", provider: "مقدم خدمة",
+    inbox: "صندوق الوارد", muted: "🔕 مكتوم", sound: "🔔 الصوت", enable: "تفعيل التنبيهات",
+    all: "الكل", waiting: "بانتظار الرد", waitingHuman: "بانتظار تدخل موظف الدعم",
+    noWaiting: "ماكو رسائل تنتظر الرد", noConversations: "لا توجد محادثات بعد",
+    loadError: "حدّث الصفحة وحاول مرة ثانية", placeholder: "اكتب رسالتك لفريق ممنون...",
+    welcome: "أهلاً بك، اكتب رسالتك لفريق دعم ممنون.", assistant: "مساعد ممنون الذكي",
+    company: "شركة ممنون · موثّقة", user: "المستخدم",
+  };
   const { requestId } = useLocalSearchParams<{ requestId?: string }>();
   const [staff, setStaff] = useState(false);
   const [customerServiceOnly, setCustomerServiceOnly] = useState(false);
@@ -202,18 +235,18 @@ export default function SupportChatScreen() {
 
   if (loading) return <View style={styles.center}><ActivityIndicator /></View>;
   return <View style={styles.container}>
-    <Text style={styles.title}>{staff ? (customerServiceOnly ? "مركز خدمة العملاء" : "صندوق دعم ممنون") : "مركز الدعم"}</Text>
-    {!staff && <Text style={styles.subtitle}>اسأل مساعد ممنون الذكي عن التطبيق والخدمات. وإذا احتاج موضوعك متابعة خاصة، يحوّلك إلى فريق الدعم.</Text>}
+    <Text style={styles.title}>{staff ? (customerServiceOnly ? supportUi.customerService : supportUi.inbox) : supportUi.supportCenter}</Text>
+    {!staff && <Text style={styles.subtitle}>{supportUi.subtitle}</Text>}
     {!!selected?.subject && <Text style={{ color: palette.muted, fontSize: 11, textAlign: "right", marginBottom: 8 }}>{selected.subject}</Text>}
     {staff && !customerServiceOnly && <View style={styles.startBox}>
-      <Text style={styles.startTitle}>ابدأ محادثة مع فني أو سائق</Text>
-      <TextInput value={providerSearch} onChangeText={setProviderSearch} placeholder="ابحث بالاسم أو الهاتف" style={styles.searchInput} />
+      <Text style={styles.startTitle}>{supportUi.start}</Text>
+      <TextInput value={providerSearch} onChangeText={setProviderSearch} placeholder={supportUi.search} style={styles.searchInput} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {providerTargets.filter((p) => !providerSearch.trim() || String(p.full_name ?? "").includes(providerSearch.trim()) || String(p.phone ?? "").includes(providerSearch.trim())).slice(0, 8).map((p) => <TouchableOpacity key={p.id} onPress={() => void startConversation(p.id)} style={styles.person}><Text style={styles.personName}>{p.full_name || "مقدم خدمة"}</Text><Text style={styles.personPhone}>{p.phone || ""}</Text></TouchableOpacity>)}
+        {providerTargets.filter((p) => !providerSearch.trim() || String(p.full_name ?? "").includes(providerSearch.trim()) || String(p.phone ?? "").includes(providerSearch.trim())).slice(0, 8).map((p) => <TouchableOpacity key={p.id} onPress={() => void startConversation(p.id)} style={styles.person}><Text style={styles.personName}>{p.full_name || supportUi.provider}</Text><Text style={styles.personPhone}>{p.phone || ""}</Text></TouchableOpacity>)}
       </ScrollView>
     </View>}
-    {staff && <View style={styles.inbox}><View style={styles.inboxTop}><Text style={styles.inboxTitle}>صندوق الوارد</Text><View style={styles.actions}><TouchableOpacity onPress={() => { const next = !muted; setMuted(next); void SecureStore.setItemAsync("mamnoon-support-muted", next ? "1" : "0").catch(() => {}); }} style={styles.action}><Text style={styles.actionText}>{muted ? "🔕 مكتوم" : "🔔 الصوت"}</Text></TouchableOpacity><TouchableOpacity onPress={() => void enableNotifications()} style={styles.action}><Text style={styles.actionText}>تفعيل التنبيهات</Text></TouchableOpacity></View></View><View style={styles.filters}><TouchableOpacity onPress={() => setUnansweredOnly(false)} style={[styles.filter, !unansweredOnly && styles.filterActive]}><Text style={[styles.filterText, !unansweredOnly && styles.filterTextActive]}>الكل</Text></TouchableOpacity><TouchableOpacity onPress={() => setUnansweredOnly(true)} style={[styles.filter, unansweredOnly && styles.filterActive]}><Text style={[styles.filterText, unansweredOnly && styles.filterTextActive]}>بانتظار الرد</Text></TouchableOpacity></View><ScrollView style={styles.list} nestedScrollEnabled>{conversations.filter((c) => !unansweredOnly || c.unanswered).map((c) => <TouchableOpacity key={c.id} onPress={() => setSelected(c)} style={[styles.personRow, selected?.id === c.id && styles.personActive]}>{c.profile?.avatar_url ? <Image source={{ uri: c.profile.avatar_url }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Text style={styles.avatarLetter}>{String(c.profile?.full_name || "م").slice(0,1)}</Text></View>}<View style={styles.personInfo}><View style={styles.personLine}><Text style={styles.personName}>{c.profile?.full_name || "مستخدم ممنون"}</Text>{c.unanswered && <View style={styles.unansweredDot} />}</View><Text style={styles.personPhone}>{c.profile?.phone || "—"}</Text><Text numberOfLines={1} style={styles.preview}>{c.lastMessage?.body || c.subject || "لا توجد رسائل بعد"}</Text>{c.ai_status === "waiting_human" && <Text style={styles.preview}>بانتظار تدخل موظف الدعم</Text>}</View><Text style={styles.personTime}>{c.lastMessage?.created_at ? new Date(c.lastMessage.created_at).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}) : ""}</Text></TouchableOpacity>)}{conversations.filter((c) => !unansweredOnly || c.unanswered).length === 0 && <Text style={styles.empty}>{unansweredOnly ? "ماكو رسائل تنتظر الرد" : "لا توجد محادثات بعد"}</Text>}</ScrollView></View>}
-    {!!loadError && <Text style={styles.loadError}>{loadError} — حدّث الصفحة وحاول مرة ثانية</Text>}
+    {staff && <View style={styles.inbox}><View style={styles.inboxTop}><Text style={styles.inboxTitle}>{supportUi.inbox}</Text><View style={styles.actions}><TouchableOpacity onPress={() => { const next = !muted; setMuted(next); void SecureStore.setItemAsync("mamnoon-support-muted", next ? "1" : "0").catch(() => {}); }} style={styles.action}><Text style={styles.actionText}>{muted ? supportUi.muted : supportUi.sound}</Text></TouchableOpacity><TouchableOpacity onPress={() => void enableNotifications()} style={styles.action}><Text style={styles.actionText}>{supportUi.enable}</Text></TouchableOpacity></View></View><View style={styles.filters}><TouchableOpacity onPress={() => setUnansweredOnly(false)} style={[styles.filter, !unansweredOnly && styles.filterActive]}><Text style={[styles.filterText, !unansweredOnly && styles.filterTextActive]}>{supportUi.all}</Text></TouchableOpacity><TouchableOpacity onPress={() => setUnansweredOnly(true)} style={[styles.filter, unansweredOnly && styles.filterActive]}><Text style={[styles.filterText, unansweredOnly && styles.filterTextActive]}>{supportUi.waiting}</Text></TouchableOpacity></View><ScrollView style={styles.list} nestedScrollEnabled>{conversations.filter((c) => !unansweredOnly || c.unanswered).map((c) => <TouchableOpacity key={c.id} onPress={() => setSelected(c)} style={[styles.personRow, selected?.id === c.id && styles.personActive]}>{c.profile?.avatar_url ? <Image source={{ uri: c.profile.avatar_url }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Text style={styles.avatarLetter}>{String(c.profile?.full_name || "م").slice(0,1)}</Text></View>}<View style={styles.personInfo}><View style={styles.personLine}><Text style={styles.personName}>{c.profile?.full_name || supportUi.user}</Text>{c.unanswered && <View style={styles.unansweredDot} />}</View><Text style={styles.personPhone}>{c.profile?.phone || "—"}</Text><Text numberOfLines={1} style={styles.preview}>{c.lastMessage?.body || c.subject || supportUi.noConversations}</Text>{c.ai_status === "waiting_human" && <Text style={styles.preview}>{supportUi.waitingHuman}</Text>}</View><Text style={styles.personTime}>{c.lastMessage?.created_at ? new Date(c.lastMessage.created_at).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}) : ""}</Text></TouchableOpacity>)}{conversations.filter((c) => !unansweredOnly || c.unanswered).length === 0 && <Text style={styles.empty}>{unansweredOnly ? "ماكو رسائل تنتظر الرد" : "لا توجد محادثات بعد"}</Text>}</ScrollView></View>}
+    {!!loadError && <Text style={styles.loadError}>{loadError} — {supportUi.loadError}</Text>}
     <MamnoonChatThread
       messages={messages.map((m) => {
         const isCompanyMessage = m.is_ai === true || (staff ? m.sender_id === user?.id : m.sender_id !== user?.id);
@@ -223,7 +256,7 @@ export default function SupportChatScreen() {
           body: m.body,
           createdAt: m.created_at,
           isBot: m.is_ai === true,
-          senderLabel: m.is_ai === true ? "مساعد ممنون الذكي" : isCompanyMessage ? "شركة ممنون · موثّقة" : "المستخدم",
+          senderLabel: m.is_ai === true ? supportUi.assistant : isCompanyMessage ? supportUi.company : supportUi.user,
         };
       })}
       currentUserId={user?.id ?? ""}
