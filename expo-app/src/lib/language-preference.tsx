@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import * as SecureStore from "expo-secure-store";
+import { I18nManager } from "react-native";
 
 export type AppLanguage = "ar" | "ku" | "en";
 
@@ -22,7 +23,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     SecureStore.getItemAsync(STORAGE_KEY)
       .then((saved) => {
         if (!active) return;
-        if (saved === "ar" || saved === "ku" || saved === "en") setLanguageState(saved);
+        const selected: AppLanguage = saved === "ar" || saved === "ku" || saved === "en" ? saved : "ar";
+        setLanguageState(selected);
+        I18nManager.allowRTL(true);
+        I18nManager.forceRTL(selected !== "en");
       })
       .catch((error) => console.warn("[language] Could not load saved language:", error))
       .finally(() => { if (active) setReady(true); });
@@ -31,6 +35,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = useCallback(async (next: AppLanguage) => {
     await SecureStore.setItemAsync(STORAGE_KEY, next);
+    I18nManager.allowRTL(true);
+    I18nManager.forceRTL(next !== "en");
     setLanguageState(next);
   }, []);
 
