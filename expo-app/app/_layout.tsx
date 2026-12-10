@@ -29,7 +29,7 @@ import { AppErrorBoundary } from "@/components/app-error-boundary";
 import { OverlayPermissionPrompt } from "@/components/overlay-permission-prompt";
 import { OverlayAcceptLinkHandler } from "@/components/overlay-accept-link-handler";
 
-I18nManager.forceRTL(true);
+// Follow the device locale for layout direction; keep RTL support enabled for Arabic and Sorani Kurdish.
 I18nManager.allowRTL(true);
 LogBox.ignoreLogs(["Setting a timer", "AsyncStorage"]);
 
