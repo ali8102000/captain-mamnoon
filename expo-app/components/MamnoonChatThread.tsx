@@ -201,7 +201,7 @@ export default function MamnoonChatThread({
             style={styles.input}
             placeholder={placeholder || defaultPlaceholder}
             placeholderTextColor={palette.muted}
-            textAlign="right"
+            textAlign={language === "en" ? "left" : "right"}
             multiline
             maxLength={4000}
             returnKeyType="send"
@@ -214,7 +214,7 @@ export default function MamnoonChatThread({
           onPress={() => onSend()}
           style={[styles.send, (!draft.trim() || busy) && styles.disabled]}
           accessibilityRole="button"
-          accessibilityLabel="إرسال الرسالة"
+          accessibilityLabel={language === "en" ? "Send message" : language === "ku" ? "ناردنی پەیام" : "إرسال الرسالة"}
         >
           <Text style={styles.sendText}>{busy ? "…" : "➤"}</Text>
         </TouchableOpacity>
