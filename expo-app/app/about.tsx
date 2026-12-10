@@ -18,9 +18,9 @@ export default function AboutMamnoonScreen() {
       : "ممنون يجمع التنقل والنقل وخدمات المنزل والخدمات اليومية في مكان واحد، بتجربة واضحة وآمنة.";
   const roleLabel = APP_VARIANT === "customer"
     ? (en ? "Customer app" : ku ? "ئەپی کڕیار" : "تطبيق الزبون")
-    : APP_VARIANT === "driver" || APP_VARIANT === "captain"
+    : APP_VARIANT === "driver"
       ? (en ? "Captain app" : ku ? "ئەپی شۆفێر" : "تطبيق الكابتن")
-      : APP_VARIANT === "worker" || APP_VARIANT === "usta"
+      : APP_VARIANT === "worker"
         ? (en ? "Usta app" : ku ? "ئەپی ئەوستا" : "تطبيق الأسطة")
         : (en ? "Naqil app" : ku ? "ئەپی گواستنەوە" : "تطبيق الناقل");
   const version = Constants.expoConfig?.version ?? "1.0.0";
