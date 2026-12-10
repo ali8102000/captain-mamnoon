@@ -50,13 +50,13 @@ export default function AccountSettingsScreen() {
   };
   async function saveSelectedLanguage() {
     await setLanguage(selectedLanguage);
-    Alert.alert("تم حفظ اللغة", selectedLanguage === "en" ? "Language preference saved." : selectedLanguage === "ku" ? "هەڵبژاردنی زمان پاشەکەوت کرا." : "تم حفظ اختيار اللغة.");
+    Alert.alert(selectedLanguage === "en" ? "Language saved" : selectedLanguage === "ku" ? "زمان پاشەکەوت کرا" : "تم حفظ اللغة", selectedLanguage === "en" ? "Your language preference was saved." : selectedLanguage === "ku" ? "هەڵبژاردنی زمانەکەت پاشەکەوت کرا." : "تم حفظ اختيار اللغة.");
   }
 
   function confirmSignOut() {
-    Alert.alert("تسجيل الخروج", "هل تريد إنهاء جلستك على هذا الجهاز؟", [
-      { text: "إلغاء", style: "cancel" },
-      { text: "تسجيل الخروج", style: "destructive", onPress: async () => {
+    Alert.alert(language === "en" ? "Sign out" : language === "ku" ? "چوونەدەرەوە" : "تسجيل الخروج", language === "en" ? "Do you want to sign out on this device?" : language === "ku" ? "دەتەوێت لەم ئامێرە بچیتە دەرەوە؟" : "هل تريد إنهاء جلستك على هذا الجهاز؟", [
+      { text: language === "en" ? "Cancel" : language === "ku" ? "پاشگەزبوونەوە" : "إلغاء", style: "cancel" },
+      { text: language === "en" ? "Sign out" : language === "ku" ? "چوونەدەرەوە" : "تسجيل الخروج", style: "destructive", onPress: async () => {
         setSigningOut(true);
         try { await signOut(); router.replace("/auth"); }
         catch (error: any) { Alert.alert("تعذر تسجيل الخروج", error?.message || "تحقق من اتصال الإنترنت وحاول مرة ثانية."); }
@@ -506,15 +506,15 @@ export default function AccountSettingsScreen() {
     </View>
     <View style={styles.quickLinksCard}>
       <TouchableOpacity onPress={() => router.push("/profile")} style={styles.quickLinkRow}>
-        <Text style={styles.quickLinkText}>المحفظة والدفعات</Text><Text style={styles.quickLinkIcon}>💳</Text>
+        <Text style={styles.quickLinkText}>{language === "en" ? "Wallet and payments" : language === "ku" ? "جزدان و پارەدان" : "المحفظة والدفعات"}</Text><Text style={styles.quickLinkIcon}>💳</Text>
       </TouchableOpacity>
       <View style={styles.quickLinkDivider} />
       <TouchableOpacity onPress={() => router.push("/support")} style={styles.quickLinkRow}>
-        <Text style={styles.quickLinkText}>مركز المساعدة والدعم</Text><Text style={styles.quickLinkIcon}>🎧</Text>
+        <Text style={styles.quickLinkText}>{language === "en" ? "Help and support" : language === "ku" ? "ناوەندی یارمەتی" : "مركز المساعدة والدعم"}</Text><Text style={styles.quickLinkIcon}>🎧</Text>
       </TouchableOpacity>
       <View style={styles.quickLinkDivider} />
       <TouchableOpacity onPress={() => router.push("/about")} style={styles.quickLinkRow}>
-        <Text style={styles.quickLinkText}>حول ممنون</Text><Text style={styles.quickLinkIcon}>ⓘ</Text>
+        <Text style={styles.quickLinkText}>{language === "en" ? "About Mamnoon" : language === "ku" ? "دەربارەی مەمنوون" : "حول ممنون"}</Text><Text style={styles.quickLinkIcon}>ⓘ</Text>
       </TouchableOpacity>
     </View>
     {APP_VARIANT === "customer" && (
@@ -601,7 +601,7 @@ export default function AccountSettingsScreen() {
       <View style={{ flex: 1 }}><Text style={styles.supportTitle}>مراسلة دعم ممنون</Text><Text style={styles.supportHint}>راسل الإدارة وتابع الردود من نفس الحساب</Text></View>
       <Text style={styles.supportAction}>مراسلة الدعم</Text>
     </TouchableOpacity>
-    <TouchableOpacity accessibilityRole="button" disabled={signingOut} onPress={confirmSignOut} style={styles.logoutButton}><Text style={styles.logoutButtonText}>{signingOut ? "جارٍ تسجيل الخروج..." : "تسجيل الخروج"}</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" disabled={signingOut} onPress={confirmSignOut} style={styles.logoutButton}><Text style={styles.logoutButtonText}>{signingOut ? (language === "en" ? "Signing out..." : language === "ku" ? "چوونەدەرەوە..." : "جارٍ تسجيل الخروج...") : (language === "en" ? "Sign out" : language === "ku" ? "چوونەدەرەوە" : "تسجيل الخروج")}</Text></TouchableOpacity>
     <Text style={styles.back} onPress={() => router.back()}>رجوع</Text>
   </ScrollView></SafeAreaView>;
 }
