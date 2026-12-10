@@ -24,6 +24,7 @@ import * as Notifications from "expo-notifications";
 import { getNotificationChannelId, loadNotificationPreferences } from "@/lib/notification-sound";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
+import { useLanguage } from "@/lib/language-preference";
 import service_build from "../../assets/services/build.jpg";
 import service_plaster from "../../assets/services/plaster.jpg";
 import service_carpentry_form from "../../assets/services/carpentry_form.jpg";
@@ -237,6 +238,7 @@ function DestinationMarker({ coordinate }: { coordinate: Coordinates }) {
 export default function RequestDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, roles, activeRole } = useAuth();
+  const { language } = useLanguage();
   const [request, setRequest] = useState<RequestRecord | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
   const [otherProfile, setOtherProfile] = useState<{ full_name: string | null; avatar_url: string | null; phone: string | null } | null>(null);
@@ -1738,7 +1740,8 @@ export default function RequestDetail() {
     cancelled: "ملغي",
   };
   const trackingStageIndex = request.provider_arrived_at ? 2 : request.status === "in_progress" ? 1 : 0;
-  const trackingStageLabels = ["تم القبول", "في الطريق", "وصل للموقع"];
+  const trackingStageLabels = language === "en" ? ["Accepted", "On the way", "Arrived"] : language === "ku" ? ["پەسەندکرا", "لە ڕێگادایە", "گەیشت"] : ["تم القبول", "في الطريق", "وصل للموقع"];
+  const trackingTitle = language === "en" ? "Live tracking" : language === "ku" ? "شوێنکەوتنی ڕاستەوخۆ" : "التتبع المباشر";
   const quickReplies = isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER;
   const acceptedPeopleCount = serviceProviders.reduce((sum, member) => sum + Number(member.team_size || 1), 0);
   const remainingPeopleCount = Math.max(0, Number(request.workers_count || 1) - acceptedPeopleCount);
@@ -1887,17 +1890,17 @@ export default function RequestDetail() {
         {acceptedMapMode && (
           <View style={styles.mapLiveBadge}>
             <View style={styles.mapLiveDot} />
-            <Text style={styles.mapLiveBadgeTitle}>التتبع المباشر</Text>
+            <Text style={styles.mapLiveBadgeTitle}>{trackingTitle}</Text>
             <Text style={styles.mapLiveBadgeText}>
               {request.type === "taxi" && request.status === "in_progress"
-                ? "الرحلة مستمرة إلى وجهتك"
+                ? (language === "en" ? "Your trip is in progress" : language === "ku" ? "گەشتەکەت بەردەوامە" : "الرحلة مستمرة إلى وجهتك")
                 : request.provider_arrived_at
-                  ? "وصل مقدم الخدمة إلى الموقع"
+                  ? (language === "en" ? "Provider arrived" : language === "ku" ? "خزمەتگوزار گەیشت" : "وصل مقدم الخدمة إلى الموقع")
                   : driverEtaMinutes != null
-                  ? `الوصول المتوقع خلال ${driverEtaMinutes} دقيقة`
+                  ? (language === "en" ? `Arriving in ${driverEtaMinutes} min` : language === "ku" ? `گەیشتن لە ${driverEtaMinutes} خولەکدا` : `الوصول المتوقع خلال ${driverEtaMinutes} دقيقة`)
                   : driverLocationFresh
-                    ? "الموقع يتحدث مباشرة"
-                    : "بانتظار تحديث الموقع"}
+                    ? (language === "en" ? "Location is updating live" : language === "ku" ? "شوێنەکە بە ڕاستەوخۆ نوێ دەبێتەوە" : "الموقع يتحدث مباشرة")
+                    : (language === "en" ? "Waiting for location update" : language === "ku" ? "چاوەڕێی نوێکردنەوەی شوێن" : "بانتظار تحديث الموقع")}
             </Text>
             <View accessibilityLabel="مراحل وصول مقدم الخدمة" style={{ flexDirection: "row", gap: 7, marginTop: 9 }}>
               {trackingStageLabels.map((label, index) => (
@@ -1907,8 +1910,8 @@ export default function RequestDetail() {
                 </View>
               ))}
             </View>
-            {nextRouteInstruction && <Text style={styles.mapLiveBadgeText} numberOfLines={1}>التالي: {nextRouteInstruction}</Text>}
-            {liveRouteSource === "google_routes_traffic" && <Text style={styles.mapTrafficLabel}>المسار وحركة المرور المباشرة من Google</Text>}
+            {nextRouteInstruction && <Text style={styles.mapLiveBadgeText} numberOfLines={1}>{language === "en" ? "Next:" : language === "ku" ? "دواتر:" : "التالي:"} {nextRouteInstruction}</Text>}
+            {liveRouteSource === "google_routes_traffic" && <Text style={styles.mapTrafficLabel}>{language === "en" ? "Live route and traffic by Google" : language === "ku" ? "ڕێگا و هاتوچۆی ڕاستەوخۆ لەلایەن Google" : "المسار وحركة المرور المباشرة من Google"}</Text>}
           </View>
         )}
         {otherProfile && !["completed", "cancelled"].includes(request.status) && (
