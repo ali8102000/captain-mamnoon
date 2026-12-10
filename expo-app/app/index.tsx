@@ -90,7 +90,7 @@ export default function Index() {
       <Text style={styles.brandEnglish}>Mamnoon</Text>
       <Text style={styles.slogan}>{slogan}</Text>
       <BaghdadScene />
-      <View style={styles.dots}><View /><View /><View /></View>
+      <View style={styles.dots}><View style={styles.dot} /><View style={styles.dot} /><View style={styles.dot} /></View>
     </View>
   );
 }
@@ -109,5 +109,6 @@ const styles = StyleSheet.create({
   slogan: { color: "#5D6B62", fontSize: 14, fontWeight: "800", marginTop: 18, textAlign: "center" },
   scene: { width: "100%", maxWidth: 340, height: 112, marginTop: 20, overflow: "hidden", borderRadius: 18, backgroundColor: "#F0F7F2" },
   dots: { flexDirection: "row", gap: 7, marginTop: 22 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#138A4B" },
   dotsView: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#138A4B" },
 });
