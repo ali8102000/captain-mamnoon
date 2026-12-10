@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Button, RealInput } from "@/components/ui";
 import { palette, radius, space } from "@/styles/theme";
 import { useThemePreference, type ThemeMode } from "@/lib/theme-preference";
+import { useLanguage } from "@/lib/language-preference";
 import { loadNotificationPreferences, setNotificationPreferences } from "@/lib/notification-sound";
 import Svg, { Path } from "react-native-svg";
 import { safeNavigate } from "@/lib/safe-navigation";
@@ -21,6 +22,7 @@ export default function AccountSettingsScreen() {
   const { user, profile, roles, refresh } = useAuth();
   const routeParams = useLocalSearchParams<{partner?: string}>();
   const { mode, setMode } = useThemePreference();
+  const { language, setLanguage } = useLanguage();
   const actualEmail = (() => { const candidate = String(user?.email ?? "").trim().toLowerCase(); return candidate && !/^phone\d+@mamnoon\.app$/.test(candidate) ? candidate : ""; })();
   const [email, setEmail] = useState(actualEmail);
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
@@ -432,6 +434,9 @@ export default function AccountSettingsScreen() {
     <Text style={styles.sectionTitle}>مظهر التطبيق</Text>
     <Text style={styles.note}>اختار الوضع اللي يناسبك، وينحفظ على جهازك.</Text>
     <View style={styles.roleGrid}>{([{key:"system",label:"حسب الجهاز"},{key:"light",label:"نهاري"},{key:"dark",label:"ليلي"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <Text style={styles.sectionTitle}>لغة التطبيق / App language</Text>
+    <View style={styles.roleGrid}>{([{key:"ar",label:"العربية"},{key:"ku",label:"کوردی"},{key:"en",label:"English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setLanguage(item.key);}} style={[styles.roleCard,{minHeight:58,backgroundColor:language===item.key?palette.brandSoft:palette.surface,borderColor:language===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{language===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <Text style={styles.hint}>تم تجهيز حفظ اختيار اللغة. ترجمة بقية الشاشات وتطبيق اتجاه الواجهة حسب اللغة ما زالا قيد التنفيذ؛ حالياً تبقى النصوص الأخرى بالعربية.</Text>
     <Text style={styles.sectionTitle}>إعدادات الإشعارات</Text>
     <Text style={styles.note}>تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.</Text>
     <View style={styles.notificationPrefsCard}>
