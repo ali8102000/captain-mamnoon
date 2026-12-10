@@ -4,6 +4,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { palette } from "@/styles/theme";
 import { safeNavigate } from "@/lib/safe-navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useLanguage } from "@/lib/language-preference";
 
 type Tab = { path: string; label: string; icon: "home" | "clipboard" | "message" | "user" };
 
@@ -25,6 +26,12 @@ function NavigationIcon({ name, color }: { name: Tab["icon"]; color: string }) {
 export function NativeBottomNavigation() {
   const pathname = usePathname();
   const { activeRole, roles } = useAuth();
+  const { language } = useLanguage();
+  const labels = language === "en"
+    ? { "/home": "Home", "/history": "Orders", "/messages": "Messages", "/profile": "Account" }
+    : language === "ku"
+      ? { "/home": "سەرەکی", "/history": "داواکارییەکان", "/messages": "پەیامەکان", "/profile": "هەژمارەکەم" }
+      : { "/home": "الرئيسية", "/history": "الطلبات", "/messages": "الرسائل", "/profile": "حسابي" };
   const selectedRole = activeRole && roles.includes(activeRole) ? activeRole : roles.includes("customer") ? "customer" : roles[0] || "customer";
   const visible = pathname === "/subscriptions" || tabs.some((tab) => pathname === tab.path || pathname.startsWith(tab.path + "/"));
   const providerMapActive = pathname === "/home" && (selectedRole === "driver" || selectedRole === "large_driver" || selectedRole === "worker");
@@ -40,13 +47,13 @@ export function NativeBottomNavigation() {
             <Pressable
               key={tab.path}
               accessibilityRole="button"
-              accessibilityLabel={tab.label}
+              accessibilityLabel={labels[tab.path as keyof typeof labels]}
               accessibilityState={{ selected: active }}
               onPress={() => { if (!active) safeNavigate(tab.path as never); }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >
               <NavigationIcon name={tab.icon} color={color} />
-              <Text style={[styles.label, { color }, active && styles.activeLabel]}>{tab.label}</Text>
+              <Text style={[styles.label, { color }, active && styles.activeLabel]}>{labels[tab.path as keyof typeof labels]}</Text>
             </Pressable>
           );
         })}
