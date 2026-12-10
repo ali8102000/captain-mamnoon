@@ -19,10 +19,13 @@ import { safeNavigate } from "@/lib/safe-navigation";
 import { APP_VARIANT } from "@/lib/app-variant";
 
 export default function AccountSettingsScreen() {
-  const { user, profile, roles, refresh } = useAuth();
+  const { user, profile, roles, refresh, signOut } = useAuth();
   const routeParams = useLocalSearchParams<{partner?: string}>();
   const { mode, setMode } = useThemePreference();
   const { language, setLanguage } = useLanguage();
+  const [selectedLanguage, setSelectedLanguage] = useState(language);
+  const [signingOut, setSigningOut] = useState(false);
+  useEffect(() => setSelectedLanguage(language), [language]);
   const languageUi = language === "en" ? {
     appearance: "App appearance", appearanceHint: "Choose the theme you prefer. It is saved on this device.",
     system: "System", light: "Light", dark: "Dark", language: "App language",
@@ -45,7 +48,24 @@ export default function AccountSettingsScreen() {
     sound: "صوت الإشعارات", soundHint: "تشغيل أو كتم صوت التنبيهات", vibration: "اهتزاز الإشعارات", vibrationHint: "تشغيل أو إيقاف الاهتزاز",
     enabled: "مفعّل", muted: "مكتوم", disabled: "متوقف", saving: "جارٍ حفظ الإعدادات...",
   };
-  const actualEmail = (() => { const candidate = String(user?.email ?? "").trim().toLowerCase(); return candidate && !/^phone\d+@mamnoon\.app$/.test(candidate) ? candidate : ""; })();
+  async function saveSelectedLanguage() {
+    await setLanguage(selectedLanguage);
+    Alert.alert("تم حفظ اللغة", selectedLanguage === "en" ? "Language preference saved." : selectedLanguage === "ku" ? "هەڵبژاردنی زمان پاشەکەوت کرا." : "تم حفظ اختيار اللغة.");
+  }
+
+  function confirmSignOut() {
+    Alert.alert("تسجيل الخروج", "هل تريد إنهاء جلستك على هذا الجهاز؟", [
+      { text: "إلغاء", style: "cancel" },
+      { text: "تسجيل الخروج", style: "destructive", onPress: async () => {
+        setSigningOut(true);
+        try { await signOut(); router.replace("/auth"); }
+        catch (error: any) { Alert.alert("تعذر تسجيل الخروج", error?.message || "تحقق من اتصال الإنترنت وحاول مرة ثانية."); }
+        finally { setSigningOut(false); }
+      } },
+    ]);
+  }
+
+  const actualEmail = (()=> { const candidate = String(user?.email ?? "").trim().toLowerCase(); return candidate && !/^phone\d+@mamnoon\.app$/.test(candidate) ? candidate : ""; })();
   const [email, setEmail] = useState(actualEmail);
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
@@ -457,7 +477,8 @@ export default function AccountSettingsScreen() {
     <Text style={styles.note}>{languageUi.appearanceHint}</Text>
     <View style={styles.roleGrid}>{([{key:"system",label:languageUi.system},{key:"light",label:languageUi.light},{key:"dark",label:languageUi.dark}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
     <Text style={styles.sectionTitle}>{languageUi.language}</Text>
-    <View style={styles.roleGrid}>{([{key:"ar",label:"العربية"},{key:"ku",label:"کوردی"},{key:"en",label:"English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setLanguage(item.key);}} style={[styles.roleCard,{minHeight:58,backgroundColor:language===item.key?palette.brandSoft:palette.surface,borderColor:language===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{language===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <View style={styles.roleGrid}>{([{key:"ar",label:"🇮🇶 العربية"},{key:"ku",label:"☀️ کوردی"},{key:"en",label:"🇬🇧 English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>setSelectedLanguage(item.key)} style={[styles.roleCard,{minHeight:58,backgroundColor:selectedLanguage===item.key?palette.brandSoft:palette.surface,borderColor:selectedLanguage===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{selectedLanguage===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <Button title={language==="en"?"Save language":language==="ku"?"پاشەکەوتکردنی زمان":"حفظ اختيار اللغة"} onPress={() => void saveSelectedLanguage()} />
     <Text style={styles.hint}>{languageUi.languageNote}</Text>
     <Text style={styles.sectionTitle}>{languageUi.notifications}</Text>
     <Text style={styles.note}>{languageUi.notificationsHint}</Text>
@@ -567,6 +588,7 @@ export default function AccountSettingsScreen() {
       <View style={{ flex: 1 }}><Text style={styles.supportTitle}>مراسلة دعم ممنون</Text><Text style={styles.supportHint}>راسل الإدارة وتابع الردود من نفس الحساب</Text></View>
       <Text style={styles.supportAction}>مراسلة الدعم</Text>
     </TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" disabled={signingOut} onPress={confirmSignOut} style={styles.logoutButton}><Text style={styles.logoutButtonText}>{signingOut ? "جارٍ تسجيل الخروج..." : "تسجيل الخروج"}</Text></TouchableOpacity>
     <Text style={styles.back} onPress={() => router.back()}>رجوع</Text>
   </ScrollView></SafeAreaView>;
 }
@@ -578,6 +600,14 @@ const styles = StyleSheet.create({
   title: { fontSize: 27, fontWeight: "900", color: palette.ink, marginBottom: 5 },
   subtitle: { fontSize: 13, color: palette.muted, marginBottom: space.xl },
   sectionTitle: { fontSize: 17, fontWeight: "900", color: palette.ink, marginTop: 20, marginBottom: 8 },
+  accountSummaryCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, marginBottom: 14 },
+  accountAvatar: { width: 48, height: 48, borderRadius: 16, backgroundColor: palette.brandSoft, alignItems: "center", justifyContent: "center" },
+  accountAvatarText: { color: palette.brand, fontSize: 22, fontWeight: "900" },
+  accountName: { color: palette.ink, fontSize: 15, fontWeight: "900", textAlign: "right" },
+  accountPhone: { color: palette.muted, fontSize: 12, marginTop: 4, textAlign: "right" },
+  accountBadge: { color: palette.brand, fontSize: 10, fontWeight: "900", backgroundColor: palette.brandSoft, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10 },
+  logoutButton: { minHeight: 52, marginTop: 18, marginBottom: 8, borderRadius: radius.lg, borderWidth: 1, borderColor: "#DC262655", backgroundColor: "#FDECEC", alignItems: "center", justifyContent: "center" },
+  logoutButtonText: { color: "#C62828", fontSize: 14, fontWeight: "900" },
   nameSection: { backgroundColor: palette.surface, borderRadius: radius.xl, padding: space.lg, borderWidth: 1, borderColor: palette.line, marginBottom: 12 },
   joinSection: { marginTop: 8, marginBottom: 12, padding: 14, borderRadius: radius.xl, borderWidth: 1, borderColor: palette.gold + "88", backgroundColor: palette.surface + "CC" },
   partnerJoinBox: { marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: palette.line },
