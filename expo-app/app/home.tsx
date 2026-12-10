@@ -61,6 +61,7 @@ type IncomingRequest = {
 };
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const { user, profile, roles, activeRole, loading: authLoading } = useAuth();
   const selectedRole = activeRole && roles.includes(activeRole)
     ? activeRole
