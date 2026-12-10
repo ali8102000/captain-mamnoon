@@ -436,7 +436,7 @@ export default function AccountSettingsScreen() {
     <View style={styles.roleGrid}>{([{key:"system",label:"حسب الجهاز"},{key:"light",label:"نهاري"},{key:"dark",label:"ليلي"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
     <Text style={styles.sectionTitle}>لغة التطبيق / App language</Text>
     <View style={styles.roleGrid}>{([{key:"ar",label:"العربية"},{key:"ku",label:"کوردی"},{key:"en",label:"English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setLanguage(item.key);}} style={[styles.roleCard,{minHeight:58,backgroundColor:language===item.key?palette.brandSoft:palette.surface,borderColor:language===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{language===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
-    <Text style={styles.hint}>تم تجهيز حفظ اختيار اللغة. ترجمة بقية الشاشات وتطبيق اتجاه الواجهة حسب اللغة ما زالا قيد التنفيذ؛ حالياً تبقى النصوص الأخرى بالعربية.</Text>
+    <Text style={styles.hint}>يُحفظ اختيار اللغة ويُطبّق اتجاه RTL أو LTR بعد إغلاق التطبيق وفتحه مجدداً. ترجمة بقية الشاشات ما زالت قيد التنفيذ؛ النصوص الأخرى حالياً بالعربية.</Text>
     <Text style={styles.sectionTitle}>إعدادات الإشعارات</Text>
     <Text style={styles.note}>تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.</Text>
     <View style={styles.notificationPrefsCard}>
