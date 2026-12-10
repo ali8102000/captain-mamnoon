@@ -545,7 +545,7 @@ export default function RequestDetail() {
       setVehicleDetails(vehicle ?? null);
     } else { setVehicleDetails(null); }
     if (data?.provider_id) {
-      const ratingTable = data.provider_role === "naqil" ? "naqil_profiles" : data.type === "taxi" ? "driver_profiles" : "worker_profiles";
+      const ratingTable = data.provider_role === "large_driver" ? "naqil_profiles" : data.type === "taxi" ? "driver_profiles" : "worker_profiles";
       const { data: ratingData } = await (supabase as any).from(ratingTable)
         .select("rating_avg,ratings_count").eq("user_id", data.provider_id).maybeSingle();
       setProviderRating(ratingData ? { average: Number(ratingData.rating_avg ?? 0), count: Number(ratingData.ratings_count ?? 0) } : null);
