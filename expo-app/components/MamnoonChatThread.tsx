@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { palette, radius, space } from "@/styles/theme";
+import { useLanguage, type AppLanguage } from "@/lib/language-preference";
 
 export type MamnoonThreadMessage = {
   id: string;
@@ -42,22 +43,23 @@ function dayKey(value: string) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-function dayLabel(value: string) {
+function dayLabel(value: string, language: AppLanguage) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  if (dayKey(value) === dayKey(today.toISOString())) return "اليوم";
-  if (dayKey(value) === dayKey(yesterday.toISOString())) return "أمس";
-  return date.toLocaleDateString("ar-IQ", { weekday: "long", day: "numeric", month: "long" });
+  const locale = language === "en" ? "en-IQ" : language === "ku" ? "ckb-IQ" : "ar-IQ";
+  if (dayKey(value) === dayKey(today.toISOString())) return language === "en" ? "Today" : language === "ku" ? "ئەمڕۆ" : "اليوم";
+  if (dayKey(value) === dayKey(yesterday.toISOString())) return language === "en" ? "Yesterday" : language === "ku" ? "دوێنێ" : "أمس";
+  return date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
 
-function timeLabel(value: string) {
+function timeLabel(value: string, language: AppLanguage) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+    : date.toLocaleTimeString(language === "en" ? "en-IQ" : language === "ku" ? "ckb-IQ" : "ar-IQ", { hour: "2-digit", minute: "2-digit" });
 }
 
 function StatusMark({ status }: { status?: MamnoonThreadMessage["status"] }) {
@@ -77,14 +79,19 @@ export default function MamnoonChatThread({
   onDraftChange,
   onSend,
   busy = false,
-  placeholder = "اكتب رسالة...",
-  emptyText = "ابدأ المحادثة 👋",
+  placeholder,
+  emptyText,
   quickReplies = [],
   showQuickReplies = true,
   footer,
   onMessageLongPress,
   readOnly = false,
 }: Props) {
+  const { language } = useLanguage();
+  const locale = language === "en" ? "en-IQ" : language === "ku" ? "ckb-IQ" : "ar-IQ";
+  const defaultPlaceholder = language === "en" ? "Write a message..." : language === "ku" ? "پەیامێک بنووسە..." : "اكتب رسالة...";
+  const defaultEmptyText = language === "en" ? "Start the conversation 👋" : language === "ku" ? "گفتوگۆکە دەست پێ بکە 👋" : "ابدأ المحادثة 👋";
+  const privacyHint = language === "en" ? "Your conversation stays private within Mamnoon." : language === "ku" ? "گفتوگۆکەت لە ناو ممنوندا تایبەت دەمێنێتەوە." : "محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون";
   const scrollRef = useRef<ScrollView>(null);
   const groupedMessages = useMemo(() => {
     let previousDay = "";
@@ -116,8 +123,8 @@ export default function MamnoonChatThread({
         {messages.length === 0 ? (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>م</Text></View>
-            <Text style={styles.emptyText}>{emptyText}</Text>
-            <Text style={styles.emptyHint}>محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون</Text>
+            <Text style={styles.emptyText}>{emptyText || defaultEmptyText}</Text>
+            <Text style={styles.emptyHint}>{privacyHint}</Text>
           </View>
         ) : groupedMessages.map(({ message, showDay }) => {
           const mine = message.senderId === currentUserId && !message.isBot;
@@ -125,7 +132,7 @@ export default function MamnoonChatThread({
             <View key={message.id}>
               {showDay && (
                 <View style={styles.dayDivider}>
-                  <Text style={styles.dayLabel}>{dayLabel(message.createdAt)}</Text>
+                  <Text style={styles.dayLabel}>{dayLabel(message.createdAt, language)}</Text>
                 </View>
               )}
               <View style={[styles.row, mine ? styles.mineRow : styles.otherRow]}>
@@ -140,7 +147,7 @@ export default function MamnoonChatThread({
                 >
                   {!!(message.senderLabel || message.isBot) && (
                     <Text style={[styles.sender, mine && styles.mineSender]}>
-                      {message.isBot ? "مساعد ممنون · البوت" : message.senderLabel || (mine ? "أنت" : "المستخدم")}
+                      {message.isBot ? (language === "en" ? "Mamnoon assistant · Bot" : language === "ku" ? "یاریدەدەری ممنون · بۆت" : "مساعد ممنون · البوت") : message.senderLabel || (mine ? (language === "en" ? "You" : language === "ku" ? "تۆ" : "أنت") : (language === "en" ? "User" : language === "ku" ? "بەکارهێنەر" : "المستخدم"))}
                     </Text>
                   )}
                   {!!message.replyPreview && (
@@ -152,7 +159,7 @@ export default function MamnoonChatThread({
                   )}
                   <Text style={[styles.body, mine && styles.mineBody]}>{message.body}</Text>
                   <View style={styles.messageMeta}>
-                    <Text style={[styles.time, mine && styles.mineTime]}>{timeLabel(message.createdAt)}</Text>
+                    <Text style={[styles.time, mine && styles.mineTime]}>{timeLabel(message.createdAt, language)}</Text>
                     {mine && <StatusMark status={message.status} />}
                   </View>
                 </TouchableOpacity>
@@ -192,7 +199,7 @@ export default function MamnoonChatThread({
             value={draft}
             onChangeText={onDraftChange}
             style={styles.input}
-            placeholder={placeholder}
+            placeholder={placeholder || defaultPlaceholder}
             placeholderTextColor={palette.muted}
             textAlign="right"
             multiline
@@ -200,7 +207,7 @@ export default function MamnoonChatThread({
             returnKeyType="send"
             onSubmitEditing={() => onSend()}
           />
-          <Text style={styles.inputHint}>{draft.length > 0 ? draft.length.toLocaleString("ar-IQ") : ""}</Text>
+          <Text style={styles.inputHint}>{draft.length > 0 ? draft.length.toLocaleString(locale) : ""}</Text>
         </View>
         <TouchableOpacity
           disabled={!draft.trim() || busy}
