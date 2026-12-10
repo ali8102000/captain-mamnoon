@@ -7,6 +7,7 @@ import { Image as ExpoImage } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { useLanguage } from "@/lib/language-preference";
+import * as SecureStore from "expo-secure-store";
 
 function BaghdadWelcomeScene() {
   return <View style={styles.cityScene}>
@@ -28,13 +29,23 @@ export default function WelcomeScreen() {
   const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, isLoaded: brandingLoaded } = useCompanyBranding();
 
   useEffect(() => {
-    if (loading || !brandingLoaded) return;
-    if (session) {
-      if (roles.includes("super_admin")) router.replace("/admin/bootstrap");
-      else router.replace("/home");
-    } else {
-      router.replace("/auth");
+    let active = true;
+    async function continueToApp() {
+      if (loading || !brandingLoaded) return;
+      if (session) {
+        if (roles.includes("super_admin")) router.replace("/admin/bootstrap");
+        else router.replace("/home");
+        return;
+      }
+      try {
+        const completed = await SecureStore.getItemAsync("mamnoon.onboarding.v1");
+        if (active) router.replace(completed === "done" ? "/auth" : "/onboarding");
+      } catch {
+        if (active) router.replace("/auth");
+      }
     }
+    void continueToApp();
+    return () => { active = false; };
   }, [loading, brandingLoaded, session?.user.id, roles]);
 
   return (
