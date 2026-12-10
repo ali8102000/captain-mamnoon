@@ -1728,6 +1728,8 @@ export default function RequestDetail() {
     completed: "مكتمل",
     cancelled: "ملغي",
   };
+  const trackingStageIndex = request.provider_arrived_at ? 2 : request.status === "in_progress" ? 1 : 0;
+  const trackingStageLabels = ["تم القبول", "في الطريق", "وصل للموقع"];
   const quickReplies = isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER;
   const acceptedPeopleCount = serviceProviders.reduce((sum, member) => sum + Number(member.team_size || 1), 0);
   const remainingPeopleCount = Math.max(0, Number(request.workers_count || 1) - acceptedPeopleCount);
@@ -1888,6 +1890,14 @@ export default function RequestDetail() {
                     ? "الموقع يتحدث مباشرة"
                     : "بانتظار تحديث الموقع"}
             </Text>
+            <View accessibilityLabel="مراحل وصول مقدم الخدمة" style={{ flexDirection: "row", gap: 7, marginTop: 9 }}>
+              {trackingStageLabels.map((label, index) => (
+                <View key={label} style={{ flex: 1, alignItems: "center", gap: 5 }}>
+                  <View style={{ height: 4, width: "100%", borderRadius: 99, backgroundColor: index <= trackingStageIndex ? palette.brand : palette.line }} />
+                  <Text style={{ color: index <= trackingStageIndex ? palette.brand : palette.muted, fontSize: 9, fontWeight: "900" }}>{label}</Text>
+                </View>
+              ))}
+            </View>
             {nextRouteInstruction && <Text style={styles.mapLiveBadgeText} numberOfLines={1}>التالي: {nextRouteInstruction}</Text>}
             {liveRouteSource === "google_routes_traffic" && <Text style={styles.mapTrafficLabel}>المسار وحركة المرور المباشرة من Google</Text>}
           </View>
