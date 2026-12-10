@@ -52,7 +52,7 @@ export default function AuthScreen() {
   } : {
     phoneTitle: "تسجيل الدخول برقم الهاتف", otpTitle: "تأكيد رقم الهاتف",
     phoneDescription: "أدخل رقمك وسنرسل لك رمز تحقق برسالة نصية.",
-    otpDescription: copy.otpDescription,
+    otpDescription: "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك.", otpLabel: "رمز التحقق",
     phone: "رقم الهاتف", phoneHint: "سيُحوّل الرقم تلقائياً إلى الصيغة الدولية +964 عند الإرسال",
     changePhone: "تغيير رقم الهاتف", working: "جارٍ المتابعة...", sendCode: "إرسال رمز التحقق",
     verifyEnter: "تأكيد الرمز والدخول", resend: "إعادة إرسال الرمز",
