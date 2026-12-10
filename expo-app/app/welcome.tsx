@@ -27,7 +27,7 @@ export default function WelcomeScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       {(splashScreenUrl || logoUrl) ? <Image source={{ uri: splashScreenUrl || logoUrl || "" }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><Text style={styles.markText}>م</Text></View>}
       <Text style={styles.brand}>{companyName}</Text>
-      <Text style={styles.title}>{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
+      <Text style={styles.title} accessibilityLabel="أهلاً بك في ممنون">{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
       <Text style={styles.tagline}>{language === "en" ? "All your services .. in one place" : language === "ku" ? "هەموو خزمەتگوزارییەکانت .. لە یەک شوێن" : "كل خدماتك .. في مكان واحد"}</Text>
       {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : null}
       <Text style={styles.desc}>{welcomeMessage}</Text>
