@@ -1731,7 +1731,21 @@ export default function RequestDetail() {
         ? { latitude: request.pickup_lat, longitude: request.pickup_lng }
         : isCustomer ? myLocation : otherLocation;
   const mapRouteOrigin = providerLiveLocation ?? mapRouteTarget;
-  const statusLabel: Record<string, string> = {
+  const statusLabel: Record<string, string> = language === "en" ? {
+    searching: "Finding a provider...",
+    pending: "Waiting for acceptance",
+    accepted: "Accepted",
+    in_progress: "In progress",
+    completed: "Completed",
+    cancelled: "Cancelled",
+  } : language === "ku" ? {
+    searching: "گەڕان بۆ دابینکەر...",
+    pending: "چاوەڕێی پەسەندکردن",
+    accepted: "پەسەندکرا",
+    in_progress: "لە جێبەجێکردندایە",
+    completed: "تەواوبوو",
+    cancelled: "هەڵوەشێنراوەتەوە",
+  } : {
     searching: "بحث عن مزوّد...",
     pending: "بانتظار القبول",
     accepted: "تم القبول",
@@ -1930,8 +1944,8 @@ export default function RequestDetail() {
                 {!!otherProfile.phone && <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={[styles.personQuickButton, styles.personCallButton]} onPress={() => callMamnoonPhone(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>📞 اتصال هاتفي</Text></TouchableOpacity>}
                 {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="فتح المحادثة" style={[styles.personQuickButton, styles.personChatButton]} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>💬 المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
               </View>
-              <Text style={styles.personRole}>{isCustomer ? (request.type === "taxi" ? "السائق" : "مقدم الخدمة") : "الزبون"}</Text>
-              {isCustomer && providerRating && providerRating.count > 0 && <Text style={{ color: palette.gold, fontSize: 11, fontWeight: "900", marginTop: 4 }}>★ {providerRating.average.toFixed(1)} · {providerRating.count} تقييم</Text>}
+              <Text style={styles.personRole}>{isCustomer ? (request.type === "taxi" ? (language === "en" ? "Captain" : language === "ku" ? "شۆفێر" : "السائق") : (language === "en" ? "Service provider" : language === "ku" ? "دابینکەری خزمەتگوزاری" : "مقدم الخدمة")) : (language === "en" ? "Customer" : language === "ku" ? "کڕیار" : "الزبون")}</Text>
+              {isCustomer && providerRating && providerRating.count > 0 && <Text style={{ color: palette.gold, fontSize: 11, fontWeight: "900", marginTop: 4 }}>★ {providerRating.average.toFixed(1)} · {providerRating.count} {language === "en" ? "reviews" : language === "ku" ? "هەڵسەنگاندن" : "تقييم"}</Text>}
               {isCustomer && request.type === "taxi" && vehicleDetails && (
                 <View style={styles.vehicleIdentityCard}>
                   <Text style={styles.vehicleIdentityTitle}>معلومات المركبة</Text>
