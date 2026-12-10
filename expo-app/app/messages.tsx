@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
+import { useLanguage } from "@/lib/language-preference";
 
 type ChatListItem = {
   id: string;
@@ -16,6 +17,28 @@ type ChatListItem = {
 
 export default function MessagesScreen() {
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const messagesUi = language === "en" ? {
+    title: "Messages", cached: "Showing conversations saved from the last connection; they may not be up to date.",
+    offline: "You are offline", supportOffline: "Mamnoon support messaging requires an internet connection.",
+    support: "Message Mamnoon support", loading: "Loading...", empty: "No conversations",
+    emptyHint: "Your conversations will appear here when you place a request.",
+    openOffline: "Opening a conversation and its messages requires an internet connection.",
+    user: "User", vehicle: "🚕 Vehicle",
+  } : language === "ku" ? {
+    title: "پەیامەکان", cached: "گفتوگۆ پاشەکەوتکراوەکانی دوا پەیوەندی پیشان دەدرێن؛ لەوانەیە نوێ نەبن.",
+    offline: "ئۆفلاینیت", supportOffline: "پەیامدان بە پشتگیری ممنون پێویستی بە ئینتەرنێت هەیە.",
+    support: "پەیوەندی بە پشتگیری ممنون", loading: "بارکردن...", empty: "هیچ گفتوگۆیەک نییە",
+    emptyHint: "دوای دەستپێکردنی داواکاری، گفتوگۆکانت لێرە دەردەکەون.",
+    openOffline: "کردنەوەی گفتوگۆ و پەیامەکانی پێویستی بە ئینتەرنێت هەیە.",
+    user: "بەکارهێنەر", vehicle: "🚕 ئۆتۆمبێل",
+  } : {
+    title: "الرسائل", cached: "تعرض محادثات محفوظة من آخر اتصال، وقد لا تكون محدثة.",
+    offline: "أنت دون اتصال", supportOffline: "مراسلة إدارة ممنون تحتاج إلى اتصال بالإنترنت.",
+    support: "مراسلة إدارة ممنون", loading: "جاري التحميل...", empty: "لا توجد محادثات",
+    emptyHint: "ستظهر المحادثات هنا عند بدء طلب", openOffline: "فتح المحادثة والرسائل يحتاج إلى اتصال بالإنترنت.",
+    user: "مستخدم", vehicle: "🚕 سيارة",
+  };
   const [chats, setChats] = useState<ChatListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -124,32 +147,32 @@ export default function MessagesScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>الرسائل</Text>
+      <Text style={styles.title}>{messagesUi.title}</Text>
       {usingCachedData && (
         <View style={styles.offlineNotice}>
-          <Text style={styles.offlineNoticeText}>تعرض محادثات محفوظة من آخر اتصال، وقد لا تكون محدثة.</Text>
+          <Text style={styles.offlineNoticeText}>{messagesUi.cached}</Text>
         </View>
       )}
       <TouchableOpacity
         onPress={() => {
           if (usingCachedData) {
-            Alert.alert("أنت دون اتصال", "مراسلة إدارة ممنون تحتاج إلى اتصال بالإنترنت.");
+            Alert.alert(messagesUi.offline, messagesUi.supportOffline);
             return;
           }
           router.push("/support-chat");
         }}
         style={styles.supportButton}
-      ><Text style={styles.supportButtonText}>مراسلة إدارة ممنون</Text></TouchableOpacity>
+      ><Text style={styles.supportButtonText}>{messagesUi.support}</Text></TouchableOpacity>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 104 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {loading ? (
-          <Text style={styles.empty}>جاري التحميل...</Text>
+          <Text style={styles.empty}>{messagesUi.loading}</Text>
         ) : chats.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyTitle}>لا توجد محادثات</Text>
-            <Text style={styles.emptySub}>ستظهر المحادثات هنا عند بدء طلب</Text>
+            <Text style={styles.emptyTitle}>{messagesUi.empty}</Text>
+            <Text style={styles.emptySub}>{messagesUi.emptyHint}</Text>
           </View>
         ) : (
           chats.map((chat) => (
@@ -158,7 +181,7 @@ export default function MessagesScreen() {
               style={styles.chatCard}
               onPress={() => {
                 if (usingCachedData) {
-                  Alert.alert("أنت دون اتصال", "فتح المحادثة والرسائل يحتاج إلى اتصال بالإنترنت.");
+                  Alert.alert(messagesUi.offline, messagesUi.openOffline);
                   return;
                 }
                 router.push({ pathname: "/request/[id]", params: { id: chat.request_id } });
@@ -169,10 +192,10 @@ export default function MessagesScreen() {
                 <Text style={styles.chatAvatarText}>{(chat.other?.full_name || "؟")[0]}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.chatName}>{chat.other?.full_name || "مستخدم"}</Text>
+                <Text style={styles.chatName}>{chat.other?.full_name || messagesUi.user}</Text>
                 {!!chat.other?.phone && <Text style={styles.chatPhone}>{chat.other.phone}</Text>}
                 <Text style={styles.chatType}>
-                  {chat.request?.type === "taxi" ? "🚕 سيارة" : `🔧 ${chat.request?.type || ""}`}
+                  {chat.request?.type === "taxi" ? messagesUi.vehicle : `🔧 ${chat.request?.type || ""}`}
                 </Text>
               </View>
               <Text style={styles.chatArrow}>←</Text>
