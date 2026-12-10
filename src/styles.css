@@ -65,20 +65,20 @@
   --surface: #FFFFFF;
   --surface-2: #EAF3ED;
 
-  --card: oklch(0.995 0.003 150);
-  --card-foreground: oklch(0.17 0.025 150);
-  --popover: oklch(0.995 0.003 150);
-  --popover-foreground: oklch(0.17 0.025 150);
+  --card: #FFFFFF;
+  --card-foreground: #14231B;
+  --popover: #FFFFFF;
+  --popover-foreground: #14231B;
 
   /* Mamnoon emerald brand */
   --primary: #0B6B3A;
   --primary-foreground: #FFFFFF;
   --primary-glow: #36A66B;
 
-  --secondary: oklch(0.925 0.012 150);
-  --secondary-foreground: oklch(0.16 0.03 150);
+  --secondary: #EAF3ED;
+  --secondary-foreground: #14231B;
 
-  --muted: oklch(0.935 0.008 150);
+  --muted: #F5F7F6;
   --muted-foreground: #5D6B62;
 
   /* Friendly warm amber/gold */
@@ -91,16 +91,16 @@
   --success: #138A4B;
   --success-foreground: #FFFFFF;
 
-  --warning: oklch(0.75 0.16 65);
-  --warning-foreground: oklch(0.15 0.03 65);
+  --warning: #D69A25;
+  --warning-foreground: #14231B;
 
   --friends: oklch(0.58 0.2 300);
   --friends-foreground: oklch(0.99 0 0);
   --friends-glow: oklch(0.68 0.18 320);
 
-  --border: oklch(0.22 0.025 150 / 0.12);
-  --input: oklch(0.22 0.025 150 / 0.09);
-  --ring: oklch(0.52 0.18 150 / 0.4);
+  --border: #D8E5DC;
+  --input: #D8E5DC;
+  --ring: #0B6B3A;
 }
 
 .dark {
@@ -112,19 +112,19 @@
   --surface: #132219;
   --surface-2: #1B3023;
 
-  --card: oklch(0.205 0.028 150);
-  --card-foreground: oklch(0.97 0.006 150);
-  --popover: oklch(0.205 0.028 150);
-  --popover-foreground: oklch(0.97 0.006 150);
+  --card: #132219;
+  --card-foreground: #F1F7F3;
+  --popover: #132219;
+  --popover-foreground: #F1F7F3;
 
   --primary: #36A66B;
   --primary-foreground: #0B1510;
   --primary-glow: #65C58D;
 
-  --secondary: oklch(0.29 0.03 150);
-  --secondary-foreground: oklch(0.97 0.006 150);
+  --secondary: #1B3023;
+  --secondary-foreground: #F1F7F3;
 
-  --muted: oklch(0.27 0.028 150);
+  --muted: #1B3023;
   --muted-foreground: #B5C5BA;
 
   --accent: #E5B65C;
@@ -133,19 +133,19 @@
   --destructive: #F06B6B;
   --destructive-foreground: #0B1510;
 
-  --success: oklch(0.74 0.17 155);
-  --success-foreground: oklch(0.1 0.02 150);
+  --success: #42C17D;
+  --success-foreground: #0B1510;
 
-  --warning: oklch(0.78 0.16 65);
-  --warning-foreground: oklch(0.1 0.02 150);
+  --warning: #E5B65C;
+  --warning-foreground: #0B1510;
 
   --friends: oklch(0.65 0.2 300);
   --friends-foreground: oklch(0.1 0.02 150);
   --friends-glow: oklch(0.75 0.18 320);
 
-  --border: oklch(1 0 0 / 0.14);
-  --input: oklch(1 0 0 / 0.10);
-  --ring: oklch(0.72 0.15 150 / 0.65);
+  --border: #2A4332;
+  --input: #2A4332;
+  --ring: #36A66B;
 }
 
 .dark ::-webkit-scrollbar-thumb {
