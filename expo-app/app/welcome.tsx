@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ActivityIndicator, Image } from "react-native";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { router, Stack } from "expo-router";
 import { useAuth } from "@/lib/auth-context";
 import { palette } from "@/styles/theme";
@@ -26,7 +26,7 @@ function BaghdadWelcomeScene() {
 export default function WelcomeScreen() {
   const { session, loading, roles } = useAuth();
   const { language } = useLanguage();
-  const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated } = useCompanyBranding();
+  const { companyName, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated } = useCompanyBranding();
 
   useEffect(() => {
     let active = true;
@@ -51,7 +51,7 @@ export default function WelcomeScreen() {
   return (
     <View style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      {(splashScreenUrl || logoUrl) ? <Image source={{ uri: splashScreenUrl || logoUrl || "" }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><View style={styles.speedLines}><View style={styles.speedLineLong}/><View style={styles.speedLineShort}/><View style={styles.speedLineTiny}/></View><View style={styles.pinShape}><Text style={styles.markText}>M</Text></View></View>}
+      <View style={styles.mark}><View style={styles.speedLines}><View style={styles.speedLineLong}/><View style={styles.speedLineShort}/><View style={styles.speedLineTiny}/></View><View style={styles.pinShape}><Text style={styles.markText}>M</Text></View></View>
       <Text style={styles.brand}>{companyName}</Text><Text style={styles.brandEnglish}>Mamnoon</Text>
       <Text style={styles.title} accessibilityLabel="أهلاً بك في ممنون">{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
       <Text style={styles.tagline}>{language === "en" ? "All your services .. in one place" : language === "ku" ? "هەموو خزمەتگوزارییەکانت .. لە یەک شوێن" : "كل خدماتك .. في مكان واحد"}</Text>
