@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { Stack, router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useLanguage } from "@/lib/language-preference";
@@ -35,8 +35,12 @@ export default function OnboardingScreen() {
       : { skip: "تخطي", next: "التالي", start: "ابدأ الآن", footer: "كل خدماتك .. في مكان واحد" };
 
   async function finish() {
-    try { await SecureStore.setItemAsync("mamnoon.onboarding.v1", "done"); }
-    finally { router.replace("/auth"); }
+    try {
+      if (Platform.OS === "web" && typeof localStorage !== "undefined") localStorage.setItem("mamnoon.onboarding.v1", "done");
+      else await SecureStore.setItemAsync("mamnoon.onboarding.v1", "done");
+    } finally {
+      router.replace("/");
+    }
   }
 
   const current = pages[index];
