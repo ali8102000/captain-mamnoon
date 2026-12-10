@@ -30,11 +30,11 @@ export default function AuthScreen() {
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { refresh } = useAuth();
   const { companyName, logoUrl, welcomeMessage } = useCompanyBranding();
-  const { language } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const copy = language === "en" ? {
     phoneTitle: "Sign in with phone number", otpTitle: "Verify phone number",
     phoneDescription: "Enter your number and we will send you a verification code by SMS.",
-    otpDescription: "Enter the verification code sent to your phone.",
+    otpDescription: "Enter the verification code sent to your phone.", otpLabel: "Verification code",
     phone: "Phone number", phoneHint: "Your number will be converted to international format +964 when sent.",
     changePhone: "Change phone number", working: "Please wait...", sendCode: "Send verification code",
     verifyEnter: "Verify code and sign in", resend: "Resend code",
@@ -43,7 +43,7 @@ export default function AuthScreen() {
   } : language === "ku" ? {
     phoneTitle: "چوونەژوورەوە بە ژمارەی تەلەفۆن", otpTitle: "پشتڕاستکردنەوەی ژمارەی تەلەفۆن",
     phoneDescription: "ژمارەکەت بنووسە، کۆدی پشتڕاستکردنەوە بە نامەی کورت بۆت دەنێرین.",
-    otpDescription: "کۆدی پشتڕاستکردنەوەی گەیشتووە بە ژمارەکەت بنووسە.",
+    otpDescription: "کۆدی پشتڕاستکردنەوەی گەیشتووە بە ژمارەکەت بنووسە.", otpLabel: "کۆدی پشتڕاستکردنەوە",
     phone: "ژمارەی تەلەفۆن", phoneHint: "لە کاتی ناردندا ژمارەکە بە شێوەی نێودەوڵەتی +964 دەگۆڕدرێت.",
     changePhone: "گۆڕینی ژمارەی تەلەفۆن", working: "تکایە چاوەڕێ بکە...", sendCode: "ناردنی کۆدی پشتڕاستکردنەوە",
     verifyEnter: "پشتڕاستکردنەوە و چوونەژوورەوە", resend: "دووبارە ناردنەوەی کۆد",
@@ -202,13 +202,20 @@ export default function AuthScreen() {
             </Pressable>
             <Text style={styles.brandName}>{companyName}</Text>
             <Text style={styles.brandCaption}>{welcomeMessage}</Text>
+            <View style={{ flexDirection: "row", justifyContent: "center", gap: 10, marginTop: 14 }}>
+              {([{ key: "ar", label: "العربية" }, { key: "ku", label: "کوردی" }, { key: "en", label: "English" }] as const).map((item) => (
+                <Pressable key={item.key} onPress={() => { void setLanguage(item.key); }} accessibilityRole="button" accessibilityState={{ selected: language === item.key }} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: language === item.key ? palette.brand : palette.line, backgroundColor: language === item.key ? palette.brandSoft : palette.surface }}>
+                  <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "800" }}>{item.label}{language === item.key ? " ✓" : ""}</Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
 
           <View style={styles.form}>
             <Text style={styles.heading}>{step === "phone" ? copy.phoneTitle : copy.otpTitle}</Text>
             <Text style={styles.description}>{step === "phone"
               ? copy.phoneDescription
-              : "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك."}</Text>
+              : copy.otpDescription}</Text>
 
             {step === "phone" ? (
               <View style={styles.field}>
@@ -230,11 +237,11 @@ export default function AuthScreen() {
             ) : (
               <>
                 <View style={styles.field}>
-                  <Text style={styles.fieldLabel}>رقم الهاتف</Text>
+                  <Text style={styles.fieldLabel}>{copy.phone}</Text>
                   <Text style={styles.phoneValue}>{normalizePhone(phoneInput)}</Text>
                 </View>
                 <View style={styles.field}>
-                  <Text style={styles.fieldLabel}>رمز التحقق</Text>
+                  <Text style={styles.fieldLabel}>{copy.otpLabel}</Text>
                   <RealInput
                     value={otp}
                     onChangeText={(value) => setOtp(toEnglishDigits(value).replace(/\D/g, "").slice(0, 6))}
