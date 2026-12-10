@@ -104,9 +104,8 @@ export function NotificationsBell() {
     if (!error) setItems((current) => current.map((item) => ({ ...item, read_at: item.read_at ?? stamp })));
   }
 
-  async function showNotifications() {
+  function showNotifications() {
     setOpen(true);
-    await markAllRead();
   }
 
   function isOfficial(item: NotificationRow) {
@@ -198,6 +197,9 @@ export function NotificationsBell() {
                 );
               })}
             </ScrollView>
+            <TouchableOpacity onPress={() => { setOpen(false); router.push("/notifications"); }} style={styles.moreButton} accessibilityRole="button">
+              <Text style={styles.moreButtonText}>عرض المزيد</Text>
+            </TouchableOpacity>
           </Pressable>
         </Pressable>
       </Modal>
@@ -232,6 +234,8 @@ const styles = StyleSheet.create({
   soundSettingTitle: { color: palette.ink, fontSize: 12, fontWeight: "900", textAlign: "right" },
   soundSettingDescription: { color: palette.muted, fontSize: 10, textAlign: "right" },
   list: { gap: 10, paddingBottom: 18 },
+  moreButton: { minHeight: 44, borderRadius: radius.md, backgroundColor: palette.brand, alignItems: "center", justifyContent: "center", marginTop: 10 },
+  moreButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
   empty: { color: palette.muted, textAlign: "center", paddingVertical: 40, fontSize: 13 },
   item: { flexDirection: "row", alignItems: "flex-start", gap: 11, padding: 14, borderRadius: radius.lg, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line },
   officialItem: { backgroundColor: palette.goldSoft, borderColor: palette.gold, borderWidth: 1.4 },
