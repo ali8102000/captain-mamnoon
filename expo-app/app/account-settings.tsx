@@ -504,6 +504,19 @@ export default function AccountSettingsScreen() {
       </View>
       {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>{languageUi.saving}</Text>}
     </View>
+    <View style={styles.quickLinksCard}>
+      <TouchableOpacity onPress={() => router.push("/profile")} style={styles.quickLinkRow}>
+        <Text style={styles.quickLinkText}>المحفظة والدفعات</Text><Text style={styles.quickLinkIcon}>💳</Text>
+      </TouchableOpacity>
+      <View style={styles.quickLinkDivider} />
+      <TouchableOpacity onPress={() => router.push("/support")} style={styles.quickLinkRow}>
+        <Text style={styles.quickLinkText}>مركز المساعدة والدعم</Text><Text style={styles.quickLinkIcon}>🎧</Text>
+      </TouchableOpacity>
+      <View style={styles.quickLinkDivider} />
+      <TouchableOpacity onPress={() => router.push("/about")} style={styles.quickLinkRow}>
+        <Text style={styles.quickLinkText}>حول ممنون</Text><Text style={styles.quickLinkIcon}>ⓘ</Text>
+      </TouchableOpacity>
+    </View>
     {APP_VARIANT === "customer" && (
     <View style={styles.joinSection}>
       <View style={styles.roleSectionHeading}>
@@ -600,6 +613,11 @@ const styles = StyleSheet.create({
   title: { fontSize: 27, fontWeight: "900", color: palette.ink, marginBottom: 5 },
   subtitle: { fontSize: 13, color: palette.muted, marginBottom: space.xl },
   sectionTitle: { fontSize: 17, fontWeight: "900", color: palette.ink, marginTop: 20, marginBottom: 8 },
+  quickLinksCard: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, borderRadius: radius.lg, paddingHorizontal: 14, marginTop: 12, marginBottom: 16 },
+  quickLinkRow: { minHeight: 52, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  quickLinkText: { color: palette.ink, fontSize: 13, fontWeight: "800" },
+  quickLinkIcon: { fontSize: 18 },
+  quickLinkDivider: { height: 1, backgroundColor: palette.line },
   accountSummaryCard: { minHeight: 82, flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, marginBottom: 14 },
   accountAvatar: { width: 48, height: 48, borderRadius: 16, backgroundColor: palette.brandSoft, alignItems: "center", justifyContent: "center" },
   accountAvatarText: { color: palette.brand, fontSize: 22, fontWeight: "900" },
