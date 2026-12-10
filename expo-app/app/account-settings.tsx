@@ -41,9 +41,9 @@ export default function AccountSettingsScreen() {
     appearance: "مظهر التطبيق", appearanceHint: "اختار الوضع اللي يناسبك، وينحفظ على جهازك.",
     system: "حسب الجهاز", light: "نهاري", dark: "ليلي", language: "لغة التطبيق / App language",
     languageNote: "يُحفظ اختيار اللغة ويُطبّق اتجاه RTL أو LTR بعد إغلاق التطبيق وفتحه مجدداً. ترجمة بقية الشاشات ما زالت قيد التنفيذ؛ النصوص الأخرى حالياً بالعربية.",
-    notifications: "إعدادات الإشعارات", notificationsHint: "{languageUi.notificationsHint}",
+    notifications: "إعدادات الإشعارات", notificationsHint: "تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.",
     sound: "صوت الإشعارات", soundHint: "تشغيل أو كتم صوت التنبيهات", vibration: "اهتزاز الإشعارات", vibrationHint: "تشغيل أو إيقاف الاهتزاز",
-    enabled: "مفعّل", muted: "مكتوم", disabled: "متوقف", saving: "{languageUi.saving}",
+    enabled: "مفعّل", muted: "مكتوم", disabled: "متوقف", saving: "جارٍ حفظ الإعدادات...",
   };
   const actualEmail = (() => { const candidate = String(user?.email ?? "").trim().toLowerCase(); return candidate && !/^phone\d+@mamnoon\.app$/.test(candidate) ? candidate : ""; })();
   const [email, setEmail] = useState(actualEmail);
@@ -458,9 +458,9 @@ export default function AccountSettingsScreen() {
     <View style={styles.roleGrid}>{([{key:"system",label:languageUi.system},{key:"light",label:languageUi.light},{key:"dark",label:languageUi.dark}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
     <Text style={styles.sectionTitle}>{languageUi.language}</Text>
     <View style={styles.roleGrid}>{([{key:"ar",label:"العربية"},{key:"ku",label:"کوردی"},{key:"en",label:"English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setLanguage(item.key);}} style={[styles.roleCard,{minHeight:58,backgroundColor:language===item.key?palette.brandSoft:palette.surface,borderColor:language===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{language===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
-    <Text style={styles.hint}>يُحفظ اختيار اللغة ويُطبّق اتجاه RTL أو LTR بعد إغلاق التطبيق وفتحه مجدداً. ترجمة بقية الشاشات ما زالت قيد التنفيذ؛ النصوص الأخرى حالياً بالعربية.</Text>
+    <Text style={styles.hint}>{languageUi.languageNote}</Text>
     <Text style={styles.sectionTitle}>{languageUi.notifications}</Text>
-    <Text style={styles.note}>تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.</Text>
+    <Text style={styles.note}>{languageUi.notificationsHint}</Text>
     <View style={styles.notificationPrefsCard}>
       <View style={styles.notificationPrefsRow}>
         <View style={{ flex: 1 }}>
@@ -481,7 +481,7 @@ export default function AccountSettingsScreen() {
           <Text style={[styles.notificationPrefsToggleText, notificationVibration && styles.notificationPrefsToggleTextOn]}>{notificationVibration ? languageUi.enabled : languageUi.disabled}</Text>
         </TouchableOpacity>
       </View>
-      {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>جارٍ حفظ الإعدادات...</Text>}
+      {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>{languageUi.saving}</Text>}
     </View>
     {APP_VARIANT === "customer" && (
     <View style={styles.joinSection}>
