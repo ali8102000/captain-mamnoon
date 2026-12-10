@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { MyPartnerOrders } from "@/components/my-partner-orders";
 import { palette, radius, space } from "@/styles/theme";
+import { useLanguage } from "@/lib/language-preference";
 
 type AccountWallet = { balance_iqd: number; currency?: string };
 type DriverWallet = { balance: number; total_earned: number; total_commission: number };
@@ -48,6 +49,59 @@ function summarizeProviderEarnings(rows: WalletTransaction[]): EarningsSummary {
 
 export default function ProfileScreen() {
   const { user, profile, roles, activeRole, setActiveRole, signOut, refresh } = useAuth();
+  const { language } = useLanguage();
+  const profileUi = language === "en" ? {
+    invite: "Invite link", changePhoto: "Change profile photo", user: "User", admin: "✓ Verified Mamnoon administrator",
+    customerRole: "Customer", captainRole: "Taxi captain", largeRole: "Large-vehicle driver", workerRole: "Technician",
+    roleError: "Could not switch role", roleErrorHint: "Check your internet connection and try again.",
+    walletOffline: "Unable to refresh the balance from the server right now.", wallet: "💳 My wallet",
+    loading: "Loading", preparing: "Preparing...", topup: "Top up with ZainCash", hideTransactions: "Hide transactions",
+    transactions: "Transaction history", noTransactions: "No financial transactions yet",
+    topupCredit: "Wallet top-up", payment: "Payment", deduction: "Deduction", refund: "Refund",
+    providerOffline: "Saved earnings are shown temporarily and may not be up to date.",
+    earnings: "My earnings · Last 24 hours", hide: "Hide", earningsDetails: "Earnings details",
+    week: "This week", month: "This month", year: "This year", due: "Amounts due to Mamnoon",
+    coupons: "My coupons and offers", support: "Technical support and tickets", privacy: "Privacy policy",
+    terms: "Terms and conditions", settings: "Settings and join us", adminCenter: "Mamnoon administration",
+    complaints: "Track complaints and Mamnoon messages", topupTitle: "Top up Mamnoon wallet",
+    amountHint: "Choose an amount or enter the amount you want", amount: "Amount in Iraqi dinars",
+    amountPlaceholder: "Enter any amount", minMax: "Minimum 5,000 IQD; maximum 5,000,000 IQD",
+    pay: "Continue to payment", cancel: "Cancel", logoutProgress: "Signing out...", logout: "Sign out",
+  } : language === "ku" ? {
+    invite: "بەستەری بانگهێشت", changePhoto: "گۆڕینی وێنەی کەسی", user: "بەکارهێنەر", admin: "✓ بەڕێوەبەری پشتڕاستکراوی ممنون",
+    customerRole: "کڕیار", captainRole: "شۆفێری تەکسی", largeRole: "شۆفێری ئۆتۆمبێلی گەورە", workerRole: "تەکنیکار",
+    roleError: "نەتوانرا ڕۆڵ بگۆڕدرێت", roleErrorHint: "پەیوەندی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەرەوە.",
+    walletOffline: "ئێستا نوێکردنەوەی باڵانس لە ڕاژەکارەوە نەکرا.", wallet: "💳 جزدانەکەم",
+    loading: "بارکردن", preparing: "ئامادەکردن...", topup: "پڕکردنەوە بە زەین‌کاش", hideTransactions: "شاردنەوەی مامەڵەکان",
+    transactions: "مێژووی مامەڵەکان", noTransactions: "هێشتا هیچ مامەڵەیەکی دارایی نییە",
+    topupCredit: "پڕکردنەوەی باڵانس", payment: "پارەدان", deduction: "لێبڕین", refund: "گەڕاندنەوەی پارە",
+    providerOffline: "داهاتی پاشەکەوتکراو بە شێوەی کاتی پیشان دەدرێت و لەوانەیە نوێ نەبێت.",
+    earnings: "داهاتەکانم · ٢٤ کاتژمێری ڕابردوو", hide: "شاردنەوە", earningsDetails: "وردەکاری داهات",
+    week: "ئەم هەفتەیە", month: "ئەم مانگە", year: "ئەم ساڵە", due: "پارەی ماوە بۆ کۆمپانیای ممنون",
+    coupons: "کوپۆن و ئۆفەرەکانم", support: "پشتگیری تەکنیکی و تیکەتەکان", privacy: "سیاسەتی تایبەتمەندی",
+    terms: "مەرج و ڕێساکان", settings: "ڕێکخستنەکان و بەشداری", adminCenter: "بەڕێوەبردنی ممنون",
+    complaints: "بەدواداچوونی سکاڵا و نامەکانی ممنون", topupTitle: "پڕکردنەوەی جزدانی ممنون",
+    amountHint: "بڕێک هەڵبژێرە یان بڕەکە بنووسە", amount: "بڕ بە دیناری عێراقی",
+    amountPlaceholder: "هەر بڕێک بنووسە", minMax: "کەمترین ٥٬٠٠٠ و زۆرترین ٥٬٠٠٠٬٠٠٠ دینار",
+    pay: "بەردەوامبوونی پارەدان", cancel: "پاشگەزبوونەوە", logoutProgress: "چوونەدەرەوە...", logout: "چوونەدەرەوە",
+  } : {
+    invite: "رابط الدعوة", changePhoto: "تغيير الصورة الشخصية", user: "مستخدم", admin: "✓ مسؤول ممنون موثق",
+    customerRole: "زبون", captainRole: "كابتن تكسي", largeRole: "سائق سيارات كبيرة", workerRole: "فني",
+    roleError: "تعذر تبديل الدور", roleErrorHint: "تحقق من اتصال الإنترنت وحاول مرة ثانية.",
+    walletOffline: "تعذر تحديث الرصيد من الخادم حالياً.", wallet: "💳 محفظتي",
+    loading: "جارٍ التحميل", preparing: "جارٍ التجهيز...", topup: "شحن عبر زين كاش", hideTransactions: "إخفاء الحركات",
+    transactions: "سجل الحركات", noTransactions: "لا توجد حركات مالية حالياً",
+    topupCredit: "شحن رصيد", payment: "دفع", deduction: "استقطاع", refund: "استرجاع",
+    providerOffline: "بيانات الأرباح المحفوظة معروضة مؤقتاً وقد لا تكون محدثة.",
+    earnings: "أرباحي · آخر ٢٤ ساعة", hide: "إخفاء", earningsDetails: "تفاصيل الأرباح",
+    week: "هذا الأسبوع", month: "هذا الشهر", year: "هذه السنة", due: "الأموال المستحقة من شركة ممنون",
+    coupons: "كوبوناتي والعروض", support: "الدعم الفني والتذاكر", privacy: "سياسة الخصوصية",
+    terms: "الشروط والأحكام", settings: "الإعدادات وسجّل معنا", adminCenter: "مركز إدارة ممنون",
+    complaints: "متابعة الشكاوى ومراسلات ممنون", topupTitle: "شحن محفظة ممنون",
+    amountHint: "اختار مبلغاً أو اكتب المبلغ اللي تريده", amount: "المبلغ بالدينار العراقي",
+    amountPlaceholder: "اكتب أي مبلغ", minMax: "الحد الأدنى ٥٬٠٠٠ د.ع والحد الأعلى ٥٬٠٠٠٬٠٠٠ د.ع",
+    pay: "متابعة الدفع", cancel: "إلغاء", logoutProgress: "جارٍ تسجيل الخروج...", logout: "تسجيل الخروج",
+  };
   const isProvider = activeRole === "worker" || activeRole === "driver" || activeRole === "large_driver";
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [accountWallet, setAccountWallet] = useState<AccountWallet | null>(null);
@@ -349,17 +403,17 @@ export default function ProfileScreen() {
         </View>
               {referralSummary ? (
         <TouchableOpacity onPress={() => void shareReferralLink()} activeOpacity={0.75} style={{ alignSelf: "center", marginTop: 3, marginBottom: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface }}>
-          <Text style={{ color: palette.muted, fontSize: 9, fontWeight: "600" }}>رابط الدعوة · {referralSummary.referral_code} ↗</Text>
+          <Text style={{ color: palette.muted, fontSize: 9, fontWeight: "600" }}>{profileUi.invite} · {referralSummary.referral_code} ↗</Text>
         </TouchableOpacity>
       ) : null}
         {!isProvider && <TouchableOpacity style={styles.avatarButton} onPress={chooseAndUploadAvatar} disabled={uploadingAvatar}>
-          {uploadingAvatar ? <ActivityIndicator color="#fff" /> : <Text style={styles.avatarButtonText}>تغيير الصورة الشخصية</Text>}
+          {uploadingAvatar ? <ActivityIndicator color="#fff" /> : <Text style={styles.avatarButtonText}>{profileUi.changePhoto}</Text>}
         </TouchableOpacity>}
         <View style={styles.nameRow}>
-          <Text style={styles.name}>{profile?.full_name || "مستخدم"}</Text>
+          <Text style={styles.name}>{profile?.full_name || profileUi.user}</Text>
           {roles.some((r) => r === "admin" || r === "super_admin") && (
             <View style={styles.adminVerifiedBadge}>
-              <Text style={styles.adminVerifiedBadgeText}>✓ مسؤول ممنون موثق</Text>
+              <Text style={styles.adminVerifiedBadgeText}>{profileUi.admin}</Text>
             </View>
           )}
         </View>
@@ -384,7 +438,7 @@ export default function ProfileScreen() {
                 await setActiveRole(r);
                 router.replace("/home");
               } catch (error: any) {
-                Alert.alert("تعذر تبديل الدور", error?.message || "تحقق من اتصال الإنترنت وحاول مرة ثانية.");
+                Alert.alert(profileUi.roleError, error?.message || profileUi.roleErrorHint);
               }
             }}
             style={[styles.roleBadge, r === activeRole && styles.roleBadgeActive]}
@@ -392,7 +446,7 @@ export default function ProfileScreen() {
             accessibilityState={{ selected: r === activeRole, disabled: r === activeRole }}
           >
             <Text style={[styles.roleBadgeText, r === activeRole && styles.roleBadgeTextActive]}>
-              {r === "customer" ? "زبون" : r === "driver" ? "كابتن تكسي" : r === "large_driver" ? "سائق سيارات كبيرة" : "فني"}
+              {r === "customer" ? profileUi.customerRole : r === "driver" ? profileUi.captainRole : r === "large_driver" ? profileUi.largeRole : profileUi.workerRole}
               {r === activeRole ? " ✓" : " ↔"}
             </Text>
           </TouchableOpacity>
@@ -402,26 +456,26 @@ export default function ProfileScreen() {
         <>
         <View style={styles.walletEarningsRow}>
           <View style={[styles.walletCard, styles.compactWalletCard]}>
-            {accountWalletOffline && <View style={styles.walletOfflineNotice}><Text style={styles.walletOfflineText}>تعذر تحديث الرصيد من الخادم حالياً.</Text></View>}
-            <Text style={styles.walletTitle}>💳 محفظتي</Text>
-            <Text style={styles.compactWalletBalance}>{accountWallet ? accountWallet.balance_iqd.toLocaleString("en") : accountWalletOffline ? "—" : "جارٍ التحميل"} د.ع</Text>
+            {accountWalletOffline && <View style={styles.walletOfflineNotice}><Text style={styles.walletOfflineText}>{profileUi.walletOffline}</Text></View>}
+            <Text style={styles.walletTitle}>{profileUi.wallet}</Text>
+            <Text style={styles.compactWalletBalance}>{accountWallet ? accountWallet.balance_iqd.toLocaleString("en") : accountWalletOffline ? "—" : profileUi.loading} د.ع</Text>
             {accountWallet && accountWallet.balance_iqd <= -5000 && (
               <Text style={{ color: "#B91C1C", backgroundColor: "#FEF2F2", borderRadius: 10, padding: 8, fontSize: 10, fontWeight: "800", textAlign: "right", marginBottom: 8 }}>
                 وصلت إلى حد المديونية (-5,000 د.ع). استقبال الطلبات متوقف حتى تشحن محفظتك.
               </Text>
             )}
             <TouchableOpacity style={styles.compactDetailsButton} onPress={chooseWalletTopup} disabled={walletTopupLoading}>
-              <Text style={styles.walletDetailsButtonText}>{walletTopupLoading ? "جارٍ التجهيز..." : "شحن عبر زين كاش"}</Text>
+              <Text style={styles.walletDetailsButtonText}>{walletTopupLoading ? profileUi.preparing : profileUi.topup}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.compactDetailsButton} onPress={() => setShowRecentTransactions((v) => !v)}>
-              <Text style={styles.walletDetailsButtonText}>{showRecentTransactions ? "إخفاء الحركات" : "سجل الحركات"}</Text>
+              <Text style={styles.walletDetailsButtonText}>{showRecentTransactions ? profileUi.hideTransactions : profileUi.transactions}</Text>
             </TouchableOpacity>
             {showRecentTransactions && (
               <View style={styles.walletDetails}>
-                {accountWalletTransactions.length === 0 ? <Text style={styles.emptyTransactions}>لا توجد حركات مالية حالياً</Text> : accountWalletTransactions.map((txn) => (
+                {accountWalletTransactions.length === 0 ? <Text style={styles.emptyTransactions}>{profileUi.noTransactions}</Text> : accountWalletTransactions.map((txn) => (
                   <View key={txn.id} style={styles.txnCard}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.txnType}>{txn.type === "zaincash_topup" || txn.type === "topup" ? "شحن رصيد" : txn.type === "payment" ? "دفع" : txn.type === "deduction" ? "استقطاع" : txn.type === "refund" ? "استرجاع" : txn.type}</Text>
+                      <Text style={styles.txnType}>{txn.type === "zaincash_topup" || txn.type === "topup" ? profileUi.topupCredit : txn.type === "payment" ? profileUi.payment : txn.type === "deduction" ? profileUi.deduction : txn.type === "refund" ? profileUi.refund : txn.type}</Text>
                       <Text style={styles.txnDate}>{new Date(txn.created_at).toLocaleString("ar-IQ")}</Text>
                     </View>
                     <Text style={[styles.txnAmount, { color: Number(txn.amount_iqd) >= 0 ? "#16a34a" : "#dc2626" }]}>{Number(txn.amount_iqd) >= 0 ? "+" : "-"}{Math.abs(Number(txn.amount_iqd) || 0).toLocaleString("en")} د.ع</Text>
@@ -431,24 +485,24 @@ export default function ProfileScreen() {
             )}
           </View>
           <View style={[styles.walletCard, styles.compactEarningsCard]}>
-            {providerWalletOffline && <View style={styles.walletOfflineNotice}><Text style={styles.walletOfflineText}>بيانات الأرباح المحفوظة معروضة مؤقتاً وقد لا تكون محدثة.</Text></View>}
-            <Text style={styles.walletTitle}>أرباحي · آخر ٢٤ ساعة</Text>
+            {providerWalletOffline && <View style={styles.walletOfflineNotice}><Text style={styles.walletOfflineText}>{profileUi.providerOffline}</Text></View>}
+            <Text style={styles.walletTitle}>{profileUi.earnings}</Text>
             <Text style={styles.compactWalletBalance}>{providerEarnings.last24h.toLocaleString("en")} د.ع</Text>
             <TouchableOpacity style={styles.compactDetailsButton} onPress={() => setShowProviderEarningsDetails((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showProviderEarningsDetails }}>
-              <Text style={styles.walletDetailsButtonText}>{showProviderEarningsDetails ? "إخفاء" : "تفاصيل الأرباح"}</Text>
+              <Text style={styles.walletDetailsButtonText}>{showProviderEarningsDetails ? profileUi.hide : profileUi.earningsDetails}</Text>
               <Text style={styles.walletDetailsArrow}>{showProviderEarningsDetails ? "⌄" : "←"}</Text>
             </TouchableOpacity>
             {showProviderEarningsDetails && (
               <View style={styles.earningsDetails}>
-                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>هذا الأسبوع</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.week.toLocaleString("en")} د.ع</Text></View>
-                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>هذا الشهر</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.month.toLocaleString("en")} د.ع</Text></View>
-                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>هذه السنة</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.year.toLocaleString("en")} د.ع</Text></View>
+                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>{profileUi.week}</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.week.toLocaleString("en")} د.ع</Text></View>
+                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>{profileUi.month}</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.month.toLocaleString("en")} د.ع</Text></View>
+                <View style={styles.earningsPeriod}><Text style={styles.earningsPeriodLabel}>{profileUi.year}</Text><Text style={styles.earningsPeriodValue}>{providerEarnings.year.toLocaleString("en")} د.ع</Text></View>
               </View>
             )}
           </View>
         </View>
         <View style={[styles.walletCard, { marginTop: 12, borderColor: palette.gold, borderWidth: 1.5 }]}>
-          <Text style={styles.walletTitle}>الأموال المستحقة من شركة ممنون</Text>
+          <Text style={styles.walletTitle}>{profileUi.due}</Text>
           <Text style={styles.compactWalletBalance}>
             {providerPayablesLoading && !providerPayables ? "جارٍ التحميل..." : Number(providerPayables?.outstanding_iqd ?? 0).toLocaleString("en")} د.ع
           </Text>
@@ -492,23 +546,23 @@ export default function ProfileScreen() {
         </View>
       )}
 
-      {activeRole === "customer" && <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/coupons")}><Text style={styles.menuItemText}>كوبوناتي والعروض</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>}
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/support")}><Text style={styles.menuItemText}>الدعم الفني والتذاكر</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/privacy")}><Text style={styles.menuItemText}>سياسة الخصوصية</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/terms")}><Text style={styles.menuItemText}>الشروط والأحكام</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
+      {activeRole === "customer" && <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/coupons")}><Text style={styles.menuItemText}>{profileUi.coupons}</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>}
+      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/support")}><Text style={styles.menuItemText}>{profileUi.support}</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/privacy")}><Text style={styles.menuItemText}>{profileUi.privacy}</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/terms")}><Text style={styles.menuItemText}>{profileUi.terms}</Text><Text style={styles.menuArrow}>←</Text></TouchableOpacity>
       <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/account-settings")}>
-        <Text style={styles.menuItemText}>الإعدادات وسجّل معنا</Text>
+        <Text style={styles.menuItemText}>{profileUi.settings}</Text>
         <Text style={styles.menuArrow}>←</Text>
       </TouchableOpacity>
       {(roles.some((role) => ["super_admin", "admin", "support", "finance", "moderator"].includes(role)) || hasStaffRank) && (
         <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/admin/staff" as any)}>
-          <Text style={styles.menuItemText}>مركز إدارة ممنون</Text>
+          <Text style={styles.menuItemText}>{profileUi.adminCenter}</Text>
           <Text style={styles.menuArrow}>←</Text>
         </TouchableOpacity>
       )}
       {isGeneralManager && (
         <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/support-chat" as any)}>
-          <Text style={styles.menuItemText}>متابعة الشكاوى ومراسلات ممنون</Text>
+          <Text style={styles.menuItemText}>{profileUi.complaints}</Text>
           <Text style={styles.menuArrow}>←</Text>
         </TouchableOpacity>
       )}
@@ -517,8 +571,8 @@ export default function ProfileScreen() {
     <Modal visible={showWalletTopup} transparent animationType="fade" onRequestClose={() => setShowWalletTopup(false)}>
       <View style={{ flex: 1, backgroundColor: "rgba(3,12,24,0.68)", justifyContent: "center", padding: 22 }}>
         <View style={{ backgroundColor: palette.surface, borderRadius: 24, padding: 20, borderWidth: 1, borderColor: palette.line }}>
-          <Text style={{ color: palette.ink, fontSize: 19, fontWeight: "900", textAlign: "right" }}>شحن محفظة ممنون</Text>
-          <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right", marginTop: 6 }}>اختار مبلغاً أو اكتب المبلغ اللي تريده</Text>
+          <Text style={{ color: palette.ink, fontSize: 19, fontWeight: "900", textAlign: "right" }}>{profileUi.topupTitle}</Text>
+          <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right", marginTop: 6 }}>{profileUi.amountHint}</Text>
           <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
             {[5000, 10000, 15000, 25000].map((amount) => (
               <TouchableOpacity key={amount} onPress={() => setWalletTopupAmount(String(amount))} style={{ borderRadius: 12, borderWidth: 1, borderColor: walletTopupAmount === String(amount) ? palette.gold : palette.line, backgroundColor: walletTopupAmount === String(amount) ? palette.goldSoft : palette.pageCanvas, paddingVertical: 10, paddingHorizontal: 12 }}>
@@ -526,12 +580,12 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "800", textAlign: "right", marginTop: 18, marginBottom: 7 }}>المبلغ بالدينار العراقي</Text>
-          <TextInput value={walletTopupAmount} onChangeText={setWalletTopupAmount} keyboardType="number-pad" placeholder="اكتب أي مبلغ" placeholderTextColor={palette.muted} textAlign="right" style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 13, color: palette.ink, fontSize: 18, fontWeight: "800" }} />
-          <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right", marginTop: 7 }}>الحد الأدنى ٥٬٠٠٠ د.ع والحد الأعلى ٥٬٠٠٠٬٠٠٠ د.ع</Text>
+          <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "800", textAlign: "right", marginTop: 18, marginBottom: 7 }}>{profileUi.amount}</Text>
+          <TextInput value={walletTopupAmount} onChangeText={setWalletTopupAmount} keyboardType="number-pad" placeholder={profileUi.amountPlaceholder} placeholderTextColor={palette.muted} textAlign="right" style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 13, color: palette.ink, fontSize: 18, fontWeight: "800" }} />
+          <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right", marginTop: 7 }}>{profileUi.minMax}</Text>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 18 }}>
-            <TouchableOpacity onPress={submitWalletTopup} style={{ flex: 1, backgroundColor: palette.brand, borderRadius: 13, padding: 13, alignItems: "center" }}><Text style={{ color: palette.white, fontWeight: "900" }}>متابعة الدفع</Text></TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowWalletTopup(false)} style={{ paddingHorizontal: 18, borderRadius: 13, backgroundColor: palette.pageCanvas, justifyContent: "center" }}><Text style={{ color: palette.ink, fontWeight: "800" }}>إلغاء</Text></TouchableOpacity>
+            <TouchableOpacity onPress={submitWalletTopup} style={{ flex: 1, backgroundColor: palette.brand, borderRadius: 13, padding: 13, alignItems: "center" }}><Text style={{ color: palette.white, fontWeight: "900" }}>{profileUi.pay}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setShowWalletTopup(false)} style={{ paddingHorizontal: 18, borderRadius: 13, backgroundColor: palette.pageCanvas, justifyContent: "center" }}><Text style={{ color: palette.ink, fontWeight: "800" }}>{profileUi.cancel}</Text></TouchableOpacity>
           </View>
         </View>
       </View>
@@ -545,7 +599,7 @@ export default function ProfileScreen() {
         style={[styles.logoutButton, signingOut && { opacity: 0.65 }]}
         onPress={handleSignOut}
       >
-        <Text style={styles.logoutButtonText}>{signingOut ? "جارٍ تسجيل الخروج..." : "تسجيل الخروج"}</Text>
+        <Text style={styles.logoutButtonText}>{signingOut ? profileUi.logoutProgress : profileUi.logout}</Text>
         <Text style={styles.logoutButtonIcon}>{signingOut ? "…" : "↪"}</Text>
       </TouchableOpacity>
     </View> : null}
