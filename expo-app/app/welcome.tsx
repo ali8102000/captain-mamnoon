@@ -26,12 +26,12 @@ function BaghdadWelcomeScene() {
 export default function WelcomeScreen() {
   const { session, loading, roles } = useAuth();
   const { language } = useLanguage();
-  const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, isLoaded: brandingLoaded } = useCompanyBranding();
+  const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated } = useCompanyBranding();
 
   useEffect(() => {
     let active = true;
     async function continueToApp() {
-      if (loading || !brandingLoaded) return;
+      if (loading) return;
       if (session) {
         if (roles.includes("super_admin")) router.replace("/admin/bootstrap");
         else router.replace("/home");
@@ -46,7 +46,7 @@ export default function WelcomeScreen() {
     }
     void continueToApp();
     return () => { active = false; };
-  }, [loading, brandingLoaded, session?.user.id, roles]);
+  }, [loading, session?.user.id, roles]);
 
   return (
     <View style={styles.page}>
