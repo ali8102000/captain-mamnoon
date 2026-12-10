@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
+import { useLanguage } from "@/lib/language-preference";
 
 type HistoryRequest = {
   id: string;
@@ -41,6 +42,40 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function HistoryScreen() {
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const historyUi = language === "en" ? {
+    title: "Trips and services history", subtitle: "Your previous and completed requests are saved here.",
+    cached: "Showing data saved from the last connection; it may not be up to date.",
+    lastHour: "Last hour", allRequests: "All requests", all: "All", active: "Active", done: "Completed",
+    empty: "No requests", emptySub: "Your requests will appear here", workPhoto: "Work photo",
+    taxi: "🚕 Taxi trip", tripCode: "Trip number", from: "From:", to: "To:",
+    cancelled: "Trip cancelled", declined: "Last provider decline", system: "System", customer: "Customer",
+    provider: "Driver / service provider", reason: "Reason:", unregistered: "Not recorded",
+    offlineTitle: "You are offline", offlineDetail: "Full request details require an internet connection.",
+  } : language === "ku" ? {
+    title: "مێژووی گەشت و خزمەتگوزاری", subtitle: "داواکارییە پێشووتر و تەواوبووەکانت لێرە پارێزراون.",
+    cached: "داتای پاشەکەوتکراوی دوا پەیوەندی پیشان دەدرێت؛ لەوانەیە نوێ نەبێت.",
+    lastHour: "کاتژمێری ڕابردوو", allRequests: "هەموو داواکارییەکان", all: "هەمووی", active: "چالاک", done: "تەواوبوو",
+    empty: "هیچ داواکارییەک نییە", emptySub: "داواکارییەکانت لێرە دەردەکەون", workPhoto: "وێنەی کار",
+    taxi: "🚕 گەشتی تەکسی", tripCode: "ژمارەی گەشت", from: "لە:", to: "بۆ:",
+    cancelled: "گەشت هەڵوەشێندرایەوە", declined: "دوایین داواکاری ڕەتکراوە", system: "سیستەم", customer: "کڕیار",
+    provider: "شۆفێر / دابینکەری خزمەتگوزاری", reason: "هۆکار:", unregistered: "تۆمار نەکراوە",
+    offlineTitle: "ئۆفلاینیت", offlineDetail: "بینینی وردەکاری تەواوی داواکاری پێویستی بە ئینتەرنێت هەیە.",
+  } : {
+    title: "سجل الرحلات والخدمات", subtitle: "كل طلباتك السابقة والمنتهية محفوظة هنا",
+    cached: "تعرض بيانات محفوظة من آخر اتصال، وقد لا تكون محدثة.",
+    lastHour: "آخر ساعة", allRequests: "كل الطلبات", all: "الكل", active: "نشط", done: "منتهي",
+    empty: "لا توجد طلبات", emptySub: "ستظهر طلباتك هنا", workPhoto: "صورة العمل",
+    taxi: "🚕 رحلة تكسي", tripCode: "رقم الرحلة", from: "من:", to: "إلى:",
+    cancelled: "ألغى الرحلة", declined: "آخر اعتذار عن الرحلة", system: "النظام", customer: "الزبون",
+    provider: "السائق / مقدم الخدمة", reason: "السبب:", unregistered: "غير مسجل",
+    offlineTitle: "أنت دون اتصال", offlineDetail: "تفاصيل الطلب الكاملة تحتاج إلى اتصال بالإنترنت.",
+  };
+  const statusLabels: Record<string, string> = language === "en" ? {
+    searching: "Searching", pending: "Pending", accepted: "Accepted", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled",
+  } : language === "ku" ? {
+    searching: "گەڕان", pending: "چاوەڕوان", accepted: "پەسەندکراو", in_progress: "لە جێبەجێکردندایە", completed: "تەواوبوو", cancelled: "هەڵوەشێندراوە",
+  } : STATUS_LABELS;
   const [requests, setRequests] = useState<HistoryRequest[]>([]);
   const [tab, setTab] = useState<"all" | "active" | "done">("all");
   const [showAllRequests, setShowAllRequests] = useState(true);
@@ -137,19 +172,19 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>سجل الرحلات والخدمات</Text>
-      <Text style={styles.subtitle}>كل طلباتك السابقة والمنتهية محفوظة هنا</Text>
+      <Text style={styles.title}>{historyUi.title}</Text>
+      <Text style={styles.subtitle}>{historyUi.subtitle}</Text>
       {usingCachedData && (
         <View style={styles.offlineNotice}>
-          <Text style={styles.offlineNoticeText}>تعرض بيانات محفوظة من آخر اتصال، وقد لا تكون محدثة.</Text>
+          <Text style={styles.offlineNoticeText}>{historyUi.cached}</Text>
         </View>
       )}
       <View style={styles.tabs}>
         <TouchableOpacity style={[styles.tab, !showAllRequests && styles.tabActive]} onPress={() => setShowAllRequests(false)}>
-          <Text style={[styles.tabText, !showAllRequests && styles.tabTextActive]}>آخر ساعة</Text>
+          <Text style={[styles.tabText, !showAllRequests && styles.tabTextActive]}>{historyUi.lastHour}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.tab, showAllRequests && styles.tabActive]} onPress={() => setShowAllRequests(true)}>
-          <Text style={[styles.tabText, showAllRequests && styles.tabTextActive]}>كل الطلبات</Text>
+          <Text style={[styles.tabText, showAllRequests && styles.tabTextActive]}>{historyUi.allRequests}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.tabs}>
@@ -160,7 +195,7 @@ export default function HistoryScreen() {
             onPress={() => setTab(t)}
           >
             <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
-              {t === "all" ? "الكل" : t === "active" ? "نشط" : "منتهي"}
+              {t === "all" ? historyUi.all : t === "active" ? historyUi.active : historyUi.done}
             </Text>
           </TouchableOpacity>
         ))}
@@ -171,8 +206,8 @@ export default function HistoryScreen() {
       >
         {visibleRequests.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyTitle}>لا توجد طلبات</Text>
-            <Text style={styles.emptySub}>ستظهر طلباتك هنا</Text>
+            <Text style={styles.emptyTitle}>{historyUi.empty}</Text>
+            <Text style={styles.emptySub}>{historyUi.emptySub}</Text>
           </View>
         ) : (
           visibleRequests.map((req) => (
@@ -181,7 +216,7 @@ export default function HistoryScreen() {
               style={styles.card}
               onPress={() => {
                 if (usingCachedData) {
-                  Alert.alert("أنت دون اتصال", "تفاصيل الطلب الكاملة تحتاج إلى اتصال بالإنترنت.");
+                  Alert.alert(historyUi.offlineTitle, historyUi.offlineDetail);
                   return;
                 }
                 router.push({ pathname: "/request/[id]", params: { id: req.id } });
@@ -194,15 +229,15 @@ export default function HistoryScreen() {
                   : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
                 {req.attachment_url
                   ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} />
-                  : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>صورة العمل</Text></View>}
+                  : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{historyUi.workPhoto}</Text></View>}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
-                <Text style={styles.cardType}>{req.type === "taxi" ? "🚕 رحلة تكسي" : `🔧 ${req.type}`}</Text>
-                <Text style={styles.tripCode}>رقم الرحلة: {req.request_code || req.id.slice(0, 8).toUpperCase()}</Text>
-                {!!req.pickup_text && <Text style={styles.cardDate} numberOfLines={1}>من: {req.pickup_text}</Text>}
-                {!!req.dest_text && <Text style={styles.cardDate} numberOfLines={1}>إلى: {req.dest_text}</Text>}
-                <Text style={styles.cardDate}>{new Date(req.created_at).toLocaleDateString("ar-IQ")}</Text>
-                {(req.status === "cancelled" || req.cancelled_by) && <Text style={styles.cardDate}>{req.status === "cancelled" ? "ألغى الرحلة" : "آخر اعتذار عن الرحلة"}: {!req.cancelled_by ? "النظام" : req.cancelled_by === req.customer_id ? "الزبون" : "السائق / مقدم الخدمة"} · السبب: {req.cancellation_reason || "غير مسجل"}</Text>}
+                <Text style={styles.cardType}>{req.type === "taxi" ? historyUi.taxi : `🔧 ${req.type}`}</Text>
+                <Text style={styles.tripCode}>{historyUi.tripCode}: {req.request_code || req.id.slice(0, 8).toUpperCase()}</Text>
+                {!!req.pickup_text && <Text style={styles.cardDate} numberOfLines={1}>{historyUi.from} {req.pickup_text}</Text>}
+                {!!req.dest_text && <Text style={styles.cardDate} numberOfLines={1}>{historyUi.to} {req.dest_text}</Text>}
+                <Text style={styles.cardDate}>{new Date(req.created_at).toLocaleDateString(language === "en" ? "en-IQ" : language === "ku" ? "ckb-IQ" : "ar-IQ")}</Text>
+                {(req.status === "cancelled" || req.cancelled_by) && <Text style={styles.cardDate}>{req.status === "cancelled" ? historyUi.cancelled : historyUi.declined}: {!req.cancelled_by ? historyUi.system : req.cancelled_by === req.customer_id ? historyUi.customer : historyUi.provider} · {historyUi.reason} {req.cancellation_reason || historyUi.unregistered}</Text>}
                 {req.price_estimate && (
                   <Text style={styles.cardPrice}>
                     {req.price_estimate.toLocaleString("en")} د.ع
@@ -218,7 +253,7 @@ export default function HistoryScreen() {
                 <Text
                   style={[styles.statusText, { color: STATUS_COLORS[req.status] || "#64748b" }]}
                 >
-                  {STATUS_LABELS[req.status] || req.status}
+                  {statusLabels[req.status] || req.status}
                 </Text>
               </View>
             </TouchableOpacity>
