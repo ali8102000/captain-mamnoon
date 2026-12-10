@@ -21,6 +21,7 @@ export default function AuthScreen() {
   const [step, setStep] = useState<AuthStep>("phone");
   const [phoneInput, setPhoneInput] = useState("");
   const [otp, setOtp] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
   const [adminVisible, setAdminVisible] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
@@ -37,7 +38,7 @@ export default function AuthScreen() {
     otpDescription: "Enter the verification code sent to your phone.", otpLabel: "Verification code",
     phone: "Phone number", phoneHint: "Your number will be converted to international format +964 when sent.",
     changePhone: "Change phone number", working: "Please wait...", sendCode: "Send verification code",
-    verifyEnter: "Verify code and sign in", resend: "Resend code",
+    verifyEnter: "Verify code and sign in", resend: "Resend code", resendIn: (seconds: number) => `Resend in ${seconds}s`,
     adminTitle: "Admin sign in", adminDescription: "This area is only for authorized administrator accounts.",
     email: "Email address", password: "Password", adminButton: "Open admin dashboard", cancel: "Cancel",
   } : language === "ku" ? {
@@ -46,7 +47,7 @@ export default function AuthScreen() {
     otpDescription: "کۆدی پشتڕاستکردنەوەی گەیشتووە بە ژمارەکەت بنووسە.", otpLabel: "کۆدی پشتڕاستکردنەوە",
     phone: "ژمارەی تەلەفۆن", phoneHint: "لە کاتی ناردندا ژمارەکە بە شێوەی نێودەوڵەتی +964 دەگۆڕدرێت.",
     changePhone: "گۆڕینی ژمارەی تەلەفۆن", working: "تکایە چاوەڕێ بکە...", sendCode: "ناردنی کۆدی پشتڕاستکردنەوە",
-    verifyEnter: "پشتڕاستکردنەوە و چوونەژوورەوە", resend: "دووبارە ناردنەوەی کۆد",
+    verifyEnter: "پشتڕاستکردنەوە و چوونەژوورەوە", resend: "دووبارە ناردنەوەی کۆد", resendIn: (seconds: number) => `${seconds} چرکە دواییدا دووبارە بنێرەوە`,
     adminTitle: "چوونەژوورەوەی بەڕێوەبەر", adminDescription: "ئەم بەشە تەنها بۆ هەژماری بەڕێوەبەری ڕێگەپێدراوە.",
     email: "ئیمەیڵ", password: "وشەی نهێنی", adminButton: "کردنەوەی داشبۆردی بەڕێوەبەر", cancel: "پاشگەزبوونەوە",
   } : {
@@ -55,7 +56,7 @@ export default function AuthScreen() {
     otpDescription: "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك.", otpLabel: "رمز التحقق",
     phone: "رقم الهاتف", phoneHint: "سيُحوّل الرقم تلقائياً إلى الصيغة الدولية +964 عند الإرسال",
     changePhone: "تغيير رقم الهاتف", working: "جارٍ المتابعة...", sendCode: "إرسال رمز التحقق",
-    verifyEnter: "تأكيد الرمز والدخول", resend: "إعادة إرسال الرمز",
+    verifyEnter: "تأكيد الرمز والدخول", resend: "إعادة إرسال الرمز", resendIn: (seconds: number) => `إعادة الإرسال بعد ${seconds} ثانية`,
     adminTitle: "دخول الإدارة", adminDescription: "هذه الواجهة مخصصة لحسابات الإدارة المصرّح بها فقط.",
     email: "البريد الإلكتروني", password: "كلمة المرور", adminButton: "دخول لوحة الإدارة", cancel: "إلغاء",
   };
@@ -63,6 +64,12 @@ export default function AuthScreen() {
   useEffect(() => () => {
     if (tapTimer.current) clearTimeout(tapTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (step !== "otp" || resendSeconds <= 0) return;
+    const timer = setTimeout(() => setResendSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [step, resendSeconds]);
 
   function handleLogoTap() {
     if (APP_VARIANT !== "customer") return;
@@ -96,6 +103,7 @@ export default function AuthScreen() {
       if (error) throw error;
       setPhoneInput(normalized);
       setStep("otp");
+      setResendSeconds(30);
       Alert.alert("تم إرسال الرمز", "أرسلنا رمز التحقق إلى رقم هاتفك.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "تعذّر إرسال رمز التحقق.";
@@ -221,6 +229,7 @@ export default function AuthScreen() {
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>{copy.phone}</Text>
                 <View style={styles.inputWrap}>
+                  <View style={styles.countryPrefix}><Text style={styles.countryFlag}>🇮🇶</Text><Text style={styles.countryCode}>+964</Text></View>
                   <RealInput
                     value={phoneInput}
                     onChangeText={(value) => setPhoneInput(toEnglishDigits(value))}
@@ -266,8 +275,8 @@ export default function AuthScreen() {
               style={styles.submit}
             />
             {step === "otp" ? (
-              <Pressable onPress={sendOtp} disabled={busy} style={styles.resend}>
-                <Text style={styles.textActionLabel}>{copy.resend}</Text>
+              <Pressable onPress={sendOtp} disabled={busy || resendSeconds > 0} style={styles.resend}>
+                <Text style={[styles.textActionLabel, resendSeconds > 0 && { opacity: 0.55 }]}>{resendSeconds > 0 ? copy.resendIn(resendSeconds) : copy.resend}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -309,8 +318,11 @@ const styles = StyleSheet.create({
   description: { color: palette.muted, fontSize: 13, fontWeight: "600", lineHeight: 23, textAlign: "center", marginBottom: 24 },
   field: { marginBottom: 18 },
   fieldLabel: { color: palette.ink, fontSize: 14, fontWeight: "800", marginBottom: 10 },
-  inputWrap: { position: "relative", justifyContent: "center" },
-  input: { minHeight: 62, borderRadius: 12, paddingHorizontal: 16, textAlign: "left", fontSize: 17, borderColor: palette.line, backgroundColor: palette.surfaceSoft },
+  inputWrap: { position: "relative", flexDirection: "row", alignItems: "center", gap: 8 },
+  countryPrefix: { minHeight: 62, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 5 },
+  countryFlag: { fontSize: 18 },
+  countryCode: { color: palette.ink, fontSize: 14, fontWeight: "900" },
+  input: { flex: 1, minHeight: 62, borderRadius: 12, paddingHorizontal: 16, textAlign: "left", fontSize: 17, borderColor: palette.line, backgroundColor: palette.surfaceSoft },
   otpInput: { minHeight: 62, borderRadius: 12, paddingHorizontal: 16, textAlign: "center", fontSize: 22, letterSpacing: 10, fontWeight: "900", borderColor: palette.line, backgroundColor: palette.surfaceSoft },
   phoneValue: { color: palette.ink, fontSize: 17, fontWeight: "800", textAlign: "center", paddingVertical: 14, backgroundColor: palette.surfaceSoft, borderRadius: 12 },
   hint: { color: palette.muted, fontSize: 11, fontWeight: "600", marginTop: 8, lineHeight: 18 },
