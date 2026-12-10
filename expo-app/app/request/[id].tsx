@@ -282,6 +282,7 @@ export default function RequestDetail() {
   const lastRoadRouteRequestRef = useRef<{ routeKey: string; latitude: number; longitude: number; requestedAt: number } | null>(null);
   const lastRoutePointRef = useRef<{ latitude: number; longitude: number; timestamp: number } | null>(null);
   const [driverEtaMinutes, setDriverEtaMinutes] = useState<number | null>(null);
+  const [providerRating, setProviderRating] = useState<{ average: number; count: number } | null>(null);
   const [freshnessClock, setFreshnessClock] = useState(Date.now());
   const lastEtaRequestRef = useRef<{ latitude: number; longitude: number; requestedAt: number } | null>(null);
   const etaSequenceRef = useRef(0);
@@ -541,6 +542,14 @@ export default function RequestDetail() {
       const { data: vehicle } = await (supabase as any).from("provider_vehicle_public").select("vehicle_make, vehicle_model, vehicle_year, vehicle_color, vehicle_plate").eq("provider_id", data.provider_id).maybeSingle();
       setVehicleDetails(vehicle ?? null);
     } else { setVehicleDetails(null); }
+    if (data?.provider_id) {
+      const ratingTable = data.provider_role === "naqil" ? "naqil_profiles" : data.type === "taxi" ? "driver_profiles" : "worker_profiles";
+      const { data: ratingData } = await (supabase as any).from(ratingTable)
+        .select("rating_avg,ratings_count").eq("user_id", data.provider_id).maybeSingle();
+      setProviderRating(ratingData ? { average: Number(ratingData.rating_avg ?? 0), count: Number(ratingData.ratings_count ?? 0) } : null);
+    } else {
+      setProviderRating(null);
+    }
     if (data?.status === "completed" && user?.id && data.provider_id && data.customer_id) {
       const { data: existingRating } = await supabase.from("ratings").select("id").eq("request_id", id).eq("rater_id", user.id).maybeSingle();
       if (existingRating) {
@@ -1919,6 +1928,7 @@ export default function RequestDetail() {
                 {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="فتح المحادثة" style={[styles.personQuickButton, styles.personChatButton]} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>💬 المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
               </View>
               <Text style={styles.personRole}>{isCustomer ? (request.type === "taxi" ? "السائق" : "مقدم الخدمة") : "الزبون"}</Text>
+              {isCustomer && providerRating && providerRating.count > 0 && <Text style={{ color: palette.gold, fontSize: 11, fontWeight: "900", marginTop: 4 }}>★ {providerRating.average.toFixed(1)} · {providerRating.count} تقييم</Text>}
               {isCustomer && request.type === "taxi" && vehicleDetails && (
                 <View style={styles.vehicleIdentityCard}>
                   <Text style={styles.vehicleIdentityTitle}>معلومات المركبة</Text>
