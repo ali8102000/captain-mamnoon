@@ -21,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Run shared business logic tests
+        run: |
+          bun install --frozen-lockfile
+          bun run test
       - name: Validate app identity and role entry points
         env:
           EXPECTED_VARIANT: "driver"
