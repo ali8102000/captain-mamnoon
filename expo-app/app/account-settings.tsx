@@ -23,6 +23,28 @@ export default function AccountSettingsScreen() {
   const routeParams = useLocalSearchParams<{partner?: string}>();
   const { mode, setMode } = useThemePreference();
   const { language, setLanguage } = useLanguage();
+  const languageUi = language === "en" ? {
+    appearance: "App appearance", appearanceHint: "Choose the theme you prefer. It is saved on this device.",
+    system: "System", light: "Light", dark: "Dark", language: "App language",
+    languageNote: "Your language choice is saved. RTL/LTR direction applies after restarting the app. Translation of the remaining screens is still in progress; other text currently remains Arabic.",
+    notifications: "Notification settings", notificationsHint: "Control notification sounds and vibration. Preferences are saved on this device and synced with registered account devices.",
+    sound: "Notification sound", soundHint: "Turn notification sounds on or off", vibration: "Notification vibration", vibrationHint: "Turn vibration on or off",
+    enabled: "On", muted: "Muted", disabled: "Off", saving: "Saving settings...",
+  } : language === "ku" ? {
+    appearance: "ڕووکارى ئەپ", appearanceHint: "ئەو دۆخە هەڵبژێرە کە پێت باشە؛ لەسەر ئەم ئامێرە پاشەکەوت دەکرێت.",
+    system: "بەپێی ئامێر", light: "ڕووناک", dark: "تاریک", language: "زمانی ئەپ",
+    languageNote: "هەڵبژاردنی زمان پاشەکەوت دەکرێت. ئاراستەی RTL/LTR دوای داخستن و کردنەوەی ئەپ جێبەجێ دەبێت. وەرگێڕانی شاشەکانی تر هێشتا لە کاردایە؛ ئێستا دەقی تر بە عەرەبییە.",
+    notifications: "ڕێکخستنەکانی ئاگادارکردنەوە", notificationsHint: "دەنگ و لەرزینی ئاگادارکردنەوەکان کۆنترۆڵ بکە. ڕێکخستنەکان لەسەر ئامێرەکەت پاشەکەوت و لەگەڵ ئامێرەکانی هەژمارەکەت هاوکات دەکرێن.",
+    sound: "دەنگی ئاگادارکردنەوە", soundHint: "چالاککردن یان بێدەنگکردنی دەنگ", vibration: "لەرزینی ئاگادارکردنەوە", vibrationHint: "چالاککردن یان ناچالاککردنی لەرزین",
+    enabled: "چالاک", muted: "بێدەنگ", disabled: "ناچالاک", saving: "پاشەکەوتکردنی ڕێکخستنەکان...",
+  } : {
+    appearance: "مظهر التطبيق", appearanceHint: "اختار الوضع اللي يناسبك، وينحفظ على جهازك.",
+    system: "حسب الجهاز", light: "نهاري", dark: "ليلي", language: "لغة التطبيق / App language",
+    languageNote: "يُحفظ اختيار اللغة ويُطبّق اتجاه RTL أو LTR بعد إغلاق التطبيق وفتحه مجدداً. ترجمة بقية الشاشات ما زالت قيد التنفيذ؛ النصوص الأخرى حالياً بالعربية.",
+    notifications: "إعدادات الإشعارات", notificationsHint: "{languageUi.notificationsHint}",
+    sound: "صوت الإشعارات", soundHint: "تشغيل أو كتم صوت التنبيهات", vibration: "اهتزاز الإشعارات", vibrationHint: "تشغيل أو إيقاف الاهتزاز",
+    enabled: "مفعّل", muted: "مكتوم", disabled: "متوقف", saving: "{languageUi.saving}",
+  };
   const actualEmail = (() => { const candidate = String(user?.email ?? "").trim().toLowerCase(); return candidate && !/^phone\d+@mamnoon\.app$/.test(candidate) ? candidate : ""; })();
   const [email, setEmail] = useState(actualEmail);
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
@@ -431,32 +453,32 @@ export default function AccountSettingsScreen() {
       <View style={{ height: 12 }} />
       <Button title="حفظ اسم الشركة" onPress={saveCompanyName} loading={busy} />
     </View>}
-    <Text style={styles.sectionTitle}>مظهر التطبيق</Text>
-    <Text style={styles.note}>اختار الوضع اللي يناسبك، وينحفظ على جهازك.</Text>
-    <View style={styles.roleGrid}>{([{key:"system",label:"حسب الجهاز"},{key:"light",label:"نهاري"},{key:"dark",label:"ليلي"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
-    <Text style={styles.sectionTitle}>لغة التطبيق / App language</Text>
+    <Text style={styles.sectionTitle}>{languageUi.appearance}</Text>
+    <Text style={styles.note}>{languageUi.appearanceHint}</Text>
+    <View style={styles.roleGrid}>{([{key:"system",label:languageUi.system},{key:"light",label:languageUi.light},{key:"dark",label:languageUi.dark}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <Text style={styles.sectionTitle}>{languageUi.language}</Text>
     <View style={styles.roleGrid}>{([{key:"ar",label:"العربية"},{key:"ku",label:"کوردی"},{key:"en",label:"English"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setLanguage(item.key);}} style={[styles.roleCard,{minHeight:58,backgroundColor:language===item.key?palette.brandSoft:palette.surface,borderColor:language===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{language===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
     <Text style={styles.hint}>يُحفظ اختيار اللغة ويُطبّق اتجاه RTL أو LTR بعد إغلاق التطبيق وفتحه مجدداً. ترجمة بقية الشاشات ما زالت قيد التنفيذ؛ النصوص الأخرى حالياً بالعربية.</Text>
-    <Text style={styles.sectionTitle}>إعدادات الإشعارات</Text>
+    <Text style={styles.sectionTitle}>{languageUi.notifications}</Text>
     <Text style={styles.note}>تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.</Text>
     <View style={styles.notificationPrefsCard}>
       <View style={styles.notificationPrefsRow}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.notificationPrefsTitle}>صوت الإشعارات</Text>
-          <Text style={styles.notificationPrefsHint}>تشغيل أو كتم صوت التنبيهات</Text>
+          <Text style={styles.notificationPrefsTitle}>{languageUi.sound}</Text>
+          <Text style={styles.notificationPrefsHint}>{languageUi.soundHint}</Text>
         </View>
         <TouchableOpacity disabled={notificationPrefsBusy} onPress={() => void saveNotificationPreference({ soundEnabled: !notificationSound, vibrationEnabled: notificationVibration })} style={[styles.notificationPrefsToggle, notificationSound && styles.notificationPrefsToggleOn]}>
-          <Text style={[styles.notificationPrefsToggleText, notificationSound && styles.notificationPrefsToggleTextOn]}>{notificationSound ? "مفعّل" : "مكتوم"}</Text>
+          <Text style={[styles.notificationPrefsToggleText, notificationSound && styles.notificationPrefsToggleTextOn]}>{notificationSound ? languageUi.enabled : languageUi.muted}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.notificationPrefsDivider} />
       <View style={styles.notificationPrefsRow}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.notificationPrefsTitle}>اهتزاز الإشعارات</Text>
-          <Text style={styles.notificationPrefsHint}>تشغيل أو إيقاف الاهتزاز</Text>
+          <Text style={styles.notificationPrefsTitle}>{languageUi.vibration}</Text>
+          <Text style={styles.notificationPrefsHint}>{languageUi.vibrationHint}</Text>
         </View>
         <TouchableOpacity disabled={notificationPrefsBusy} onPress={() => void saveNotificationPreference({ soundEnabled: notificationSound, vibrationEnabled: !notificationVibration })} style={[styles.notificationPrefsToggle, notificationVibration && styles.notificationPrefsToggleOn]}>
-          <Text style={[styles.notificationPrefsToggleText, notificationVibration && styles.notificationPrefsToggleTextOn]}>{notificationVibration ? "مفعّل" : "متوقف"}</Text>
+          <Text style={[styles.notificationPrefsToggleText, notificationVibration && styles.notificationPrefsToggleTextOn]}>{notificationVibration ? languageUi.enabled : languageUi.disabled}</Text>
         </TouchableOpacity>
       </View>
       {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>جارٍ حفظ الإعدادات...</Text>}
