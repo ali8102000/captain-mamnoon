@@ -3,7 +3,7 @@ import { Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from "react
 import { Stack, router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useLanguage } from "@/lib/language-preference";
-import { palette, radius, space } from "@/styles/theme";
+import { premiumScreenPalette as palette, radius, space } from "@/styles/theme";
 
 const slides = {
   ar: [
