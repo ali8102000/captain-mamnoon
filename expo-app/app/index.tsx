@@ -3,6 +3,7 @@ import { Redirect, type Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import Svg, { Path } from "react-native-svg";
 import { Image as ExpoImage } from "expo-image";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/language-preference";
