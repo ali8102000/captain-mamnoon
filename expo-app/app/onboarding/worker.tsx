@@ -18,7 +18,7 @@ import { APP_VARIANT } from "@/lib/app-variant";
 import { safeNavigate } from "@/lib/safe-navigation";
 import { Button } from "@/components/ui";
 import { getServiceImage } from "@/lib/service-visuals";
-import { palette, radius } from "@/styles/theme";
+import { premiumScreenPalette as palette, radius } from "@/styles/theme";
 
 type WorkerService = { id: string; slug: string; name_ar: string };
 const EXPERT_ONLY_SERVICE_SLUGS = new Set(["build", "plaster", "carpentry_form", "flooring", "chef", "plumbing", "electric_setup", "electric_street"]);
