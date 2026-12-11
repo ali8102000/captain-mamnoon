@@ -163,7 +163,7 @@ if (!aabWorkflowSource.includes("concurrency:") ||
 const nativeThemeSource = await readSource("src/styles/theme.ts");
 if (!nativeThemeSource.includes('success: "#138A4B"') ||
     !nativeThemeSource.includes('danger: "#C93636"') ||
-    !nativeThemeSource.includes('surfaceSoft: "#1B3023"') ||
+    !nativeThemeSource.includes('surfaceSoft: "#153B59"') ||
     !nativeThemeSource.includes('success: "#42C17D"') ||
     !nativeThemeSource.includes('danger: "#F06B6B"')) {
   missing.push("Native semantic success/danger and dark surface colors must stay aligned with the Web CSS theme tokens.");
