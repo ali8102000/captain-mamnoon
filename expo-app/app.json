@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/mamnoon-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F8F6"
+      "backgroundColor": "#F2F9FF"
     },
     "ios": {
       "supportsTablet": true,
@@ -29,7 +29,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/mamnoon-logo.png",
-        "backgroundColor": "#063B26"
+        "backgroundColor": "#075A9A"
       },
       "package": "com.mamnoon.captain",
       "config": {},
