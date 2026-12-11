@@ -3,7 +3,6 @@ import { Redirect, type Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import Svg, { Path } from "react-native-svg";
 import { Image as ExpoImage } from "expo-image";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/language-preference";
@@ -70,40 +69,21 @@ export default function Index() {
 
   if (nextRoute) return <Redirect href={nextRoute} />;
 
-  const slogan = language === "en"
-    ? "Your trips and services .. in one place"
-    : language === "ku"
-      ? "گەشت و خزمەتگوزارییەکانت .. لە یەک شوێن"
-      : "مشوارك وخدماتك .. بمكان واحد";
-
   return (
     <View style={styles.page}>
       <StatusBar hidden />
-      <ExpoImage source={require("../assets/mamnoon-logo.png")} style={styles.brandLogo} contentFit="contain" accessibilityLabel="شعار ممنون" />
-      <Text style={styles.brandArabic}>ممنون</Text>
-      <Text style={styles.brandEnglish}>Mamnoon</Text>
-      <Text style={styles.slogan}>{slogan}</Text>
-      <BaghdadScene />
-      <View style={styles.dots}><View style={styles.dot} /><View style={styles.dot} /><View style={styles.dot} /></View>
+      <ExpoImage
+        source={require("../assets/brand/mamnoon-splash.webp")}
+        style={styles.splashArtwork}
+        contentFit="cover"
+        accessibilityLabel="الهوية البصرية الرسمية لممنون"
+        transition={180}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F2F9FF", alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  brandLogo: { width: 190, height: 190, marginBottom: 4 },
-  logoRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, height: 126 },
-  speedLines: { width: 42, alignItems: "flex-end", gap: 7 },
-  speedLong: { width: 40, height: 5, borderRadius: 4, backgroundColor: "#1687D4" },
-  speedMedium: { width: 29, height: 5, borderRadius: 4, backgroundColor: "#39A9F5" },
-  speedShort: { width: 18, height: 5, borderRadius: 4, backgroundColor: "#075A9A" },
-  pin: { width: 88, height: 88, borderRadius: 44, borderBottomLeftRadius: 12, backgroundColor: "#1687D4", alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] },
-  pinLetter: { color: "#FFFFFF", fontSize: 39, fontWeight: "900", transform: [{ rotate: "-45deg" }] },
-  brandArabic: { color: "#17324D", fontSize: 34, fontWeight: "900", marginTop: 12 },
-  brandEnglish: { color: "#1687D4", fontSize: 15, fontWeight: "900", letterSpacing: 2, marginTop: 1 },
-  slogan: { color: "#647C91", fontSize: 14, fontWeight: "800", marginTop: 18, textAlign: "center" },
-  scene: { width: "100%", maxWidth: 340, height: 112, marginTop: 20, overflow: "hidden", borderRadius: 18, backgroundColor: "#E8F5FF" },
-  dots: { flexDirection: "row", gap: 7, marginTop: 22 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#075A9A" },
-  dotsView: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#075A9A" },
+  page: { flex: 1, backgroundColor: "#EAF5FF" },
+  splashArtwork: { width: "100%", height: "100%" },
 });
