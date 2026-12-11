@@ -1366,44 +1366,60 @@ function ProviderHome({
         </View>
       )}
 
-      <View style={[providerMapStyles.topOverlay, { top: topOffset + 8 }]}>
-        <TouchableOpacity
-          onPress={() => router.push("/profile")}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel="فتح الملف الشخصي"
-          style={providerMapStyles.profileColumn}
+      <View style={[providerMapStyles.brandHeader, { paddingTop: topOffset + 8 }]}>
+        <LinearGradient
+          colors={["#063B26", "#087A43", "#07552E"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={providerMapStyles.brandHeaderGradient}
         >
-          {profile?.avatar_url
-            ? <ExpoImage source={{ uri: profile.avatar_url }} style={providerMapStyles.avatar} contentFit="cover" />
-            : <View style={providerMapStyles.avatarFallback}><Text style={{ fontSize: 21 }}>{roleConfig.emoji}</Text></View>}
-          <View style={providerMapStyles.requestCount}>
-            <Text style={providerMapStyles.requestCountNumber}>{walletBlocked ? 0 : incoming.length}</Text>
+          <View style={providerMapStyles.brandTopRow}>
+            <TouchableOpacity onPress={() => router.push("/profile")} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="الملف الشخصي">
+              {profile?.avatar_url
+                ? <ExpoImage source={{ uri: profile.avatar_url }} style={providerMapStyles.avatar} contentFit="cover" />
+                : <View style={providerMapStyles.avatarFallback}><Text style={{ fontSize: 21 }}>{roleConfig.emoji}</Text></View>}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/messages")} style={providerMapStyles.headerIconButton} accessibilityRole="button" accessibilityLabel="الإشعارات والرسائل">
+              <NotificationsBell />
+              {incoming.length > 0 && <View style={providerMapStyles.headerCount}><Text style={providerMapStyles.headerCountText}>{Math.min(incoming.length, 99)}</Text></View>}
+            </TouchableOpacity>
+            <View style={providerMapStyles.brandWordmark}>
+              <Image source={require("../assets/mamnoon-logo.png")} style={providerMapStyles.brandLogo} resizeMode="contain" />
+              <View>
+                <Text style={providerMapStyles.brandArabic}>ممنون</Text>
+                <Text style={providerMapStyles.brandEnglish}>Mamnoon</Text>
+              </View>
+            </View>
+            <TouchableOpacity onPress={() => router.push("/profile")} style={providerMapStyles.menuButton} accessibilityRole="button" accessibilityLabel="القائمة">
+              <Text style={providerMapStyles.menuGlyph}>☰</Text>
+            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
-
-        <View style={providerMapStyles.topCenter}>
-          <View style={providerMapStyles.walletBalance}>
-            <Text style={providerMapStyles.walletBalanceText}>
-              الرصيد: {walletBalance === null ? (walletLoading ? "..." : "—") : walletBalance.toLocaleString("ar-IQ")} دينار
-            </Text>
+          <Text style={providerMapStyles.roleHeading}>{roleConfig.title} - ممنون</Text>
+          <View style={providerMapStyles.headerStatusRow}>
+            <View style={providerMapStyles.walletBalance}>
+              <Text style={providerMapStyles.walletBalanceText}>
+                الرصيد: {walletBalance === null ? (walletLoading ? "..." : "—") : walletBalance.toLocaleString("ar-IQ")} د.ع
+              </Text>
+            </View>
+            <PowerStatusSwitch
+              isOnline={isOnline}
+              offlineText={availabilitySaving ? "جارٍ التحديث..." : "متاح لاستقبال الطلبات"}
+              onlineText="متاح لاستقبال الطلبات"
+              activeColor="#13A86B"
+              scaleFn={scaleSize}
+              disabled={!verified || availabilitySaving || (walletBlocked && !available)}
+              onToggle={toggleAvailable}
+            />
           </View>
           <TouchableOpacity onPress={() => router.push("/messages")} activeOpacity={0.9} style={providerMapStyles.messagesBanner}>
-            <View style={providerMapStyles.messagesIcon}><Text style={{ color: "#1D4ED8", fontSize: 17 }}>✉</Text></View>
-            <Text numberOfLines={1} style={providerMapStyles.messagesTitle}>عروضك وإشعاراتك الجديدة</Text>
-            <View style={providerMapStyles.notificationBadge}><Text style={providerMapStyles.notificationBadgeText}>!</Text></View>
+            <Text style={providerMapStyles.messagesTitle}>الطلبات الجديدة والعروض والإشعارات</Text>
+            <View style={providerMapStyles.notificationBadge}><Text style={providerMapStyles.notificationBadgeText}>{walletBlocked ? 0 : incoming.length}</Text></View>
           </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity
-          onPress={() => router.push("/profile")}
-          style={providerMapStyles.menuButton}
-          accessibilityRole="button"
-          accessibilityLabel="القائمة"
-          activeOpacity={0.85}
-        >
-          <Text style={{ color: "#1D4ED8", fontSize: 22, fontWeight: "900" }}>☰</Text>
-        </TouchableOpacity>
+        </LinearGradient>
+        <Svg pointerEvents="none" width="100%" height={32} viewBox="0 0 400 32" style={providerMapStyles.headerCurve}>
+          <Path d="M0 0 H400 V2 Q200 58 0 2 Z" fill="#D8AD45" />
+          <Path d="M0 0 H400 V0 Q200 50 0 0 Z" fill="#07552E" />
+        </Svg>
       </View>
 
       <TouchableOpacity
@@ -1431,28 +1447,45 @@ function ProviderHome({
         </View>
       )}
 
-      <View style={[providerMapStyles.bottomBar, { bottom: Math.max(insets.bottom, 8) + 8 }]}>
-        <TouchableOpacity onPress={() => router.push("/support-chat")} style={providerMapStyles.footerAction} accessibilityRole="button">
-          <Text style={providerMapStyles.footerActionText}>مساعدة</Text>
+      <View style={[providerMapStyles.bottomBar, { bottom: Math.max(insets.bottom, 8) }]}>
+        <TouchableOpacity onPress={() => router.push("/profile")} style={providerMapStyles.navItem} accessibilityRole="button">
+          <Text style={providerMapStyles.navIcon}>●</Text><Text style={providerMapStyles.navLabel}>حسابي</Text>
         </TouchableOpacity>
-        <PowerStatusSwitch
-          isOnline={isOnline}
-          offlineText={availabilitySaving ? "جارٍ التحديث..." : "مغلق"}
-          onlineText="مفتوح"
-          activeColor="#0F766E"
-          scaleFn={scaleSize}
-          disabled={!verified || availabilitySaving || (walletBlocked && !available)}
-          onToggle={toggleAvailable}
-        />
-        <TouchableOpacity onPress={() => router.push("/provider-rewards")} style={providerMapStyles.footerAction} accessibilityRole="button">
-          <Text style={providerMapStyles.footerActionText}>المكافآت</Text>
+        <TouchableOpacity onPress={() => router.push("/provider-rewards")} style={providerMapStyles.navItem} accessibilityRole="button">
+          <Text style={providerMapStyles.navIcon}>◉</Text><Text style={providerMapStyles.navLabel}>الأرباح</Text>
         </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/history")} style={providerMapStyles.navItem} accessibilityRole="button">
+          <Text style={providerMapStyles.navIcon}>⌁</Text><Text style={providerMapStyles.navLabel}>رحلاتي</Text>
+        </TouchableOpacity>
+        <View style={[providerMapStyles.navItem, providerMapStyles.navItemActive]}>
+          <Text style={[providerMapStyles.navIcon, providerMapStyles.navIconActive]}>◆</Text><Text style={[providerMapStyles.navLabel, providerMapStyles.navLabelActive]}>الرئيسية</Text>
+        </View>
       </View>
     </View>
   );
 }
 const providerMapStyles = StyleSheet.create({
   screen: { flex: 1, width: "100%", backgroundColor: "#E8EEF3" },
+  brandHeader: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 12, overflow: "visible" },
+  brandHeaderGradient: { minHeight: 238, paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 92, borderBottomRightRadius: 92, overflow: "hidden", elevation: 8 },
+  brandTopRow: { minHeight: 58, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  brandWordmark: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  brandLogo: { width: 48, height: 48 },
+  brandArabic: { color: "#FFFFFF", fontSize: 22, fontWeight: "900", textAlign: "right" },
+  brandEnglish: { color: "#E8F4EC", fontSize: 11, fontWeight: "700", textAlign: "right" },
+  roleHeading: { color: "#FFFFFF", fontSize: 19, lineHeight: 28, fontWeight: "900", textAlign: "center", marginTop: 10, marginBottom: 10 },
+  headerStatusRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  headerIconButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  headerCount: { position: "absolute", top: 0, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#D8AD45", alignItems: "center", justifyContent: "center" },
+  headerCountText: { color: "#063B26", fontSize: 10, fontWeight: "900" },
+  menuGlyph: { color: "#FFFFFF", fontSize: 23, fontWeight: "900" },
+  headerCurve: { position: "absolute", bottom: -20, left: 0, zIndex: 1 },
+  navItem: { flex: 1, height: 68, alignItems: "center", justifyContent: "center", gap: 2 },
+  navItemActive: { borderTopWidth: 3, borderTopColor: "#0B9654", backgroundColor: "#E6F4EC", borderTopLeftRadius: 5, borderTopRightRadius: 5 },
+  navIcon: { color: "#82918A", fontSize: 23, fontWeight: "900" },
+  navIconActive: { color: "#087A43" },
+  navLabel: { color: "#65746A", fontSize: 11, fontWeight: "800" },
+  navLabelActive: { color: "#07552E" },
   mapFallback: { alignItems: "center", justifyContent: "center", paddingHorizontal: 28, backgroundColor: "#E8EEF3" },
   mapFallbackText: { color: "#334155", fontSize: 14, fontWeight: "800", textAlign: "center", lineHeight: 24 },
   mapLoading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(238,243,247,0.65)", zIndex: 2 },
@@ -1481,7 +1514,7 @@ const providerMapStyles = StyleSheet.create({
   mapAttribution: { position: "absolute", left: 8, color: "#334155", backgroundColor: "rgba(255,255,255,0.82)", paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4, fontSize: 9, fontWeight: "800", zIndex: 3 },
   offlineNotice: { position: "absolute", left: 12, right: 12, height: 44, borderRadius: 22, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, elevation: 5 },
   offlineNoticeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "900", textAlign: "center" },
-  bottomBar: { position: "absolute", left: 0, right: 0, height: 82, direction: "ltr", backgroundColor: "#FFFFFF", borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between", elevation: 12, shadowColor: "#0F172A", shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } },
+  bottomBar: { position: "absolute", left: 0, right: 0, height: 76, direction: "ltr", backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#DCE7DF", paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around", elevation: 14, shadowColor: "#063B26", shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } },
   footerAction: { width: 76, height: 48, alignItems: "center", justifyContent: "center" },
   footerActionText: { color: "#17324D", fontSize: 11, fontWeight: "900" },
   powerButton: { width: 180, height: 52, borderRadius: 26, borderWidth: 1, borderColor: "#E1E7EF", alignItems: "center", justifyContent: "center", elevation: 2 },
