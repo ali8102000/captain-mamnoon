@@ -33,6 +33,7 @@ import { getServiceImage } from "@/lib/service-visuals";
 import { ServiceArtwork, hasServiceArtwork } from "@/components/service-artwork";
 import { premiumScreenPalette as palette, radius } from "@/styles/theme";
 import { TAXI_VEHICLE_SVGS } from "@/lib/taxi-vehicle-art";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Coordinates = { latitude: number; longitude: number };
 type VehicleCategory = "economy" | "premium" | "luxury" | "large";
@@ -193,6 +194,7 @@ export default function NewRequest() {
   const { type, vehicle } = useLocalSearchParams<{ type: string; vehicle?: string }>();
   const { user } = useAuth();
   const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [taxiSheetHeight, setTaxiSheetHeight] = useState(320);
   const [selectedService, setSelectedService] = useState(type || "taxi");
   const [serviceDetailsStep, setServiceDetailsStep] = useState(false);
@@ -1471,7 +1473,7 @@ export default function NewRequest() {
           )}
         </View>
 
-        <View style={styles.taxiBottomSheet} onLayout={(event) => setTaxiSheetHeight(event.nativeEvent.layout.height)}>
+        <View style={[styles.taxiBottomSheet, { paddingBottom: Math.max(insets.bottom, 24) + 16 }]} onLayout={(event) => setTaxiSheetHeight(event.nativeEvent.layout.height)}>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.taxiSheetContent}>
             {!destinationConfirmed ? (
               <>
@@ -1768,7 +1770,7 @@ export default function NewRequest() {
 
   if (type === "service" && !serviceDetailsStep) {
     return (
-      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 + insets.bottom + 16 }}>
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 12 }}>
           <Text style={{ color: palette.brand, fontSize: 13, fontWeight: "900", textAlign: "right" }}>رجوع</Text>
         </TouchableOpacity>
