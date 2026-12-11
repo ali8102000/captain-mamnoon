@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { router, Stack } from "expo-router";
 import { useAuth } from "@/lib/auth-context";
-import { palette } from "@/styles/theme";
+import { premiumScreenPalette as premiumPalette } from "@/styles/theme";
 import { Image as ExpoImage } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { useCompanyBranding } from "@/lib/company-branding";
@@ -51,33 +51,33 @@ export default function WelcomeScreen() {
   return (
     <View style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.mark}><View style={styles.speedLines}><View style={styles.speedLineLong}/><View style={styles.speedLineShort}/><View style={styles.speedLineTiny}/></View><View style={styles.pinShape}><Text style={styles.markText}>M</Text></View></View>
+      <ExpoImage source={require("../assets/mamnoon-logo.png")} style={styles.logo} contentFit="contain" accessibilityLabel="شعار ممنون" />
       <Text style={styles.brand}>{companyName}</Text><Text style={styles.brandEnglish}>Mamnoon</Text>
       <Text style={styles.title} accessibilityLabel="أهلاً بك في ممنون">{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
       <Text style={styles.tagline}>{language === "en" ? "All your services .. in one place" : language === "ku" ? "هەموو خزمەتگوزارییەکانت .. لە یەک شوێن" : "كل خدماتك .. في مكان واحد"}</Text>
       {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : <BaghdadWelcomeScene/>}
       <Text style={styles.desc}>{welcomeMessage}</Text>
-      <ActivityIndicator size="small" color={palette.brand} style={styles.loader} />
+      <ActivityIndicator size="small" color={premiumPalette.brand} style={styles.loader} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.canvasSolid, alignItems: "center", justifyContent: "center", padding: 24 },
-  logo: { width: 104, height: 104, borderRadius: 24, backgroundColor: "#FFFFFF", marginBottom: 6 },
+  page: { flex: 1, backgroundColor: premiumPalette.canvasSolid, alignItems: "center", justifyContent: "center", padding: 24 },
+  logo: { width: 164, height: 164, marginBottom: 6 },
   mark: { width: 116, height: 92, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   speedLines: { width: 26, alignItems: "flex-end", gap: 5 },
-  speedLineLong: { width: 25, height: 4, borderRadius: 4, backgroundColor: palette.brand },
-  speedLineShort: { width: 18, height: 4, borderRadius: 4, backgroundColor: palette.brandGlow },
-  speedLineTiny: { width: 11, height: 4, borderRadius: 4, backgroundColor: palette.brandGlow },
-  pinShape: { width: 64, height: 64, borderRadius: 32, borderBottomLeftRadius: 8, transform: [{ rotate: "45deg" }], backgroundColor: palette.brand, alignItems: "center", justifyContent: "center", shadowColor: palette.brand, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
+  speedLineLong: { width: 25, height: 4, borderRadius: 4, backgroundColor: premiumPalette.brand },
+  speedLineShort: { width: 18, height: 4, borderRadius: 4, backgroundColor: premiumPalette.brandGlow },
+  speedLineTiny: { width: 11, height: 4, borderRadius: 4, backgroundColor: premiumPalette.brandGlow },
+  pinShape: { width: 64, height: 64, borderRadius: 32, borderBottomLeftRadius: 8, transform: [{ rotate: "45deg" }], backgroundColor: premiumPalette.brand, alignItems: "center", justifyContent: "center", shadowColor: premiumPalette.brand, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
   markText: { color: "#FFFFFF", fontSize: 29, fontWeight: "900", includeFontPadding: false, transform: [{ rotate: "-45deg" }] },
-  brand: { color: palette.ink, fontSize: 30, fontWeight: "900", marginTop: 12 },
-  brandEnglish: { color: palette.brand, fontSize: 13, fontWeight: "900", letterSpacing: 2, marginTop: 1 },
-  title: { color: palette.brand, fontSize: 25, fontWeight: "900", marginTop: 18, textAlign: "center" },
-  tagline: { color: palette.muted, fontSize: 14, fontWeight: "800", marginTop: 8, textAlign: "center" },
+  brand: { color: premiumPalette.ink, fontSize: 30, fontWeight: "900", marginTop: 12 },
+  brandEnglish: { color: premiumPalette.brand, fontSize: 13, fontWeight: "900", letterSpacing: 2, marginTop: 1 },
+  title: { color: premiumPalette.brand, fontSize: 25, fontWeight: "900", marginTop: 18, textAlign: "center" },
+  tagline: { color: premiumPalette.muted, fontSize: 14, fontWeight: "800", marginTop: 8, textAlign: "center" },
   welcomeVisual: { width: "100%", maxWidth: 340, height: 150, borderRadius: 22, marginTop: 14, backgroundColor: "#EAF3ED" },
   cityScene: { width: "100%", maxWidth: 340, height: 105, marginTop: 15, overflow: "hidden", borderRadius: 18, backgroundColor: "#F0F7F2" },
-  desc: { color: palette.muted, fontSize: 15, fontWeight: "700", marginTop: 10, width: "100%", maxWidth: 340, textAlign: "center", lineHeight: 27, flexWrap: "wrap" },
+  desc: { color: premiumPalette.muted, fontSize: 15, fontWeight: "700", marginTop: 10, width: "100%", maxWidth: 340, textAlign: "center", lineHeight: 27, flexWrap: "wrap" },
   loader: { marginTop: 28 },
 });
