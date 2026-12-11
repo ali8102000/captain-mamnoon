@@ -40,7 +40,7 @@ export function NativeBottomNavigation() {
   if (!visible || providerMapActive) return null;
 
   return (
-    <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, 8) + 12 }]}>
+    <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, 12) + 20 }]}>
       <View style={styles.bar}>
         {tabs.map((tab) => {
           const active = pathname === tab.path || pathname.startsWith(tab.path + "/");
