@@ -40,7 +40,7 @@ export function NativeBottomNavigation() {
   if (!visible || providerMapActive) return null;
 
   return (
-    <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, 12) + 20 }]}>
+    <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, 4) + 2 }]}>
       <View style={styles.bar}>
         {tabs.map((tab) => {
           const active = pathname === tab.path || pathname.startsWith(tab.path + "/");
@@ -65,22 +65,22 @@ export function NativeBottomNavigation() {
 }
 
 const styles = StyleSheet.create({
-  positioner: { position: "absolute", left: 12, right: 12, bottom: 12, zIndex: 50, elevation: 50 },
+  positioner: { position: "absolute", left: 6, right: 6, bottom: 6, zIndex: 50, elevation: 50 },
   bar: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: palette.surface,
     borderWidth: 1,
     borderColor: palette.line,
-    borderRadius: 16,
-    overflow: "hidden",
+    borderRadius: 18,
+    overflow: "visible",
     shadowColor: "#08101A",
     shadowOpacity: 0.12,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 7,
   },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, minHeight: 78, paddingVertical: 15 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, minHeight: 76, paddingVertical: 12 },
   pressed: { opacity: 0.72 },
   label: { fontSize: 13, lineHeight: 18, fontFamily: "Tajawal_700Bold", fontWeight: "700" },
   activeLabel: { fontFamily: "Tajawal_800ExtraBold", fontWeight: "800" },
