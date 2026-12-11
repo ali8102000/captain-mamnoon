@@ -5,7 +5,7 @@ import { Appearance } from "react-native";
 const lightPalette = {
   ink: "#17324D",
   muted: "#647C91",
-  canvas: "#F4FAFF",
+  canvas: "#F5F7F6",
   pageCanvas: "transparent",
   canvasSolid: "#F4FAFF",
   surface: "#FFFFFF",
