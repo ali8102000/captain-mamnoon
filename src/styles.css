@@ -70,7 +70,7 @@
   --popover: #FFFFFF;
   --popover-foreground: #17324D;
 
-  /* Mamnoon emerald brand */
+  /* Mamnoon blue and gold brand */
   --primary: #1687D4;
   --primary-foreground: #FFFFFF;
   --primary-glow: #39A9F5;
@@ -107,25 +107,25 @@
   color-scheme: dark;
 
   --background: #071827;
-  --foreground: #F1F7F3;
+  --foreground: #F1F7FC;
 
   --surface: #102A40;
-  --surface-2: #1B3023;
+  --surface-2: #153B59;
 
   --card: #102A40;
-  --card-foreground: #F1F7F3;
+  --card-foreground: #F1F7FC;
   --popover: #102A40;
-  --popover-foreground: #F1F7F3;
+  --popover-foreground: #F1F7FC;
 
   --primary: #39A9F5;
   --primary-foreground: #071827;
   --primary-glow: #82C8F5;
 
-  --secondary: #1B3023;
-  --secondary-foreground: #F1F7F3;
+  --secondary: #153B59;
+  --secondary-foreground: #F1F7FC;
 
-  --muted: #1B3023;
-  --muted-foreground: #B5C5BA;
+  --muted: #153B59;
+  --muted-foreground: #B7CCDE;
 
   --accent: #F0C45E;
   --accent-foreground: #071827;
@@ -387,7 +387,7 @@
   opacity: 1;
 }
 
-/* Night mode readability: preserve the emerald identity without washed-out text. */
+/* Night mode readability: preserve the blue and gold identity with clear contrast. */
 .dark body {
   background-image:
     radial-gradient(ellipse 85% 55% at 75% 0%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 58%),
