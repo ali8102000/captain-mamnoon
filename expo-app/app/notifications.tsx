@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/language-preference";
 import { supabase } from "@/lib/supabase";
-import { palette, radius, space } from "@/styles/theme";
+import { premiumScreenPalette as palette, radius, space } from "@/styles/theme";
 
 type Notice = {
   id: string;
