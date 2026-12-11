@@ -1178,6 +1178,71 @@ const ROLE_CONFIG = {
   partner: { title: "الشريك", short: "طلبات الشريك", emoji: "🏪", destination: "إدارة الوجهة" },
 } as const;
 
+function UstaProviderDashboard({
+  profile, available, availabilitySaving, verified, walletBalance, walletLoading, incoming, toggleAvailable,
+}: {
+  profile: { full_name?: string | null; avatar_url?: string | null } | null;
+  available: boolean; availabilitySaving: boolean; verified: boolean;
+  walletBalance: number | null; walletLoading: boolean; incoming: IncomingRequest[];
+  toggleAvailable: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: "#F5F7F6" }}>
+      <LinearGradient colors={["#063B26", "#087A43", "#07552E"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ paddingTop: Math.max(insets.top, 24) + 10, paddingHorizontal: 16, paddingBottom: 28, borderBottomLeftRadius: 48, borderBottomRightRadius: 48 }}>
+        <View style={{ minHeight: 58, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <NotificationsBell />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Svg width={48} height={52} viewBox="0 0 64 68">
+              <Path d="M32 2 C15 2 5 14 5 29 C5 45 20 59 32 66 C44 59 59 45 59 29 C59 14 49 2 32 2 Z" fill="#FFFFFF" />
+              <Path d="M19 38 V19 L31 31 L44 18 V39" fill="none" stroke="#087A43" strokeWidth="6" strokeLinecap="square" />
+              <Path d="M1 23 H10 M0 31 H8 M2 39 H11" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+            </Svg>
+            <View><Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "900" }}>ممنون</Text><Text style={{ color: "#E8F4EC", fontSize: 11, fontWeight: "700" }}>تطبيق الأسطة</Text></View>
+          </View>
+          <TouchableOpacity onPress={() => router.push("/profile")} accessibilityRole="button" accessibilityLabel="حسابي">
+            {profile?.avatar_url ? <ExpoImage source={{ uri: profile.avatar_url }} style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: "#FFFFFF" }} contentFit="cover" /> :
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "#E8F4EC", alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 22 }}>🛠️</Text></View>}
+          </TouchableOpacity>
+        </View>
+        <Text style={{ color: "#FFFFFF", fontSize: 21, fontWeight: "900", textAlign: "center", marginTop: 12 }}>تطبيق الأسطى - ممنون</Text>
+        <View style={{ marginTop: 16, minHeight: 58, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "#F5F8F6", borderWidth: 1, borderColor: "#D8AD45", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <TouchableOpacity onPress={toggleAvailable} disabled={!verified || availabilitySaving} accessibilityRole="switch" accessibilityState={{ checked: available, disabled: !verified || availabilitySaving }} style={{ minWidth: 112, minHeight: 40, borderRadius: 22, paddingHorizontal: 14, backgroundColor: available ? "#0B9654" : "#DCE5DF", alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ color: available ? "#FFFFFF" : "#33443A", fontWeight: "900" }}>{availabilitySaving ? "جارٍ التحديث…" : available ? "متاح" : "غير متاح"}</Text>
+          </TouchableOpacity>
+          <Text style={{ color: "#102A1D", fontSize: 14, fontWeight: "900", textAlign: "right", flex: 1, marginRight: 12 }}>{verified ? "أنت متاح لتلقي الطلبات" : "حسابك بانتظار التوثيق"}</Text>
+        </View>
+      </LinearGradient>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: Math.max(insets.bottom, 12) + 96, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ flex: 1, minHeight: 88, borderRadius: 16, backgroundColor: "#FFFDF6", borderColor: "#D8C58C", borderWidth: 1, padding: 12, justifyContent: "center", alignItems: "center" }}>
+            <Text style={{ color: "#6D6250", fontSize: 11, fontWeight: "800" }}>رصيد المحفظة</Text>
+            <Text style={{ color: "#07552E", fontSize: 18, fontWeight: "900", marginTop: 4 }}>{walletBalance === null ? (walletLoading ? "…" : "غير متاح") : walletBalance.toLocaleString("ar-IQ") + " د.ع"}</Text>
+          </View>
+          <View style={{ flex: 1, minHeight: 88, borderRadius: 16, backgroundColor: "#FFFFFF", borderColor: "#DCE5DF", borderWidth: 1, padding: 12, justifyContent: "center", alignItems: "center" }}>
+            <Text style={{ color: "#6D6250", fontSize: 11, fontWeight: "800" }}>الطلبات الواردة</Text><Text style={{ color: "#07552E", fontSize: 22, fontWeight: "900", marginTop: 4 }}>{incoming.length}</Text>
+          </View>
+          <View style={{ flex: 1, minHeight: 88, borderRadius: 16, backgroundColor: "#FFFFFF", borderColor: "#DCE5DF", borderWidth: 1, padding: 12, justifyContent: "center", alignItems: "center" }}>
+            <Text style={{ color: "#6D6250", fontSize: 11, fontWeight: "800" }}>التوثيق</Text><Text style={{ color: verified ? "#087A43" : "#B45309", fontSize: 15, fontWeight: "900", marginTop: 6 }}>{verified ? "مكتمل" : "قيد المراجعة"}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <Text style={{ color: "#102A1D", fontSize: 18, fontWeight: "900" }}>طلبات الصيانة الجديدة</Text>
+          <View style={{ backgroundColor: "#E2F2E9", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 }}><Text style={{ color: "#07552E", fontSize: 11, fontWeight: "900" }}>{incoming.length} طلب</Text></View>
+        </View>
+        <IncomingRequestList incoming={incoming} />
+      </ScrollView>
+      <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, paddingBottom: Math.max(insets.bottom, 8), minHeight: 78 + Math.max(insets.bottom, 8), backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#DCE5DF", flexDirection: "row", alignItems: "center", justifyContent: "space-around", elevation: 14 }}>
+        <TouchableOpacity onPress={() => router.push("/profile")} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 3 }}><Text style={{ color: "#82918A", fontSize: 21 }}>●</Text><Text style={{ color: "#65746A", fontSize: 11, fontWeight: "800" }}>حسابي</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/provider-rewards")} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 3 }}><Text style={{ color: "#82918A", fontSize: 21 }}>▣</Text><Text style={{ color: "#65746A", fontSize: 11, fontWeight: "800" }}>المحفظة</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/history")} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 3 }}><Text style={{ color: "#82918A", fontSize: 21 }}>▤</Text><Text style={{ color: "#65746A", fontSize: 11, fontWeight: "800" }}>طلباتي</Text></TouchableOpacity>
+        <View style={{ flex: 1, minHeight: 70, borderTopWidth: 3, borderTopColor: "#0B9654", backgroundColor: "#E6F4EC", alignItems: "center", justifyContent: "center", gap: 3 }}><Text style={{ color: "#087A43", fontSize: 21 }}>◆</Text><Text style={{ color: "#07552E", fontSize: 11, fontWeight: "900" }}>الرئيسية</Text></View>
+      </View>
+    </View>
+  );
+}
+
 function ProviderHome({
   role,
   vehicleType,
@@ -1327,6 +1392,10 @@ function ProviderHome({
       Alert.alert("تعذر تحديد الموقع", "تأكد من تشغيل GPS وحاول مرة ثانية.");
     }
   };
+
+  if (role === "worker") {
+    return <UstaProviderDashboard profile={profile} available={available} availabilitySaving={availabilitySaving} verified={verified} walletBalance={walletBalance} walletLoading={walletLoading} incoming={incoming} toggleAvailable={toggleAvailable} />;
+  }
 
   return (
     <View style={providerMapStyles.screen}>
