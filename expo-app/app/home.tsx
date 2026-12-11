@@ -542,7 +542,7 @@ export default function HomeScreen() {
       <ActiveCustomerRequestBanner />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: (selectedRole === "customer" ? 100 : 150) + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: (selectedRole === "customer" ? 120 : 170) + insets.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {selectedRole === "customer" ? (
