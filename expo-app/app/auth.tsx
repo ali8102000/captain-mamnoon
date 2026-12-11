@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { normalizePhone, isValidPhone, toEnglishDigits } from "@/lib/phone";
 import { useAuth } from "@/lib/auth-context";
 import { Button, RealInput } from "@/components/ui";
-import { palette, space } from "@/styles/theme";
+import { premiumScreenPalette as palette, space } from "@/styles/theme";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { APP_VARIANT } from "@/lib/app-variant";
 import { useLanguage } from "@/lib/language-preference";
