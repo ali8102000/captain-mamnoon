@@ -1379,12 +1379,13 @@ function ProviderHome({
                 ? <ExpoImage source={{ uri: profile.avatar_url }} style={providerMapStyles.avatar} contentFit="cover" />
                 : <View style={providerMapStyles.avatarFallback}><Text style={{ fontSize: 21 }}>{roleConfig.emoji}</Text></View>}
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/messages")} style={providerMapStyles.headerIconButton} accessibilityRole="button" accessibilityLabel="الإشعارات والرسائل">
-              <NotificationsBell />
-              {incoming.length > 0 && <View style={providerMapStyles.headerCount}><Text style={providerMapStyles.headerCountText}>{Math.min(incoming.length, 99)}</Text></View>}
-            </TouchableOpacity>
+            <View style={providerMapStyles.headerIconButton}><NotificationsBell /></View>
             <View style={providerMapStyles.brandWordmark}>
-              <Image source={require("../assets/mamnoon-logo.png")} style={providerMapStyles.brandLogo} resizeMode="contain" />
+              <Svg width={54} height={58} viewBox="0 0 64 68">
+                <Path d="M32 2 C15 2 5 14 5 29 C5 45 20 59 32 66 C44 59 59 45 59 29 C59 14 49 2 32 2 Z" fill="#FFFFFF" />
+                <Path d="M19 38 V19 L31 31 L44 18 V39" fill="none" stroke="#087A43" strokeWidth="6" strokeLinecap="square" strokeLinejoin="miter" />
+                <Path d="M1 23 H10 M0 31 H8 M2 39 H11" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+              </Svg>
               <View>
                 <Text style={providerMapStyles.brandArabic}>ممنون</Text>
                 <Text style={providerMapStyles.brandEnglish}>Mamnoon</Text>
@@ -1396,11 +1397,6 @@ function ProviderHome({
           </View>
           <Text style={providerMapStyles.roleHeading}>{roleConfig.title} - ممنون</Text>
           <View style={providerMapStyles.headerStatusRow}>
-            <View style={providerMapStyles.walletBalance}>
-              <Text style={providerMapStyles.walletBalanceText}>
-                الرصيد: {walletBalance === null ? (walletLoading ? "..." : "—") : walletBalance.toLocaleString("ar-IQ")} د.ع
-              </Text>
-            </View>
             <PowerStatusSwitch
               isOnline={isOnline}
               offlineText={availabilitySaving ? "جارٍ التحديث..." : "متاح لاستقبال الطلبات"}
@@ -1410,11 +1406,12 @@ function ProviderHome({
               disabled={!verified || availabilitySaving || (walletBlocked && !available)}
               onToggle={toggleAvailable}
             />
+            <View style={providerMapStyles.walletPill}>
+              <Text style={providerMapStyles.walletPillText}>
+                المحفظة: {walletBalance === null ? (walletLoading ? "..." : "—") : walletBalance.toLocaleString("ar-IQ")} د.ع
+              </Text>
+            </View>
           </View>
-          <TouchableOpacity onPress={() => router.push("/messages")} activeOpacity={0.9} style={providerMapStyles.messagesBanner}>
-            <Text style={providerMapStyles.messagesTitle}>الطلبات الجديدة والعروض والإشعارات</Text>
-            <View style={providerMapStyles.notificationBadge}><Text style={providerMapStyles.notificationBadgeText}>{walletBlocked ? 0 : incoming.length}</Text></View>
-          </TouchableOpacity>
         </LinearGradient>
         <Svg pointerEvents="none" width="100%" height={32} viewBox="0 0 400 32" style={providerMapStyles.headerCurve}>
           <Path d="M0 0 H400 V2 Q200 58 0 2 Z" fill="#D8AD45" />
@@ -1467,14 +1464,16 @@ function ProviderHome({
 const providerMapStyles = StyleSheet.create({
   screen: { flex: 1, width: "100%", backgroundColor: "#E8EEF3" },
   brandHeader: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 12, overflow: "visible" },
-  brandHeaderGradient: { minHeight: 238, paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 92, borderBottomRightRadius: 92, overflow: "hidden", elevation: 8 },
+  brandHeaderGradient: { minHeight: 246, paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 92, borderBottomRightRadius: 92, overflow: "hidden", elevation: 8 },
   brandTopRow: { minHeight: 58, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   brandWordmark: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   brandLogo: { width: 48, height: 48 },
   brandArabic: { color: "#FFFFFF", fontSize: 22, fontWeight: "900", textAlign: "right" },
   brandEnglish: { color: "#E8F4EC", fontSize: 11, fontWeight: "700", textAlign: "right" },
   roleHeading: { color: "#FFFFFF", fontSize: 19, lineHeight: 28, fontWeight: "900", textAlign: "center", marginTop: 10, marginBottom: 10 },
-  headerStatusRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  headerStatusRow: { flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0 },
+  walletPill: { minHeight: 28, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.28)", alignItems: "center", justifyContent: "center", marginTop: -5 },
+  walletPillText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   headerIconButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   headerCount: { position: "absolute", top: 0, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#D8AD45", alignItems: "center", justifyContent: "center" },
   headerCountText: { color: "#063B26", fontSize: 10, fontWeight: "900" },
