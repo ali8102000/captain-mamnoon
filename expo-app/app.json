@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/mamnoon-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#063B26"
+      "backgroundColor": "#F5F8F6"
     },
     "ios": {
       "supportsTablet": true,
