@@ -80,7 +80,9 @@ export const premiumPalette = {
 
 // Semantic aliases used by existing screen components.
 export const premiumScreenPalette = {
+  ...lightPalette,
   ...premiumPalette,
+  surfaceSoft: premiumPalette.emeraldSoft,
   canvasSolid: premiumPalette.canvas,
   brand: premiumPalette.emerald,
   brandDeep: premiumPalette.forest,
