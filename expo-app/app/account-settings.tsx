@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { normalizePhone, isValidPhone } from "@/lib/phone";
 import { useAuth } from "@/lib/auth-context";
 import { Button, RealInput } from "@/components/ui";
-import { palette, radius, space } from "@/styles/theme";
+import { premiumScreenPalette as palette, radius, space } from "@/styles/theme";
 import { useThemePreference, type ThemeMode } from "@/lib/theme-preference";
 import { useLanguage } from "@/lib/language-preference";
 import { loadNotificationPreferences, setNotificationPreferences } from "@/lib/notification-sound";
