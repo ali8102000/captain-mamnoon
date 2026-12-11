@@ -1275,6 +1275,7 @@ function ProviderHome({
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
   const roleConfig = ROLE_CONFIG[role === "driver" ? "captain" : role === "large_driver" ? "carrier" : "usta"];
+  const featuredRequest = incoming[0] ?? null;
 
   useEffect(() => {
     let active = true;
@@ -1503,6 +1504,23 @@ function ProviderHome({
         <Text numberOfLines={1} style={providerMapStyles.destinationText}>{roleConfig.destination}</Text>
       </View>
 
+      {featuredRequest ? (
+        <TouchableOpacity
+          onPress={() => router.push({ pathname: "/request/[id]", params: { id: featuredRequest.id } })}
+          activeOpacity={0.9}
+          accessibilityRole="button"
+          accessibilityLabel="فتح تفاصيل الطلب الوارد"
+          style={{ position: "absolute", left: 14, right: 14, bottom: bottomOffset + 164, minHeight: 104, borderRadius: 20, padding: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D8AD45", elevation: 12, shadowColor: "#063B26", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Text style={{ color: "#087A43", fontSize: 11, fontWeight: "900" }}>{role === "large_driver" ? "طلب نقل جديد" : "طلب تكسي جديد"}</Text>
+            <Text style={{ color: "#102A1D", fontSize: 15, fontWeight: "900" }}>{(featuredRequest.customer_price ?? featuredRequest.customer_payable ?? featuredRequest.price_estimate) != null ? Number(featuredRequest.customer_price ?? featuredRequest.customer_payable ?? featuredRequest.price_estimate).toLocaleString("ar-IQ") + " د.ع" : "السعر قيد التحديد"}</Text>
+          </View>
+          {!!featuredRequest.pickup_text && <Text numberOfLines={1} style={{ color: "#263B30", fontSize: 12, fontWeight: "800", textAlign: "right", marginTop: 7 }}>نقطة الانطلاق: {featuredRequest.pickup_text}</Text>}
+          {!!featuredRequest.dest_text && <Text numberOfLines={1} style={{ color: "#66736B", fontSize: 11, textAlign: "right", marginTop: 3 }}>الوجهة: {featuredRequest.dest_text}</Text>}
+          <Text style={{ color: "#087A43", fontSize: 11, fontWeight: "900", textAlign: "left", marginTop: 6 }}>عرض التفاصيل والقبول ←</Text>
+        </TouchableOpacity>
+      ) : null}
       <Text pointerEvents="none" style={[providerMapStyles.mapAttribution, { bottom: bottomOffset + 70 }]}>© Google</Text>
 
       {!isOnline && (
