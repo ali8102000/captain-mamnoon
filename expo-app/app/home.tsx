@@ -1393,7 +1393,7 @@ function ProviderHome({
     }
   };
 
-  if (role === "worker") {
+  if (APP_VARIANT === "worker" && role === "worker") {
     return <UstaProviderDashboard profile={profile} available={available} availabilitySaving={availabilitySaving} verified={verified} walletBalance={walletBalance} walletLoading={walletLoading} incoming={incoming} toggleAvailable={toggleAvailable} />;
   }
 
