@@ -45,21 +45,16 @@ export default function WelcomeScreen() {
       }
     }
     void continueToApp();
-    return () => { active = false; };
-  }, [loading, session?.user.id, roles]);
-
-  return (
-    <View style={styles.page}>
+    return (
+    <View style={{ flex: 1, backgroundColor: "#EAF5FF" }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ExpoImage source={require("../assets/mamnoon-logo.png")} style={styles.logo} contentFit="contain" accessibilityLabel="شعار ممنون" />
-      <Text style={styles.brand}>{companyName}</Text><Text style={styles.brandEnglish}>Mamnoon</Text>
-      <Text style={styles.title} accessibilityLabel="أهلاً بك في ممنون">{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
-      <Text style={styles.tagline}>{language === "en" ? "Your trips and services .. in one place" : language === "ku" ? "گەشت و خزمەتگوزارییەکانت .. لە یەک شوێن" : "مشوارك وخدماتك .. بمكان واحد"}</Text>
-      {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : <BaghdadWelcomeScene/>}
-      <Text style={styles.desc}>{welcomeMessage}</Text>
-      <ActivityIndicator size="small" color={premiumPalette.brand} style={styles.loader} />
+      <ExpoImage
+        source={require("../assets/brand/mamnoon-splash.webp")}
+        style={{ width: "100%", height: "100%" }}
+        contentFit="cover"
+        accessibilityLabel="الهوية البصرية الرسمية لممنون"
+      />
     </View>
-  );
 }
 
 const styles = StyleSheet.create({
