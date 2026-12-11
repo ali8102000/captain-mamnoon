@@ -54,7 +54,7 @@ export default function WelcomeScreen() {
       <ExpoImage source={require("../assets/mamnoon-logo.png")} style={styles.logo} contentFit="contain" accessibilityLabel="شعار ممنون" />
       <Text style={styles.brand}>{companyName}</Text><Text style={styles.brandEnglish}>Mamnoon</Text>
       <Text style={styles.title} accessibilityLabel="أهلاً بك في ممنون">{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ مەمنوون" : "مرحباً بك في ممنون"}</Text>
-      <Text style={styles.tagline}>{language === "en" ? "All your services .. in one place" : language === "ku" ? "هەموو خزمەتگوزارییەکانت .. لە یەک شوێن" : "كل خدماتك .. في مكان واحد"}</Text>
+      <Text style={styles.tagline}>{language === "en" ? "Your trips and services .. in one place" : language === "ku" ? "گەشت و خزمەتگوزارییەکانت .. لە یەک شوێن" : "مشوارك وخدماتك .. بمكان واحد"}</Text>
       {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : <BaghdadWelcomeScene/>}
       <Text style={styles.desc}>{welcomeMessage}</Text>
       <ActivityIndicator size="small" color={premiumPalette.brand} style={styles.loader} />
