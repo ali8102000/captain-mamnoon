@@ -3,7 +3,7 @@ import { Redirect, type Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import Svg, { Path } from "react-native-svg";
+import { Image as ExpoImage } from "expo-image";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/language-preference";
 import { APP_VARIANT } from "@/lib/app-variant";
@@ -70,22 +70,15 @@ export default function Index() {
   if (nextRoute) return <Redirect href={nextRoute} />;
 
   const slogan = language === "en"
-    ? "All your services .. in one place"
+    ? "Your trips and services .. in one place"
     : language === "ku"
-      ? "هەموو خزمەتگوزارییەکانت .. لە یەک شوێن"
-      : "كل خدماتك .. في مكان واحد";
+      ? "گەشت و خزمەتگوزارییەکانت .. لە یەک شوێن"
+      : "مشوارك وخدماتك .. بمكان واحد";
 
   return (
     <View style={styles.page}>
       <StatusBar hidden />
-      <View style={styles.logoRow}>
-        <View style={styles.speedLines}>
-          <View style={styles.speedLong} />
-          <View style={styles.speedMedium} />
-          <View style={styles.speedShort} />
-        </View>
-        <View style={styles.pin}><Text style={styles.pinLetter}>M</Text></View>
-      </View>
+      <ExpoImage source={require("../assets/mamnoon-logo.png")} style={styles.brandLogo} contentFit="contain" accessibilityLabel="شعار ممنون" />
       <Text style={styles.brandArabic}>ممنون</Text>
       <Text style={styles.brandEnglish}>Mamnoon</Text>
       <Text style={styles.slogan}>{slogan}</Text>
@@ -97,6 +90,7 @@ export default function Index() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#F5F7F6", alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
+  brandLogo: { width: 190, height: 190, marginBottom: 4 },
   logoRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, height: 126 },
   speedLines: { width: 42, alignItems: "flex-end", gap: 7 },
   speedLong: { width: 40, height: 5, borderRadius: 4, backgroundColor: "#0B6B3A" },
