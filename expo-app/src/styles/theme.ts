@@ -58,3 +58,22 @@ export const palette: Palette = new Proxy({} as Palette, {
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, huge: 36 } as const;
 export const radius = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
 export const type = { hero:32, title:25, heading:18, body:15, caption:12, micro:10 } as const;
+
+
+// Premium Mamnoon identity for secondary flows. Deliberately separate from
+// the legacy palette so the protected customer home layout/colors stay intact.
+export const premiumPalette = {
+  forest: "#063B26",
+  emerald: "#087A43",
+  emeraldBright: "#0B9654",
+  emeraldSoft: "#E6F4EC",
+  gold: "#D8AD45",
+  goldSoft: "#F8F0D9",
+  ink: "#15251C",
+  muted: "#65746A",
+  canvas: "#F5F8F6",
+  surface: "#FFFFFF",
+  line: "#DCE7DF",
+  danger: "#C93636",
+  white: "#FFFFFF",
+} as const;
