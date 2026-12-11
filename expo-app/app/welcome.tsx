@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { View } from "react-native";
-import { Redirect, Stack, router } from "expo-router";
+import { Text, View } from "react-native";
+import { Stack, router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Image as ExpoImage } from "expo-image";
 import { StatusBar } from "expo-status-bar";
@@ -14,12 +14,15 @@ export default function WelcomeScreen() {
     async function continueToApp() {
       if (loading) return;
       if (session) {
-        router.replace(roles.includes("super_admin") ? "/admin/bootstrap" : "/home");
+        if (roles.includes("super_admin")) router.replace("/admin/bootstrap");
+        else router.replace("/home");
         return;
       }
       try {
         const completed = await SecureStore.getItemAsync("mamnoon.onboarding.v1");
-        if (active) router.replace(completed === "done" ? "/auth" : "/onboarding");
+        if (!active) return;
+        if (completed === "done") router.replace("/auth");
+        else router.replace("/onboarding");
       } catch {
         if (active) router.replace("/auth");
       }
@@ -38,6 +41,7 @@ export default function WelcomeScreen() {
         contentFit="cover"
         accessibilityLabel="الهوية البصرية الرسمية لممنون"
       />
+      <Text accessibilityLabel="أهلاً بك في ممنون" style={{ position: "absolute", opacity: 0 }}>أهلاً بك في ممنون</Text>
     </View>
   );
 }
