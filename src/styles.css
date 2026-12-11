@@ -59,31 +59,31 @@
   --radius: 1rem;
 
   /* Fresh, bright, ultra-clean modern cream base */
-  --background: #F5F7F6;
-  --foreground: #14231B;
+  --background: #F4FAFF;
+  --foreground: #17324D;
 
   --surface: #FFFFFF;
-  --surface-2: #EAF3ED;
+  --surface-2: #E8F5FF;
 
   --card: #FFFFFF;
-  --card-foreground: #14231B;
+  --card-foreground: #17324D;
   --popover: #FFFFFF;
-  --popover-foreground: #14231B;
+  --popover-foreground: #17324D;
 
   /* Mamnoon emerald brand */
-  --primary: #0B6B3A;
+  --primary: #1687D4;
   --primary-foreground: #FFFFFF;
-  --primary-glow: #36A66B;
+  --primary-glow: #39A9F5;
 
-  --secondary: #EAF3ED;
-  --secondary-foreground: #14231B;
+  --secondary: #E8F5FF;
+  --secondary-foreground: #17324D;
 
-  --muted: #F5F7F6;
-  --muted-foreground: #5D6B62;
+  --muted: #F4FAFF;
+  --muted-foreground: #647C91;
 
   /* Friendly warm amber/gold */
   --accent: #D9A441;
-  --accent-foreground: #14231B;
+  --accent-foreground: #17324D;
 
   --destructive: #C93636;
   --destructive-foreground: #FFFFFF;
@@ -98,28 +98,28 @@
   --friends-foreground: oklch(0.99 0 0);
   --friends-glow: oklch(0.68 0.18 320);
 
-  --border: #D8E5DC;
-  --input: #D8E5DC;
-  --ring: #0B6B3A;
+  --border: #D6E8F5;
+  --input: #D6E8F5;
+  --ring: #1687D4;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #0B1510;
+  --background: #071827;
   --foreground: #F1F7F3;
 
-  --surface: #132219;
+  --surface: #102A40;
   --surface-2: #1B3023;
 
-  --card: #132219;
+  --card: #102A40;
   --card-foreground: #F1F7F3;
-  --popover: #132219;
+  --popover: #102A40;
   --popover-foreground: #F1F7F3;
 
-  --primary: #36A66B;
-  --primary-foreground: #0B1510;
-  --primary-glow: #65C58D;
+  --primary: #39A9F5;
+  --primary-foreground: #071827;
+  --primary-glow: #82C8F5;
 
   --secondary: #1B3023;
   --secondary-foreground: #F1F7F3;
@@ -127,8 +127,8 @@
   --muted: #1B3023;
   --muted-foreground: #B5C5BA;
 
-  --accent: #E5B65C;
-  --accent-foreground: #0B1510;
+  --accent: #F0C45E;
+  --accent-foreground: #071827;
 
   --destructive: #F06B6B;
   --destructive-foreground: #0B1510;
@@ -143,9 +143,9 @@
   --friends-foreground: oklch(0.1 0.02 150);
   --friends-glow: oklch(0.75 0.18 320);
 
-  --border: #2A4332;
-  --input: #2A4332;
-  --ring: #36A66B;
+  --border: #27516F;
+  --input: #27516F;
+  --ring: #39A9F5;
 }
 
 .dark ::-webkit-scrollbar-thumb {
