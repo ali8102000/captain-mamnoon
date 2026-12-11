@@ -25,13 +25,13 @@ const lightPalette = {
 } as const;
 
 const darkPalette = {
-  ink: "#F1F7F3",
-  muted: "#B5C5BA",
+  ink: "#F1F7FC",
+  muted: "#B7CCDE",
   canvas: "#071827",
   pageCanvas: "transparent",
   canvasSolid: "#071827",
   surface: "#102A40",
-  surfaceSoft: "#1B3023",
+  surfaceSoft: "#153B59",
   line: "#27516F",
   brand: "#39A9F5",
   brandDeep: "#1687D4",
