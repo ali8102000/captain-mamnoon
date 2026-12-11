@@ -77,3 +77,15 @@ export const premiumPalette = {
   danger: "#C93636",
   white: "#FFFFFF",
 } as const;
+
+// Semantic aliases used by existing screen components.
+export const premiumScreenPalette = {
+  ...premiumPalette,
+  canvasSolid: premiumPalette.canvas,
+  brand: premiumPalette.emerald,
+  brandDeep: premiumPalette.forest,
+  brandGlow: premiumPalette.emeraldBright,
+  brandSoft: premiumPalette.emeraldSoft,
+  muted: premiumPalette.muted,
+  shadow: "rgba(6, 59, 38, 0.12)",
+} as const;
