@@ -111,6 +111,6 @@ export function useCompanyBranding() {
       clearTimeout(timeout);
       void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [channelId]);
   return branding;
 }

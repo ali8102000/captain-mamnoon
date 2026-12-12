@@ -11,40 +11,40 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as InviteRouteImport } from './routes/invite'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AccountSettingsRouteImport } from './routes/account-settings'
-import { Route as PartnerDashboardRouteImport } from './routes/partner.dashboard'
-import { Route as PublicPartnerRouteImport } from './routes/partner.$id'
-import { Route as DiscoverCategoryRouteImport } from './routes/discover.$category'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AskMamnoonRouteImport } from './routes/ask-mamnoon'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CouponsRouteImport } from './routes/coupons'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HomeRouteImport } from './routes/home'
-import { Route as CouponsRouteImport } from './routes/coupons'
-import { Route as CampaignRouteImport } from './routes/campaign.$id'
+import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as AskMamnoonRouteImport } from './routes/ask-mamnoon'
-import { Route as SupportChatRouteImport } from './routes/support-chat'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SelectRoleRouteImport } from './routes/select-role'
+import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as SupportChatRouteImport } from './routes/support-chat'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminBootstrapRouteImport } from './routes/admin/bootstrap'
 import { Route as AdminMonitoringRouteImport } from './routes/admin/monitoring'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin/subscriptions'
 import { Route as AdminImportRouteImport } from './routes/admin_.import'
+import { Route as ApiMobileMapsRouteImport } from './routes/api.mobile-maps'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as CampaignIdRouteImport } from './routes/campaign.$id'
+import { Route as DiscoverCategoryRouteImport } from './routes/discover.$category'
 import { Route as OnboardingDriverRouteImport } from './routes/onboarding.driver'
 import { Route as OnboardingWorkerRouteImport } from './routes/onboarding.worker'
+import { Route as PartnerIdRouteImport } from './routes/partner.$id'
+import { Route as PartnerDashboardRouteImport } from './routes/partner.dashboard'
 import { Route as RequestIdRouteImport } from './routes/request.$id'
 import { Route as RequestNewRouteImport } from './routes/request.new'
-import { Route as ApiMobileMapsRouteImport } from './routes/api.mobile-maps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,34 +56,19 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AccountSettingsRoute = AccountSettingsRouteImport.update({
   id: '/account-settings',
   path: '/account-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PartnerDashboardRoute = PartnerDashboardRouteImport.update({
-  id: '/partner/dashboard',
-  path: '/partner/dashboard',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PublicPartnerRoute = PublicPartnerRouteImport.update({
-  id: '/partner/$id',
-  path: '/partner/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DiscoverCategoryRoute = DiscoverCategoryRouteImport.update({
-  id: '/discover/$category',
-  path: '/discover/$category',
+const AskMamnoonRoute = AskMamnoonRouteImport.update({
+  id: '/ask-mamnoon',
+  path: '/ask-mamnoon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -91,9 +76,9 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InviteRoute = InviteRouteImport.update({
-  id: '/invite',
-  path: '/invite',
+const CouponsRoute = CouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -116,29 +101,14 @@ const HomeRoute = HomeRouteImport.update({
   path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CouponsRoute = CouponsRouteImport.update({
-  id: '/coupons',
-  path: '/coupons',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CampaignRoute = CampaignRouteImport.update({
-  id: '/campaign/$id',
-  path: '/campaign/$id',
+const InviteRoute = InviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AskMamnoonRoute = AskMamnoonRouteImport.update({
-  id: '/ask-mamnoon',
-  path: '/ask-mamnoon',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportChatRoute = SupportChatRouteImport.update({
-  id: '/support-chat',
-  path: '/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -151,11 +121,6 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SubscriptionsRoute = SubscriptionsRouteImport.update({
-  id: '/subscriptions',
-  path: '/subscriptions',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -166,9 +131,19 @@ const SelectRoleRoute = SelectRoleRouteImport.update({
   path: '/select-role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubscriptionsRoute = SubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportChatRoute = SupportChatRouteImport.update({
+  id: '/support-chat',
+  path: '/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -201,6 +176,26 @@ const AdminImportRoute = AdminImportRouteImport.update({
   path: '/admin/import',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMobileMapsRoute = ApiMobileMapsRouteImport.update({
+  id: '/api/mobile-maps',
+  path: '/api/mobile-maps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
+const CampaignIdRoute = CampaignIdRouteImport.update({
+  id: '/campaign/$id',
+  path: '/campaign/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverCategoryRoute = DiscoverCategoryRouteImport.update({
+  id: '/discover/$category',
+  path: '/discover/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingDriverRoute = OnboardingDriverRouteImport.update({
   id: '/onboarding/driver',
   path: '/onboarding/driver',
@@ -209,6 +204,16 @@ const OnboardingDriverRoute = OnboardingDriverRouteImport.update({
 const OnboardingWorkerRoute = OnboardingWorkerRouteImport.update({
   id: '/onboarding/worker',
   path: '/onboarding/worker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerIdRoute = PartnerIdRouteImport.update({
+  id: '/partner/$id',
+  path: '/partner/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerDashboardRoute = PartnerDashboardRouteImport.update({
+  id: '/partner/dashboard',
+  path: '/partner/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestIdRoute = RequestIdRouteImport.update({
@@ -221,274 +226,272 @@ const RequestNewRoute = RequestNewRouteImport.update({
   path: '/request/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMobileMapsRoute = ApiMobileMapsRouteImport.update({
-  id: '/api/mobile-maps',
-  path: '/api/mobile-maps',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/auth': typeof AuthRoute
-  '/invite': typeof InviteRoute
-  '/auth/callback': typeof AuthCallbackRoute
   '/account-settings': typeof AccountSettingsRoute
-  '/partner/dashboard': typeof PartnerDashboardRoute
-  '/partner/$id': typeof PublicPartnerRoute
-  '/discover/$category': typeof DiscoverCategoryRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/ask-mamnoon': typeof AskMamnoonRoute
+  '/auth': typeof AuthRouteWithChildren
+  '/coupons': typeof CouponsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/friends': typeof FriendsRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
-  '/coupons': typeof CouponsRoute
-  '/campaign/$id': typeof CampaignRoute
+  '/invite': typeof InviteRoute
   '/messages': typeof MessagesRoute
-  '/ask-mamnoon': typeof AskMamnoonRoute
-  '/support-chat': typeof SupportChatRoute
-  '/subscriptions': typeof SubscriptionsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/select-role': typeof SelectRoleRoute
+  '/subscriptions': typeof SubscriptionsRoute
   '/support': typeof SupportRoute
+  '/support-chat': typeof SupportChatRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/bootstrap': typeof AdminBootstrapRoute
   '/admin/monitoring': typeof AdminMonitoringRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/import': typeof AdminImportRoute
+  '/api/mobile-maps': typeof ApiMobileMapsRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/campaign/$id': typeof CampaignIdRoute
+  '/discover/$category': typeof DiscoverCategoryRoute
   '/onboarding/driver': typeof OnboardingDriverRoute
   '/onboarding/worker': typeof OnboardingWorkerRoute
+  '/partner/$id': typeof PartnerIdRoute
+  '/partner/dashboard': typeof PartnerDashboardRoute
   '/request/$id': typeof RequestIdRoute
   '/request/new': typeof RequestNewRoute
-  '/api/mobile-maps': typeof ApiMobileMapsRoute
 }
 export interface FileRoutesByTo {
-  '/auth/callback': typeof AuthCallbackRoute
-  '/account-settings': typeof AccountSettingsRoute
-  '/partner/dashboard': typeof PartnerDashboardRoute
-  '/partner/$id': typeof PublicPartnerRoute
-  '/discover/$category': typeof DiscoverCategoryRoute
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/account-settings': typeof AccountSettingsRoute
   '/admin': typeof AdminRouteWithChildren
-  '/auth': typeof AuthRoute
-  '/invite': typeof InviteRoute
+  '/ask-mamnoon': typeof AskMamnoonRoute
+  '/auth': typeof AuthRouteWithChildren
+  '/coupons': typeof CouponsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/friends': typeof FriendsRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
-  '/coupons': typeof CouponsRoute
-  '/campaign/$id': typeof CampaignRoute
+  '/invite': typeof InviteRoute
   '/messages': typeof MessagesRoute
-  '/support-chat': typeof SupportChatRoute
-  '/subscriptions': typeof SubscriptionsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/select-role': typeof SelectRoleRoute
+  '/subscriptions': typeof SubscriptionsRoute
   '/support': typeof SupportRoute
+  '/support-chat': typeof SupportChatRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/bootstrap': typeof AdminBootstrapRoute
   '/admin/monitoring': typeof AdminMonitoringRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/import': typeof AdminImportRoute
+  '/api/mobile-maps': typeof ApiMobileMapsRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/campaign/$id': typeof CampaignIdRoute
+  '/discover/$category': typeof DiscoverCategoryRoute
   '/onboarding/driver': typeof OnboardingDriverRoute
   '/onboarding/worker': typeof OnboardingWorkerRoute
+  '/partner/$id': typeof PartnerIdRoute
+  '/partner/dashboard': typeof PartnerDashboardRoute
   '/request/$id': typeof RequestIdRoute
   '/request/new': typeof RequestNewRoute
-  '/api/mobile-maps': typeof ApiMobileMapsRoute
 }
 export interface FileRoutesById {
-  '/auth/callback': typeof AuthCallbackRoute
-  '/account-settings': typeof AccountSettingsRoute
-  '/partner/dashboard': typeof PartnerDashboardRoute
-  '/partner/$id': typeof PublicPartnerRoute
-  '/discover/$category': typeof DiscoverCategoryRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/account-settings': typeof AccountSettingsRoute
   '/admin': typeof AdminRouteWithChildren
-  '/auth': typeof AuthRoute
-  '/invite': typeof InviteRoute
+  '/ask-mamnoon': typeof AskMamnoonRoute
+  '/auth': typeof AuthRouteWithChildren
+  '/coupons': typeof CouponsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/friends': typeof FriendsRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
-  '/coupons': typeof CouponsRoute
-  '/campaign/$id': typeof CampaignRoute
+  '/invite': typeof InviteRoute
   '/messages': typeof MessagesRoute
-  '/ask-mamnoon': typeof AskMamnoonRoute
-  '/subscriptions': typeof SubscriptionsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/select-role': typeof SelectRoleRoute
+  '/subscriptions': typeof SubscriptionsRoute
   '/support': typeof SupportRoute
+  '/support-chat': typeof SupportChatRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/bootstrap': typeof AdminBootstrapRoute
   '/admin/monitoring': typeof AdminMonitoringRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin_/import': typeof AdminImportRoute
+  '/api/mobile-maps': typeof ApiMobileMapsRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/campaign/$id': typeof CampaignIdRoute
+  '/discover/$category': typeof DiscoverCategoryRoute
   '/onboarding/driver': typeof OnboardingDriverRoute
   '/onboarding/worker': typeof OnboardingWorkerRoute
+  '/partner/$id': typeof PartnerIdRoute
+  '/partner/dashboard': typeof PartnerDashboardRoute
   '/request/$id': typeof RequestIdRoute
   '/request/new': typeof RequestNewRoute
-  '/api/mobile-maps': typeof ApiMobileMapsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/$'
-    | '/admin'
-    | '/auth'
-    | '/invite'
-    | '/auth/callback'
     | '/account-settings'
-    | '/partner/dashboard'
-    | '/partner/$id'
-    | '/discover/$category'
+    | '/admin'
+    | '/ask-mamnoon'
+    | '/auth'
+    | '/coupons'
     | '/forgot-password'
     | '/friends'
     | '/history'
     | '/home'
-    | '/coupons'
-    | '/campaign/$id'
+    | '/invite'
     | '/messages'
-    | '/ask-mamnoon'
-    | '/support-chat'
-    | '/subscriptions'
     | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/select-role'
+    | '/subscriptions'
     | '/support'
+    | '/support-chat'
     | '/terms'
     | '/welcome'
     | '/admin/bootstrap'
     | '/admin/monitoring'
     | '/admin/subscriptions'
     | '/admin/import'
+    | '/api/mobile-maps'
+    | '/auth/callback'
+    | '/campaign/$id'
+    | '/discover/$category'
     | '/onboarding/driver'
     | '/onboarding/worker'
+    | '/partner/$id'
+    | '/partner/dashboard'
     | '/request/$id'
     | '/request/new'
-    | '/api/mobile-maps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/auth/callback'
-    | '/account-settings'
-    | '/partner/dashboard'
-    | '/partner/$id'
-    | '/discover/$category'
     | '/$'
+    | '/account-settings'
     | '/admin'
+    | '/ask-mamnoon'
     | '/auth'
-    | '/invite'
+    | '/coupons'
     | '/forgot-password'
     | '/friends'
     | '/history'
     | '/home'
-    | '/coupons'
-    | '/campaign/$id'
+    | '/invite'
     | '/messages'
-    | '/ask-mamnoon'
-    | '/support-chat'
-    | '/subscriptions'
     | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/select-role'
+    | '/subscriptions'
     | '/support'
+    | '/support-chat'
     | '/terms'
     | '/welcome'
     | '/admin/bootstrap'
     | '/admin/monitoring'
     | '/admin/subscriptions'
     | '/admin/import'
+    | '/api/mobile-maps'
+    | '/auth/callback'
+    | '/campaign/$id'
+    | '/discover/$category'
     | '/onboarding/driver'
     | '/onboarding/worker'
+    | '/partner/$id'
+    | '/partner/dashboard'
     | '/request/$id'
     | '/request/new'
-    | '/api/mobile-maps'
   id:
     | '__root__'
-    | '/auth/callback'
-    | '/account-settings'
-    | '/partner/dashboard'
-    | '/partner/$id'
-    | '/discover/$category'
     | '/'
     | '/$'
+    | '/account-settings'
     | '/admin'
+    | '/ask-mamnoon'
     | '/auth'
-    | '/invite'
+    | '/coupons'
     | '/forgot-password'
     | '/friends'
     | '/history'
     | '/home'
-    | '/coupons'
-    | '/campaign/$id'
+    | '/invite'
     | '/messages'
-    | '/subscriptions'
     | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/select-role'
+    | '/subscriptions'
     | '/support'
+    | '/support-chat'
     | '/terms'
     | '/welcome'
     | '/admin/bootstrap'
     | '/admin/monitoring'
     | '/admin/subscriptions'
     | '/admin_/import'
+    | '/api/mobile-maps'
+    | '/auth/callback'
+    | '/campaign/$id'
+    | '/discover/$category'
     | '/onboarding/driver'
     | '/onboarding/worker'
+    | '/partner/$id'
+    | '/partner/dashboard'
     | '/request/$id'
     | '/request/new'
-    | '/api/mobile-maps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
-  AdminRoute: typeof AdminRouteWithChildren
-  AuthRoute: typeof AuthRoute
-  InviteRoute: typeof InviteRoute
-  AuthCallbackRoute: typeof AuthCallbackRoute
   AccountSettingsRoute: typeof AccountSettingsRoute
-  PartnerDashboardRoute: typeof PartnerDashboardRoute
-  PublicPartnerRoute: typeof PublicPartnerRoute
-  DiscoverCategoryRoute: typeof DiscoverCategoryRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AskMamnoonRoute: typeof AskMamnoonRoute
+  AuthRoute: typeof AuthRouteWithChildren
+  CouponsRoute: typeof CouponsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FriendsRoute: typeof FriendsRoute
   HistoryRoute: typeof HistoryRoute
   HomeRoute: typeof HomeRoute
-  CouponsRoute: typeof CouponsRoute
-  CampaignRoute: typeof CampaignRoute
+  InviteRoute: typeof InviteRoute
   MessagesRoute: typeof MessagesRoute
-  AskMamnoonRoute: typeof AskMamnoonRoute
-  SupportChatRoute: typeof SupportChatRoute
-  SubscriptionsRoute: typeof SubscriptionsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SelectRoleRoute: typeof SelectRoleRoute
+  SubscriptionsRoute: typeof SubscriptionsRoute
   SupportRoute: typeof SupportRoute
+  SupportChatRoute: typeof SupportChatRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
   AdminImportRoute: typeof AdminImportRoute
+  ApiMobileMapsRoute: typeof ApiMobileMapsRoute
+  CampaignIdRoute: typeof CampaignIdRoute
+  DiscoverCategoryRoute: typeof DiscoverCategoryRoute
   OnboardingDriverRoute: typeof OnboardingDriverRoute
   OnboardingWorkerRoute: typeof OnboardingWorkerRoute
+  PartnerIdRoute: typeof PartnerIdRoute
+  PartnerDashboardRoute: typeof PartnerDashboardRoute
   RequestIdRoute: typeof RequestIdRoute
   RequestNewRoute: typeof RequestNewRoute
-  ApiMobileMapsRoute: typeof ApiMobileMapsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -507,20 +510,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/account-settings': {
       id: '/account-settings'
       path: '/account-settings'
@@ -528,25 +517,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/partner/dashboard': {
-      id: '/partner/dashboard'
-      path: '/partner/dashboard'
-      fullPath: '/partner/dashboard'
-      preLoaderRoute: typeof PartnerDashboardRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/partner/$id': {
-      id: '/partner/$id'
-      path: '/partner/$id'
-      fullPath: '/partner/$id'
-      preLoaderRoute: typeof PublicPartnerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/discover/$category': {
-      id: '/discover/$category'
-      path: '/discover/$category'
-      fullPath: '/discover/$category'
-      preLoaderRoute: typeof DiscoverCategoryRouteImport
+    '/ask-mamnoon': {
+      id: '/ask-mamnoon'
+      path: '/ask-mamnoon'
+      fullPath: '/ask-mamnoon'
+      preLoaderRoute: typeof AskMamnoonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -556,11 +538,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/invite': {
-      id: '/invite'
-      path: '/invite'
-      fullPath: '/invite'
-      preLoaderRoute: typeof InviteRouteImport
+    '/coupons': {
+      id: '/coupons'
+      path: '/coupons'
+      fullPath: '/coupons'
+      preLoaderRoute: typeof CouponsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -591,18 +573,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/coupons': {
-      id: '/coupons'
-      path: '/coupons'
-      fullPath: '/coupons'
-      preLoaderRoute: typeof CouponsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/campaign/$id': {
-      id: '/campaign/$id'
-      path: '/campaign/$id'
-      fullPath: '/campaign/$id'
-      preLoaderRoute: typeof CampaignRouteImport
+    '/invite': {
+      id: '/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof InviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/messages': {
@@ -610,27 +585,6 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ask-mamnoon': {
-      id: '/ask-mamnoon'
-      path: '/ask-mamnoon'
-      fullPath: '/ask-mamnoon'
-      preLoaderRoute: typeof AskMamnoonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support-chat': {
-      id: '/support-chat'
-      path: '/support-chat'
-      fullPath: '/support-chat'
-      preLoaderRoute: typeof SupportChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/subscriptions': {
-      id: '/subscriptions'
-      path: '/subscriptions'
-      fullPath: '/subscriptions'
-      preLoaderRoute: typeof SubscriptionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -661,11 +615,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SelectRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subscriptions': {
+      id: '/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/subscriptions'
+      preLoaderRoute: typeof SubscriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/support': {
       id: '/support'
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support-chat': {
+      id: '/support-chat'
+      path: '/support-chat'
+      fullPath: '/support-chat'
+      preLoaderRoute: typeof SupportChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -710,6 +678,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mobile-maps': {
+      id: '/api/mobile-maps'
+      path: '/api/mobile-maps'
+      fullPath: '/api/mobile-maps'
+      preLoaderRoute: typeof ApiMobileMapsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/campaign/$id': {
+      id: '/campaign/$id'
+      path: '/campaign/$id'
+      fullPath: '/campaign/$id'
+      preLoaderRoute: typeof CampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/$category': {
+      id: '/discover/$category'
+      path: '/discover/$category'
+      fullPath: '/discover/$category'
+      preLoaderRoute: typeof DiscoverCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/driver': {
       id: '/onboarding/driver'
       path: '/onboarding/driver'
@@ -724,6 +720,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingWorkerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/partner/$id': {
+      id: '/partner/$id'
+      path: '/partner/$id'
+      fullPath: '/partner/$id'
+      preLoaderRoute: typeof PartnerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner/dashboard': {
+      id: '/partner/dashboard'
+      path: '/partner/dashboard'
+      fullPath: '/partner/dashboard'
+      preLoaderRoute: typeof PartnerDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/request/$id': {
       id: '/request/$id'
       path: '/request/$id'
@@ -736,13 +746,6 @@ declare module '@tanstack/react-router' {
       path: '/request/new'
       fullPath: '/request/new'
       preLoaderRoute: typeof RequestNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/mobile-maps': {
-      id: '/api/mobile-maps'
-      path: '/api/mobile-maps'
-      fullPath: '/api/mobile-maps'
-      preLoaderRoute: typeof ApiMobileMapsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -762,40 +765,49 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface AuthRouteChildren {
+  AuthCallbackRoute: typeof AuthCallbackRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallbackRoute: AuthCallbackRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
-  AdminRoute: AdminRouteWithChildren,
-  AuthRoute: AuthRoute,
-  InviteRoute: InviteRoute,
-  AuthCallbackRoute: AuthCallbackRoute,
   AccountSettingsRoute: AccountSettingsRoute,
-  PartnerDashboardRoute: PartnerDashboardRoute,
-  PublicPartnerRoute: PublicPartnerRoute,
-  DiscoverCategoryRoute: DiscoverCategoryRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AskMamnoonRoute: AskMamnoonRoute,
+  AuthRoute: AuthRouteWithChildren,
+  CouponsRoute: CouponsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FriendsRoute: FriendsRoute,
   HistoryRoute: HistoryRoute,
   HomeRoute: HomeRoute,
-  CouponsRoute: CouponsRoute,
-  CampaignRoute: CampaignRoute,
+  InviteRoute: InviteRoute,
   MessagesRoute: MessagesRoute,
-  AskMamnoonRoute: AskMamnoonRoute,
-  SupportChatRoute: SupportChatRoute,
-  SubscriptionsRoute: SubscriptionsRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SelectRoleRoute: SelectRoleRoute,
+  SubscriptionsRoute: SubscriptionsRoute,
   SupportRoute: SupportRoute,
+  SupportChatRoute: SupportChatRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
   AdminImportRoute: AdminImportRoute,
+  ApiMobileMapsRoute: ApiMobileMapsRoute,
+  CampaignIdRoute: CampaignIdRoute,
+  DiscoverCategoryRoute: DiscoverCategoryRoute,
   OnboardingDriverRoute: OnboardingDriverRoute,
   OnboardingWorkerRoute: OnboardingWorkerRoute,
+  PartnerIdRoute: PartnerIdRoute,
+  PartnerDashboardRoute: PartnerDashboardRoute,
   RequestIdRoute: RequestIdRoute,
   RequestNewRoute: RequestNewRoute,
-  ApiMobileMapsRoute: ApiMobileMapsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

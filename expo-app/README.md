@@ -5,9 +5,10 @@ This folder contains the Expo Router Android/iOS app in the `captain-mamnoon` re
 ## App identity
 
 - Expo name: كابتن ممنون
-- Expo slug: `captain-mamnoon` (keep unchanged; linked to the existing EAS project)
-- Android package: `com.mamnoon.captain` (keep stable for existing installations)
-- Deep-link scheme: `captain-mamnoon` (keep stable for existing authentication callbacks)
+- Expo slug: `captain-mamnoon`
+- Android package: `com.mamnoon.captain`
+- Deep-link scheme: `captain-mamnoon`
+- App variant: `driver`
 - EAS project ID: `11b798cd-87b9-473f-b39c-eb22f069e212`
 
 Keep the EAS project ID in `app.json`, `app.config.ts`, and the Android build workflow aligned. The root `eas.json` is a compatibility copy; the actual mobile build runs from this directory.

@@ -207,7 +207,7 @@ export function OnboardingDriver({ largeDriverMode = (typeof window !== "undefin
         setOriginalVehicle({ make: existing.vehicleMake ?? "تويوتا", model: existing.vehicleModel ?? "كورولا", year: String(existing.vehicleYear ?? new Date().getFullYear() - 2), plate: existing.vehiclePlate ?? "", color: existing.vehicleColor ?? "أبيض", category: existing.vehicleCategory ?? (largeDriverMode ? "large" : "economy"), vehicleType: existing.vehicleType ?? null });
       }
     }
-  }, [session?.user?.id, providerRole]);
+  }, [session?.user?.id, providerRole, largeDriverMode]);
 
   useEffect(() => {
     const userId = session?.user?.id;
@@ -285,7 +285,7 @@ export function OnboardingDriver({ largeDriverMode = (typeof window !== "undefin
         (payload: any) => { if (payload.new?.provider_type === providerRole || (largeDriverMode && payload.new?.provider_type === "driver")) applyReview(payload.new); })
       .subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
-  }, [session?.user?.id, profile?.full_name, providerRole]);
+  }, [session?.user?.id, profile?.full_name, providerRole, largeDriverMode]);
 
   if (loading) return null;
   if (!session) return <Navigate to="/auth" />;

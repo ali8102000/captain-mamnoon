@@ -75,6 +75,6 @@ export function useCompanyBranding() {
         else apply(payload.new);
       }).subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
-  }, []);
+  }, [channelId]);
   return branding;
 }
