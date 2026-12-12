@@ -8,7 +8,7 @@ import { palette, radius, space } from "@/styles/theme";
 import { PartnerCatalogManager } from "@/components/partner-catalog-manager";
 import { PartnerOrdersManager } from "@/components/partner-orders-manager";
 import * as Location from "expo-location";
-import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE } from "@/components/mamnoon-map";
 import { ProviderLocationMarker } from "@/components/provider-location-marker";
 
 type PartnerProfile = { id:string; application_id:string; partner_type:"hotel"|"restaurant"|"store"|"mall"; business_name:string; phone:string; email:string|null; city:string; address:string; description:string|null; is_published:boolean; business_vertical:"store"|"grocery"|"restaurant"; governorate_key:string; promotion_governorates:string[]; promotion_radius_km:number; promotion_latitude:number|null; promotion_longitude:number|null; latitude:number|null; longitude:number|null };
