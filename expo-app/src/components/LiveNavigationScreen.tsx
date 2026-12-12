@@ -252,7 +252,7 @@ export default function LiveNavigationScreen(props: Props) {
     if (route?.routePoints && route.routePoints.length > 1) {
       const latitudes = route.routePoints.map((point) => point.latitude);
       const longitudes = route.routePoints.map((point) => point.longitude);
-      cameraRef.current?.fitBounds([Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)], { top: 130, right: 45, bottom: expanded ? 300 : 190, left: 45 }, 650);
+      cameraRef.current?.fitBounds([Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)], { top: 130, right: 45, bottom: expanded ? 300 : 190, left: 45 });
     }
   };
 
