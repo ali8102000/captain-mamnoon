@@ -5,8 +5,10 @@ import { useAuth } from "@/lib/auth-context";
 import { palette } from "@/styles/theme";
 import { Image as ExpoImage } from "expo-image";
 import { useCompanyBranding } from "@/lib/company-branding";
+import { useLanguage } from "@/lib/language-preference";
 
 export default function WelcomeScreen() {
+  const { language } = useLanguage();
   const { session, loading, roles } = useAuth();
   const { companyName, logoUrl, splashScreenUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated, isLoaded: brandingLoaded } = useCompanyBranding();
 
@@ -25,7 +27,7 @@ export default function WelcomeScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       {(splashScreenUrl || logoUrl) ? <Image source={{ uri: splashScreenUrl || logoUrl || "" }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><Text style={styles.markText}>م</Text></View>}
       <Text style={styles.brand}>{companyName}</Text>
-      <Text style={styles.title}>أهلاً بك في ممنون</Text>
+      <Text style={styles.title}>{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ ممنون" : "أهلاً بك في ممنون"}</Text>
       {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : null}
       <Text style={styles.desc}>{welcomeMessage}</Text>
       <ActivityIndicator size="small" color={palette.gold} style={styles.loader} />
