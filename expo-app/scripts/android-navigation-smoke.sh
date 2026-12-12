@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PKG="com.mamnoon.app"
+PKG="com.mamnoon.captain"
 LOG="/tmp/mamnoon-navigation-log.txt"
 UI="/tmp/mamnoon-window.xml"
 REMOTE_UI="/data/local/tmp/mamnoon-window.xml"
@@ -33,7 +33,7 @@ assert_alive() {
 open_route() {
   local route="$1"
   echo "Opening route: $route"
-  adb shell am start -W -a android.intent.action.VIEW -d "mamnoon://$route" -p "$PKG" >/dev/null
+  adb shell am start -W -a android.intent.action.VIEW -d "captain-mamnoon://$route" -p "$PKG" >/dev/null
   sleep 3
   assert_alive
   dump_ui
