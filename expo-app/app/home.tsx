@@ -34,7 +34,7 @@ import { HomeCategoryCarousel } from "@/components/home-category-carousel";
 import { ServiceIconPanorama } from "@/components/service-icon-panorama";
 import { HomeCampaignPopups } from "@/components/home-campaign-popups";
 import { ProviderMissions } from "@/components/provider-missions";
-import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProviderLocationMarker } from "@/components/provider-location-marker";
 import { PowerStatusSwitch } from "@/components/power-status-switch";
@@ -1202,7 +1202,7 @@ function ProviderHome({
   const insets = useSafeAreaInsets();
   const topOffset = Math.max(insets.top, 28);
   const bottomOffset = Math.max(insets.bottom, 8);
-  const mapRef = useRef<MapView | null>(null);
+  const mapRef = useRef<MapViewHandle | null>(null);
   const [mapReady, setMapReady] = useState(!googleMapsConfigured);
   const [followUser, setFollowUser] = useState(true);
   const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number; heading?: number | null } | null>(null);
@@ -1507,7 +1507,7 @@ function LegacyProviderHome({
   toggleAvailable: () => void;
   incoming: IncomingRequest[];
 }) {
-  const mapRef = useRef<MapView | null>(null);
+  const mapRef = useRef<MapViewHandle | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number; heading?: number | null } | null>(null);
   useEffect(() => {
