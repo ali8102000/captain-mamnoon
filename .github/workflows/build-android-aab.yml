@@ -171,7 +171,14 @@ jobs:
         working-directory: expo-app/android
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/mamnoon-upload-key.jks
-        run: ./gradlew bundleRelease --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew bundleRelease --no-daemon; then exit 0; fi
+            echo "Gradle attempt ${attempt} failed (often a Maven Central 429); retrying in 45s"
+            sleep 45
+          done
+          exit 1
+        shell: bash
 
       - name: Verify AAB signature and package
         working-directory: expo-app

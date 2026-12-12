@@ -171,7 +171,14 @@ jobs:
 
       - name: Build standalone release APK
         working-directory: expo-app/android
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon --stacktrace; then exit 0; fi
+            echo "Gradle attempt ${attempt} failed (often a Maven Central 429); retrying in 45s"
+            sleep 45
+          done
+          exit 1
+        shell: bash
 
       - name: Sign APK with Android APK Signature Scheme v2/v3
         working-directory: expo-app/android
