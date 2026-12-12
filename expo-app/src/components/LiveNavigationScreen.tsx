@@ -322,7 +322,7 @@ export default function LiveNavigationScreen(props: Props) {
         <View style={styles.actions}>
           {!!props.phone && <Pressable style={styles.secondary} onPress={() => Linking.openURL(`tel:${props.phone}`)}><Text style={styles.actionText}>اتصال</Text></Pressable>}
           <Pressable style={styles.secondary} onPress={() => setExpanded(v => !v)}><Text style={styles.actionText}>{expanded ? "تصغير" : "التفاصيل"}</Text></Pressable>
-          {providerMode && !serviceWork && <Pressable style={styles.secondary} onPress={openWaze}><Text style={styles.actionText}>افتح الاتجاهات في Waze</Text></Pressable>}
+          {providerMode && <Pressable style={styles.secondary} onPress={openWaze}><Text style={styles.actionText}>افتح الاتجاهات في Waze</Text></Pressable>}
           {providerMode && !serviceWork && <Pressable style={styles.primary} onPress={onArrived}><Text style={styles.actionText}>{props.role === "usta" ? "وصلت — بدء التنفيذ" : phase === "to_destination" ? "إنهاء الرحلة" : "وصلت لموقع الاستلام"}</Text></Pressable>}
           {serviceWork && <Pressable style={styles.primary} onPress={() => props.onWorkshopDestination?.(props.destination)}><Text style={styles.actionText}>التوجه لوجهة ثانية / ورشة</Text></Pressable>}
         </View>
