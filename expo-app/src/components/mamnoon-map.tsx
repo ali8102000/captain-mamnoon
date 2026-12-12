@@ -58,7 +58,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     showsCompass = false,
     scrollEnabled = true,
     zoomEnabled = true,
-    rotateEnabled = true,
+    rotateEnabled = false,
     onMapReady,
     onPanDrag,
     onRegionChangeComplete,
@@ -78,6 +78,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       void cameraRef.current?.easeTo({
         center: [next.longitude, next.latitude],
         zoom: zoomFromDelta(next.longitudeDelta),
+        bearing: 0,
+        pitch: 0,
         duration,
       });
     },
@@ -87,8 +89,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       void cameraRef.current?.easeTo({
         center: [center.longitude, center.latitude],
         ...(camera.zoom != null ? { zoom: camera.zoom } : {}),
-        ...(camera.heading != null ? { bearing: camera.heading } : {}),
-        ...(camera.pitch != null ? { pitch: camera.pitch } : {}),
+        bearing: 0,
+        pitch: 0,
         duration: options?.duration ?? 500,
       });
     },
@@ -112,6 +114,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     void cameraRef.current?.easeTo({
       center: [region.longitude, region.latitude],
       zoom: zoomFromDelta(region.longitudeDelta),
+      bearing: 0,
+      pitch: 0,
       duration: 300,
     });
   }, [region?.latitude, region?.longitude, region?.longitudeDelta]);
@@ -131,7 +135,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       dragPan={scrollEnabled}
       touchZoom={zoomEnabled}
       doubleTapZoom={zoomEnabled}
-      touchRotate={rotateEnabled}
+      touchRotate={false}
       onRegionDidChange={(event) => {
         const state = event.nativeEvent;
         if (state.userInteraction) onPanDrag?.();
@@ -155,6 +159,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
         initialViewState={{
           center: [start.longitude, start.latitude],
           zoom: zoomFromDelta(start.longitudeDelta),
+          bearing: 0,
           pitch: 0,
         }}
       />
