@@ -16,6 +16,7 @@ import { loadNotificationPreferences, setNotificationPreferences } from "@/lib/n
 import Svg, { Path } from "react-native-svg";
 import { safeNavigate } from "@/lib/safe-navigation";
 import { APP_VARIANT } from "@/lib/app-variant";
+import { LanguageSettingsSection } from "@/components/language-settings-section";
 
 export default function AccountSettingsScreen() {
   const { user, profile, roles, refresh } = useAuth();
@@ -387,6 +388,7 @@ export default function AccountSettingsScreen() {
   }
 
   return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <LanguageSettingsSection />
     <Text style={styles.kicker}>MAMNOON · ACCOUNT</Text>
     <Text style={styles.title}>إعدادات حسابك</Text>
     <Text style={styles.subtitle}>إدارة معلومات حسابك وإعدادات التطبيق بأمان</Text>
