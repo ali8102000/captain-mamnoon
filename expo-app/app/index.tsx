@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, View, ActivityIndicator, Image, ImageBackground, Text, StyleSheet, Animated, Easing } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
+const STAFF_ROLES = ["admin", "super_admin", "support", "finance", "moderator"];
+
 export default function Index() {
   const { loading, session, roles } = useAuth();
   const { companyName, logoUrl, welcomeMessage, welcomeVisualAnimated, splashScreenUrl, isLoaded: brandingLoaded } = useCompanyBranding();
@@ -63,6 +65,9 @@ export default function Index() {
             setNextRoute("/auth");
           } else if (APP_VARIANT === "customer" && roles.includes("super_admin")) {
             setNextRoute("/admin/bootstrap");
+          } else if (APP_VARIANT !== "customer" && roles.some((role) => STAFF_ROLES.includes(role))) {
+            // Staff accounts are exempt from provider onboarding, matching home.tsx and ProviderApprovalGate.
+            setNextRoute("/home");
           } else if (APP_VARIANT === "worker" && !roles.includes("worker")) {
             setNextRoute("/onboarding/worker");
           } else if (APP_VARIANT === "driver" && !roles.includes("driver")) {
