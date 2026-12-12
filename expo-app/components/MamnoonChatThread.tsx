@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { palette, radius, space } from "@/styles/theme";
+import { useLanguage } from "@/lib/language-preference";
 
 export type MamnoonThreadMessage = {
   id: string;
@@ -42,15 +43,15 @@ function dayKey(value: string) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-function dayLabel(value: string) {
+function dayLabel(value: string, language: "ar" | "ku" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  if (dayKey(value) === dayKey(today.toISOString())) return "اليوم";
-  if (dayKey(value) === dayKey(yesterday.toISOString())) return "أمس";
-  return date.toLocaleDateString("ar-IQ", { weekday: "long", day: "numeric", month: "long" });
+  if (dayKey(value) === dayKey(today.toISOString())) return language === "en" ? "Today" : language === "ku" ? "ئەمڕۆ" : "اليوم";
+  if (dayKey(value) === dayKey(yesterday.toISOString())) return language === "en" ? "Yesterday" : language === "ku" ? "دوێنێ" : "أمس";
+  return date.toLocaleDateString(language === "en" ? "en-US" : language === "ku" ? "ckb-IQ" : "ar-IQ", { weekday: "long", day: "numeric", month: "long" });
 }
 
 function timeLabel(value: string) {
@@ -85,6 +86,9 @@ export default function MamnoonChatThread({
   onMessageLongPress,
   readOnly = false,
 }: Props) {
+  const { language } = useLanguage();
+  const effectivePlaceholder = placeholder ?? (language === "en" ? "Write a message..." : language === "ku" ? "نامەیەک بنووسە..." : "اكتب رسالة...");
+  const effectiveEmptyText = emptyText ?? (language === "en" ? "Start the conversation 👋" : language === "ku" ? "گفتوگۆ دەست پێ بکە 👋" : "ابدأ المحادثة 👋");
   const scrollRef = useRef<ScrollView>(null);
   const groupedMessages = useMemo(() => {
     let previousDay = "";
@@ -116,8 +120,8 @@ export default function MamnoonChatThread({
         {messages.length === 0 ? (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>م</Text></View>
-            <Text style={styles.emptyText}>{emptyText}</Text>
-            <Text style={styles.emptyHint}>محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون</Text>
+            <Text style={styles.emptyText}>{effectiveEmptyText}</Text>
+            <Text style={styles.emptyHint}>{language === "en" ? "Your conversation stays private within Mamnoon" : language === "ku" ? "گفتوگۆکەت لە ناو ممنوندا تایبەت دەمێنێتەوە" : "محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون"}</Text>
           </View>
         ) : groupedMessages.map(({ message, showDay }) => {
           const mine = message.senderId === currentUserId && !message.isBot;
@@ -125,7 +129,7 @@ export default function MamnoonChatThread({
             <View key={message.id}>
               {showDay && (
                 <View style={styles.dayDivider}>
-                  <Text style={styles.dayLabel}>{dayLabel(message.createdAt)}</Text>
+                  <Text style={styles.dayLabel}>{dayLabel(message.createdAt, language)}</Text>
                 </View>
               )}
               <View style={[styles.row, mine ? styles.mineRow : styles.otherRow]}>
@@ -140,7 +144,7 @@ export default function MamnoonChatThread({
                 >
                   {!!(message.senderLabel || message.isBot) && (
                     <Text style={[styles.sender, mine && styles.mineSender]}>
-                      {message.isBot ? "مساعد ممنون · البوت" : message.senderLabel || (mine ? "أنت" : "المستخدم")}
+                      {message.isBot ? (language === "en" ? "Mamnoon assistant · Bot" : language === "ku" ? "یاریدەدەری ممنون · بۆت" : "مساعد ممنون · البوت") : message.senderLabel || (mine ? (language === "en" ? "You" : language === "ku" ? "تۆ" : "أنت") : (language === "en" ? "User" : language === "ku" ? "بەکارهێنەر" : "المستخدم"))}
                     </Text>
                   )}
                   {!!message.replyPreview && (
@@ -152,7 +156,7 @@ export default function MamnoonChatThread({
                   )}
                   <Text style={[styles.body, mine && styles.mineBody]}>{message.body}</Text>
                   <View style={styles.messageMeta}>
-                    <Text style={[styles.time, mine && styles.mineTime]}>{timeLabel(message.createdAt)}</Text>
+                    <Text style={[styles.time, mine && styles.mineTime]}>{new Date(message.createdAt).toLocaleTimeString(language === "en" ? "en-US" : language === "ku" ? "ckb-IQ" : "ar-IQ", { hour: "2-digit", minute: "2-digit" })}</Text>
                     {mine && <StatusMark status={message.status} />}
                   </View>
                 </TouchableOpacity>
@@ -192,7 +196,7 @@ export default function MamnoonChatThread({
             value={draft}
             onChangeText={onDraftChange}
             style={styles.input}
-            placeholder={placeholder}
+            placeholder={effectivePlaceholder}
             placeholderTextColor={palette.muted}
             textAlign="right"
             multiline
@@ -207,7 +211,7 @@ export default function MamnoonChatThread({
           onPress={() => onSend()}
           style={[styles.send, (!draft.trim() || busy) && styles.disabled]}
           accessibilityRole="button"
-          accessibilityLabel="إرسال الرسالة"
+          accessibilityLabel={language === "en" ? "Send message" : language === "ku" ? "ناردنی پەیام" : "إرسال الرسالة"}
         >
           <Text style={styles.sendText}>{busy ? "…" : "➤"}</Text>
         </TouchableOpacity>
