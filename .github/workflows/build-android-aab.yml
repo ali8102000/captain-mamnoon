@@ -8,6 +8,11 @@ on:
       - "expo-app/**"
       - "config/public-backend.json"
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Android versionCode for this build (leave empty to use expo-app/app.json)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -98,6 +103,20 @@ jobs:
           fi
           test -s assets/mamnoon-launch.png
           file assets/mamnoon-launch.png
+
+      - name: Apply requested versionCode
+        if: ${{ inputs.version_code != '' }}
+        run: |
+          node - "${{ inputs.version_code }}" <<'NODE'
+          const fs = require("node:fs");
+          const raw = process.argv[2];
+          if (!/^[0-9]+$/.test(raw)) throw new Error("version_code must be a positive integer");
+          const config = JSON.parse(fs.readFileSync("app.json", "utf8"));
+          config.expo.android = { ...config.expo.android, versionCode: Number(raw) };
+          fs.writeFileSync("app.json", JSON.stringify(config, null, 2) + "\n");
+          console.log("Using Android versionCode " + raw);
+          NODE
+        shell: bash
 
       - name: Generate Android project
         env:

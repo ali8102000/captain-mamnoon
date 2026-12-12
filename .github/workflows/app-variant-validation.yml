@@ -2,12 +2,12 @@ name: Validate app identity and role isolation
 
 on:
   push:
-    branches: [main, feature/app-role-separation, feature/role-isolation-v1]
+    branches: [main]
     paths:
       - "expo-app/**"
       - ".github/workflows/app-variant-validation.yml"
   pull_request:
-    branches: [main, feature/live-navigation-v1]
+    branches: [main]
     paths:
       - "expo-app/**"
       - ".github/workflows/app-variant-validation.yml"
