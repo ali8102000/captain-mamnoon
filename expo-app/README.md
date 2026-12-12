@@ -1,21 +1,21 @@
 # Mamnoon mobile app
 
-This folder contains the Expo Router Android/iOS app in the `mamnoonChatGPT` repository.
+This folder contains the Expo Router Android/iOS app in the `captain-mamnoon` repository.
 
 ## App identity
 
-- Expo name: ممنون
-- Expo slug: `kfw` (kept unchanged because it is linked to the existing EAS project)
-- Android package: `com.mamnoon.app` (kept stable for existing installations)
-- Deep-link scheme: `mamnoon` (kept stable for existing authentication callbacks)
-- EAS project ID: `a6c763c4-3a5c-4725-b370-81967e3c0aab`
+- Expo name: كابتن ممنون
+- Expo slug: `captain-mamnoon` (keep unchanged; linked to the existing EAS project)
+- Android package: `com.mamnoon.captain` (keep stable for existing installations)
+- Deep-link scheme: `captain-mamnoon` (keep stable for existing authentication callbacks)
+- EAS project ID: `11b798cd-87b9-473f-b39c-eb22f069e212`
 
 Keep the EAS project ID in `app.json`, `app.config.ts`, and the Android build workflow aligned. The root `eas.json` is a compatibility copy; the actual mobile build runs from this directory.
 
 ## Local checks
 
 ```sh
-bun install --frozen-lockfile
+yarn install --frozen-lockfile
 bunx tsc --noEmit
 bunx expo config --type public
 ```
