@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, StyleSheet, Text, View } from "react-native";
-import { AnimatedRegion, Marker } from "react-native-maps";
+import { Marker } from "@/components/mamnoon-map";
 
 export type ProviderMarkerRole = "captain" | "usta" | "carrier" | "partner";
 export type LargeVehicleMarkerType = "kia_cargo" | "kia_passenger" | "bus";
@@ -73,14 +73,6 @@ function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleTyp
 /** Smoothly interpolated provider marker with a distinct icon for each work category. */
 export function ProviderLocationMarker({ role, vehicleType, coordinate, heading, title, animated = true }: Props) {
   const initialHeading = validHeading(heading) ? heading : 0;
-  const coordinateRef = useRef(
-    new AnimatedRegion({
-      latitude: coordinate.latitude,
-      longitude: coordinate.longitude,
-      latitudeDelta: 0,
-      longitudeDelta: 0,
-    }),
-  );
   const rotation = useRef(new Animated.Value(initialHeading)).current;
   const previousCoordinate = useRef(coordinate);
   const previousHeading = useRef(initialHeading);
@@ -97,25 +89,7 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
       Math.abs(nextCoordinate.latitude - previousCoordinate.current.latitude) > 0.000001 ||
       Math.abs(nextCoordinate.longitude - previousCoordinate.current.longitude) > 0.000001;
 
-    if (animated && movedEnough) {
-      coordinateRef.current.timing({
-        // AnimatedRegion replaces this placeholder with each coordinate value internally.
-        toValue: 0,
-        latitude: nextCoordinate.latitude,
-        longitude: nextCoordinate.longitude,
-        latitudeDelta: 0,
-        longitudeDelta: 0,
-        duration: 850,
-        useNativeDriver: false,
-      }).start();
-    } else {
-      coordinateRef.current.setValue({
-        latitude: nextCoordinate.latitude,
-        longitude: nextCoordinate.longitude,
-        latitudeDelta: 0,
-        longitudeDelta: 0,
-      });
-    }
+
 
     const nextHeading = validHeading(heading)
       ? heading
@@ -140,8 +114,8 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
   }, [animated, coordinate.latitude, coordinate.longitude, heading, rotation]);
 
   return (
-    <Marker.Animated
-      coordinate={coordinateRef.current as any}
+    <Marker
+      coordinate={coordinate}
       anchor={{ x: 0.5, y: role === "partner" ? 0.92 : 0.5 }}
       title={title || ROLE_STYLE[role].title}
       tracksViewChanges
@@ -159,7 +133,7 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
         </View>
         {role !== "partner" ? <View style={[styles.directionNose, { borderBottomColor: color }]} /> : null}
       </Animated.View>
-    </Marker.Animated>
+    </Marker>
   );
 }
 
