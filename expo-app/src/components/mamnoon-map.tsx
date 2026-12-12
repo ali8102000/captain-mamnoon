@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef } from "react";
+import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import {
   Camera,
@@ -175,11 +175,45 @@ type MarkerProps = {
   rotation?: number;
   flat?: boolean;
   tracksViewChanges?: boolean;
+  animated?: boolean;
   children?: React.ReactNode;
   [key: string]: any;
 };
 
-function MarkerBase({ coordinate, anchor, pinColor = "#2563EB", rotation = 0, children }: MarkerProps) {
+function MarkerBase({ coordinate, anchor, pinColor = "#2563EB", rotation = 0, animated = true, children }: MarkerProps) {
+  const [displayCoordinate, setDisplayCoordinate] = useState(coordinate);
+  const currentCoordinate = useRef(coordinate);
+  const frameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (frameRef.current != null) cancelAnimationFrame(frameRef.current);
+    if (!animated) {
+      currentCoordinate.current = coordinate;
+      setDisplayCoordinate(coordinate);
+      return;
+    }
+    const start = currentCoordinate.current;
+    const end = coordinate;
+    const startedAt = Date.now();
+    const duration = 520;
+    const tick = () => {
+      const progress = Math.min(1, (Date.now() - startedAt) / duration);
+      const next = {
+        latitude: start.latitude + (end.latitude - start.latitude) * progress,
+        longitude: start.longitude + (end.longitude - start.longitude) * progress,
+      };
+      currentCoordinate.current = next;
+      setDisplayCoordinate(next);
+      if (progress < 1) frameRef.current = requestAnimationFrame(tick);
+      else frameRef.current = null;
+    };
+    frameRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (frameRef.current != null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    };
+  }, [coordinate.latitude, coordinate.longitude, animated]);
+
   const markerAnchor = typeof anchor === "string"
     ? anchor
     : anchor?.y != null && anchor.y >= 0.8
@@ -188,7 +222,7 @@ function MarkerBase({ coordinate, anchor, pinColor = "#2563EB", rotation = 0, ch
         ? "top"
         : "center";
   return (
-    <NativeMarker lngLat={[coordinate.longitude, coordinate.latitude]} anchor={markerAnchor as any}>
+    <NativeMarker lngLat={[displayCoordinate.longitude, displayCoordinate.latitude]} anchor={markerAnchor as any}>
       <View style={rotation ? { transform: [{ rotate: `${rotation}deg` }] } : undefined}>
         {children ?? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: pinColor, borderWidth: 3, borderColor: "#FFFFFF" }} />}
       </View>
