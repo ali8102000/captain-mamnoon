@@ -17,7 +17,7 @@ import {
   PanResponder,
   useWindowDimensions,
 } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Marker, PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { SvgXml } from "react-native-svg";
@@ -318,7 +318,7 @@ export default function NewRequest() {
   const placeSearchInputRef = useRef<TextInput>(null);
   const regionChangeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userPannedMapRef = useRef(false);
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<MapViewHandle | null>(null);
   const extraTimeTrackWidthRef = useRef(1);
   const extraTimePanResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
