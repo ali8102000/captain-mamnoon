@@ -34,6 +34,7 @@ import { getServiceImage } from "@/lib/service-visuals";
 import { ServiceArtwork, hasServiceArtwork } from "@/components/service-artwork";
 import { palette, radius } from "@/styles/theme";
 import { TAXI_VEHICLE_SVGS } from "@/lib/taxi-vehicle-art";
+import { useLanguage } from "@/lib/language-preference";
 
 type Coordinates = { latitude: number; longitude: number };
 type VehicleCategory = "economy" | "premium" | "luxury" | "large";
@@ -191,6 +192,9 @@ function ActiveRequestConfirmModal({
 
 export default function NewRequest() {
   const insets = useSafeAreaInsets();
+  const { language } = useLanguage();
+  const ui = language === "en" ? { myLocation: "My location", chooseGovernorate: "Choose governorate", pickup: "Pickup", destination: "Destination", choosePickup: "Set pickup location", chooseDestination: "Set destination", movePickup: "Move the map until the pickup point is under the pin", moveDestination: "Move the map until your destination is under the pin", favorites: "My favorites", saveFavorite: "Save this destination to favorites", save: "Save", cancel: "Cancel", largeType: "Choose large vehicle type", cargo: "Cargo Kia", passenger: "Passenger Kia", bus: "Bus", tripOptions: "Optional trip options", hide: "Hide ▲", show: "Show ▼", defaultTrip: "One-way is selected by default. Enable an extra option if needed.", oneWay: "One way", roundTrip: "Round trip", secondTrip: "Second trip", stop: "Stop on the way", stopDuration: "Stop duration", noStop: "No stop", halfHour: "30 minutes", hour: "One hour", twoHours: "Two hours", coupon: "Have a discount coupon?", couponCode: "Enter coupon code", check: "Check", verified: "Coupon verified", loadDescription: "Cargo quantity or description (optional)", photo: "Request reference photo (optional)", changePhoto: "Change photo", choosePhoto: "Choose photo from device", deletePhoto: "Delete photo", notes: "Additional notes (optional)", orderNow: "Order now", confirmPickup: "Confirm pickup location", pickupConfirmed: "Pickup location confirmed", sendRequest: "Send request", actualDistance: "Actual route distance", estimatedPrice: "Estimated fare by category and request", } : language === "ku" ? { myLocation: "شوێنی من", chooseGovernorate: "پارێزگا هەڵبژێرە", pickup: "شوێنی دەستپێک", destination: "شوێنی گەیشتن", choosePickup: "شوێنی دەستپێک دیاری بکە", chooseDestination: "شوێنی گەیشتن دیاری بکە", movePickup: "نەخشەکە بجوڵێنە تا شوێنی دەستپێک لەژێر نیشانەکە بێت", moveDestination: "نەخشەکە بجوڵێنە تا شوێنی گەیشتن لەژێر نیشانەکە بێت", favorites: "شوێنە دڵخوازەکانم", saveFavorite: "ئەم شوێنە زیاد بکە بۆ دڵخوازەکان", save: "پاشەکەوت", cancel: "هەڵوەشاندنەوە", largeType: "جۆری ئۆتۆمبێلی گەورە هەڵبژێرە", cargo: "کیا بار", passenger: "کیا گەشتی", bus: "پاس", tripOptions: "هەڵبژاردە زیادەکانی گەشت", hide: "شاردنەوە ▲", show: "پیشاندان ▼", defaultTrip: "بە شێوەی بنەڕەت تەنها چوونە؛ ئەگەر پێویست بوو هەڵبژاردەیەکی تر چالاک بکە.", oneWay: "تەنها چوون", roundTrip: "چوون و گەڕانەوە", secondTrip: "گەشتی دووەم", stop: "وەستان لە ڕێگا", stopDuration: "ماوەی وەستان", noStop: "بێ وەستان", halfHour: "٣٠ خولەک", hour: "یەک کاتژمێر", twoHours: "دوو کاتژمێر", coupon: "کۆپۆنی داشکاندنت هەیە؟", couponCode: "کۆدی کۆپۆن بنووسە", check: "پشکنین", verified: "کۆپۆن پشتڕاستکرایەوە", loadDescription: "بڕ یان وەسفی بار (ئارەزوومەندانە)", photo: "وێنەی ڕوونکەرەوەی داواکاری (ئارەزوومەندانە)", changePhoto: "گۆڕینی وێنە", choosePhoto: "هەڵبژاردنی وێنە لە ئامێر", deletePhoto: "سڕینەوەی وێنە", notes: "تێبینی زیادە (ئارەزوومەندانە)", orderNow: "داوا بکە ئێستا", confirmPickup: "پشتڕاستکردنەوەی شوێنی دەستپێک", pickupConfirmed: "شوێنی دەستپێک پشتڕاستکرایەوە", sendRequest: "ناردنی داواکاری", actualDistance: "دووری ڕاستەقینەی ڕێگا", estimatedPrice: "کرێی خەمڵێنراو بەپێی جۆر و داواکاری" } : { myLocation: "موقعي", chooseGovernorate: "اختر المحافظة", pickup: "الانطلاق", destination: "الوجهة", choosePickup: "حدد موقع الانطلاق", chooseDestination: "حدد وجهة الوصول", movePickup: "حرّك الخريطة حتى تصبح نقطة الانطلاق تحت الدبوس", moveDestination: "حرّك الخريطة حتى تصبح وجهتك تحت الدبوس", favorites: "أماكني المفضلة", saveFavorite: "حفظ هذه الوجهة بالمفضلة", save: "حفظ", cancel: "إلغاء", largeType: "اختر نوع السيارة الكبيرة", cargo: "كيا حمل", passenger: "كيا ركاب", bus: "باص", tripOptions: "خيارات الرحلة الاختيارية", hide: "إخفاء ▲", show: "إظهار ▼", defaultTrip: "الاختيار الافتراضي ذهاب فقط. فعّل خياراً إضافياً عند الحاجة.", oneWay: "ذهاب فقط", roundTrip: "ذهاب وإياب", secondTrip: "رحلة ثانية", stop: "توقف بالطريق", stopDuration: "مدة التوقف", noStop: "بدون توقف", halfHour: "30 دقيقة", hour: "ساعة", twoHours: "ساعتان", coupon: "عندك كوبون خصم؟", couponCode: "اكتب رمز الكوبون", check: "تحقق", verified: "تم التحقق من الكوبون", loadDescription: "كمية الحمولة أو وصفها (اختياري)", photo: "صورة توضيحية للطلب (اختياري)", changePhoto: "تغيير الصورة", choosePhoto: "اختيار صورة من الجهاز", deletePhoto: "حذف الصورة", notes: "ملاحظات إضافية (اختياري)", orderNow: "اطلب الآن", confirmPickup: "تأكيد موقع الانطلاق", pickupConfirmed: "تم تأكيد موقع الانطلاق", sendRequest: "إرسال الطلب", actualDistance: "مسافة الطريق الفعلية", estimatedPrice: "السعر التقديري حسب الفئة والطلب" };
+
   const companyBranding = useCompanyBranding();
   const { type, vehicle } = useLocalSearchParams<{ type: string; vehicle?: string }>();
   const { user } = useAuth();
@@ -1404,7 +1408,7 @@ export default function NewRequest() {
                 <Circle cx={12} cy={12} r={2} fill={palette.gold} />
               </Svg>
             )}
-            <Text style={styles.taxiLocateFloatingText}>موقعي</Text>
+            <Text style={styles.taxiLocateFloatingText}>{ui.myLocation}</Text>
           </TouchableOpacity>
         )}
         <View pointerEvents="none" style={[styles.taxiCenterPin, { top: 158 + Math.max(0, window.height - 158 - taxiSheetHeight) / 2 - 38 }]}>
@@ -1426,14 +1430,14 @@ export default function NewRequest() {
             </View>
           </TouchableOpacity>
           <TouchableOpacity style={styles.taxiGovernorateBadge} onPress={() => setGovernoratePickerVisible(true)}>
-            <Text style={styles.taxiGovernorateText}>📍 {activeGovernorate?.name ?? "اختر المحافظة"}</Text>
+            <Text style={styles.taxiGovernorateText}>📍 {activeGovernorate?.name ?? ui.chooseGovernorate}</Text>
           </TouchableOpacity>
           <View style={styles.taxiStepTabs}>
             <TouchableOpacity
               style={[styles.taxiStepTab, mapMode === "pickup" && styles.taxiStepTabPickup]}
               onPress={() => { destinationBackArmedRef.current = false; setMapMode("pickup"); setDestinationConfirmed(false); }}
             >
-              <Text style={[styles.taxiStepText, mapMode === "pickup" && styles.taxiStepTextActive]}>١. الانطلاق {pickupCoords ? "✓" : ""}</Text>
+              <Text style={[styles.taxiStepText, mapMode === "pickup" && styles.taxiStepTextActive]}>{ui.pickup} {pickupCoords ? "✓" : ""}</Text>
             </TouchableOpacity>
             {!isLargeVehicle && (
               <TouchableOpacity
@@ -1448,7 +1452,7 @@ export default function NewRequest() {
                   setDestinationConfirmed(false);
                 }}
               >
-                <Text style={[styles.taxiStepText, mapMode === "destination" && styles.taxiStepTextActive]}>٢. الوجهة {destinationCoords ? "✓" : ""}</Text>
+                <Text style={[styles.taxiStepText, mapMode === "destination" && styles.taxiStepTextActive]}>{ui.destination} {destinationCoords ? "✓" : ""}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -1477,16 +1481,16 @@ export default function NewRequest() {
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.taxiSheetContent}>
             {!destinationConfirmed ? (
               <>
-                <Text style={styles.taxiSheetTitle}>{mapMode === "pickup" ? "حدد موقع الانطلاق" : "حدد وجهة الوصول"}</Text>
+                <Text style={styles.taxiSheetTitle}>{mapMode === "pickup" ? ui.choosePickup : ui.chooseDestination}</Text>
                 <Text style={styles.taxiSelectedAddress} numberOfLines={2}>
                   {mapMode === "pickup"
-                    ? pickup || "حرّك الخريطة حتى تصبح نقطة الانطلاق تحت الدبوس"
-                    : destination || "حرّك الخريطة حتى تصبح وجهتك تحت الدبوس"}
+                    ? pickup || ui.movePickup
+                    : destination || ui.moveDestination}
                 </Text>
                 {mapMode === "destination" && (
                   <View style={{ gap: 9, marginTop: 4 }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                      <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>أماكني المفضلة</Text>
+                      <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>{ui.favorites}</Text>
                       {favoritePlacesLoading && <ActivityIndicator size="small" color={palette.brand} />}
                     </View>
                     {favoritePlaces.length > 0 ? (
@@ -1505,14 +1509,14 @@ export default function NewRequest() {
                     ) : <Text style={{ color: palette.muted, fontSize: 11, textAlign: "right" }}>احفظ بيتك أو عملك حتى تختاره بضغطة واحدة.</Text>}
                     {destinationCoords && !showFavoriteNameInput && (
                       <TouchableOpacity onPress={() => setShowFavoriteNameInput(true)} style={{ borderWidth: 1, borderStyle: "dashed", borderColor: palette.gold, borderRadius: 12, paddingVertical: 10, alignItems: "center" }}>
-                        <Text style={{ color: palette.brand, fontSize: 12, fontWeight: "900" }}>＋ حفظ هذه الوجهة بالمفضلة</Text>
+                        <Text style={{ color: palette.brand, fontSize: 12, fontWeight: "900" }}>＋ {ui.saveFavorite}</Text>
                       </TouchableOpacity>
                     )}
                     {showFavoriteNameInput && (
                       <View style={{ flexDirection: "row", gap: 7 }}>
-                        <TextInput value={favoriteName} onChangeText={setFavoriteName} maxLength={60} placeholder="مثلاً: البيت أو العمل" placeholderTextColor={palette.muted} style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: palette.line, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 8, color: palette.ink, textAlign: "right" }} />
-                        <TouchableOpacity onPress={saveFavoritePlace} style={{ backgroundColor: palette.brand, borderRadius: 11, paddingHorizontal: 13, justifyContent: "center" }}><Text style={{ color: palette.white, fontWeight: "900", fontSize: 12 }}>حفظ</Text></TouchableOpacity>
-                        <TouchableOpacity onPress={() => { setShowFavoriteNameInput(false); setFavoriteName(""); }} style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 11, paddingHorizontal: 10, justifyContent: "center" }}><Text style={{ color: palette.ink, fontWeight: "800", fontSize: 12 }}>إلغاء</Text></TouchableOpacity>
+                        <TextInput value={favoriteName} onChangeText={setFavoriteName} maxLength={60} placeholder={language === "en" ? "e.g. Home or Work" : language === "ku" ? "بۆ نموونە: ماڵ یان کار" : "مثلاً: البيت أو العمل"} placeholderTextColor={palette.muted} style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: palette.line, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 8, color: palette.ink, textAlign: "right" }} />
+                        <TouchableOpacity onPress={saveFavoritePlace} style={{ backgroundColor: palette.brand, borderRadius: 11, paddingHorizontal: 13, justifyContent: "center" }}><Text style={{ color: palette.white, fontWeight: "900", fontSize: 12 }}>{ui.save}</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => { setShowFavoriteNameInput(false); setFavoriteName(""); }} style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 11, paddingHorizontal: 10, justifyContent: "center" }}><Text style={{ color: palette.ink, fontWeight: "800", fontSize: 12 }}>{ui.cancel}</Text></TouchableOpacity>
                       </View>
                     )}
                   </View>
@@ -1521,12 +1525,12 @@ export default function NewRequest() {
 
                 {isLargeVehicle && mapMode === "pickup" && (
                   <View style={styles.taxiLargeTypePanel}>
-                    <Text style={styles.taxiFieldLabel}>اختر نوع السيارة الكبيرة</Text>
+                    <Text style={styles.taxiFieldLabel}>{ui.largeType}</Text>
                     <View style={styles.taxiLargeTypeRow}>
                       {([
-                        { key: "kia_cargo", label: "كيا حمل" },
-                        { key: "kia_passenger", label: "كيا ركاب" },
-                        { key: "bus", label: "باص", image: "https://xcode.shamayah.co.ke/assets/login-bus-CChLKdVW.png" },
+                        { key: "kia_cargo", label: ui.cargo },
+                        { key: "kia_passenger", label: ui.passenger },
+                        { key: "bus", label: ui.bus, image: "https://xcode.shamayah.co.ke/assets/login-bus-CChLKdVW.png" },
                       ] as const).map((item) => (
                         <TouchableOpacity key={item.key} style={[styles.taxiLargeTypeCard, vehicleType === item.key && styles.taxiLargeTypeCardActive, { transform: [{ scale: Math.max(.6,Math.min(1.6,Number(uiVisuals[item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"]?.element_scale)||1)) }] }]} onPress={() => setVehicleType(item.key)}>
                           {(() => { const key = item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"; const visual = uiVisuals[key]; return visual?.icon_name ? <Text style={styles.taxiLargeBus}>{visual.icon_name}</Text> : visual?.image_url ? <Image source={{ uri: visual.image_url }} style={[styles.taxiLargeTypeImage, { width: Number(visual.width_px) || 76, height: Number(visual.height_px) || 56, borderRadius: Number(visual.image_border_radius_px) || 0, aspectRatio: visual.image_shape === "landscape" ? 4/3 : visual.image_shape === "portrait" ? 3/4 : 1 }]} resizeMode={visual.image_fit === "cover" ? "cover" : "contain"} /> : <Text style={styles.taxiLargeBus}>{item.key === "kia_cargo" ? "🚚" : item.key === "kia_passenger" ? "🚐" : "🚌"}</Text>; })()}
@@ -1644,18 +1648,18 @@ export default function NewRequest() {
                 {!isLargeVehicle && (
                   <View style={styles.taxiOptionsPanel}>
                     <TouchableOpacity style={styles.taxiOptionsHeader} onPress={() => setTripOptionsExpanded((value) => !value)}>
-                      <Text style={styles.taxiOptionsTitle}>خيارات الرحلة الاختيارية</Text>
-                      <Text style={styles.taxiOptionsToggle}>{tripOptionsExpanded ? "إخفاء ▲" : "إظهار ▼"}</Text>
+                      <Text style={styles.taxiOptionsTitle}>{ui.tripOptions}</Text>
+                      <Text style={styles.taxiOptionsToggle}>{tripOptionsExpanded ? ui.hide : ui.show}</Text>
                     </TouchableOpacity>
                     {tripOptionsExpanded && (
                       <>
-                        <Text style={styles.taxiHintText}>الاختيار الافتراضي ذهاب فقط. فعّل خياراً إضافياً عند الحاجة.</Text>
+                        <Text style={styles.taxiHintText}>{ui.defaultTrip}</Text>
                         <View style={styles.taxiTripTypeGrid}>
                           {([
-                            { key: "one_way", label: "ذهاب فقط" },
-                            { key: "round_trip", label: "ذهاب وإياب" },
-                            { key: "second_trip", label: "رحلة ثانية" },
-                            { key: "stop", label: "توقف بالطريق" },
+                            { key: "one_way", label: ui.oneWay },
+                            { key: "round_trip", label: ui.roundTrip },
+                            { key: "second_trip", label: ui.secondTrip },
+                            { key: "stop", label: ui.stop },
                           ] as const).map((item) => (
                             <TouchableOpacity key={item.key} style={[styles.taxiTripTypeChip, tripType === item.key && styles.taxiTripTypeChipActive]} onPress={() => { setTripType(item.key); if (item.key !== "stop") setExtraMinutes(0); }}>
                               <Text style={[styles.taxiTripTypeText, tripType === item.key && styles.taxiTripTypeTextActive]}>{item.label}</Text>
@@ -1666,7 +1670,7 @@ export default function NewRequest() {
                         {tripType === "stop" && (
                           <>
                             <View style={styles.taxiOptionsHeader}>
-                              <Text style={styles.taxiOptionsTitle}>مدة التوقف</Text>
+                              <Text style={styles.taxiOptionsTitle}>{ui.stopDuration}</Text>
                               <Text style={styles.taxiOptionsToggle}>{extraMinutes} دقيقة · {(Math.ceil(extraMinutes / 5) * 500).toLocaleString("ar-IQ")} د.ع</Text>
                             </View>
                             <Text style={styles.taxiHintText}>كل 5 دقائق بـ500 دينار، والحد الأعلى ساعتان.</Text>
@@ -1677,10 +1681,10 @@ export default function NewRequest() {
                               </View>
                             </View>
                             <View style={styles.extraTimeScale}>
-                              <Text style={styles.taxiHintText}>بدون توقف</Text>
-                              <Text style={styles.taxiHintText}>30 دقيقة</Text>
-                              <Text style={styles.taxiHintText}>ساعة</Text>
-                              <Text style={styles.taxiHintText}>ساعتان</Text>
+                              <Text style={styles.taxiHintText}>{ui.noStop}</Text>
+                              <Text style={styles.taxiHintText}>{ui.halfHour}</Text>
+                              <Text style={styles.taxiHintText}>{ui.hour}</Text>
+                              <Text style={styles.taxiHintText}>{ui.twoHours}</Text>
                             </View>
                           </>
                         )}
@@ -1691,17 +1695,17 @@ export default function NewRequest() {
 
                 {(
                   <View style={styles.taxiCouponPanel}>
-                    <Text style={styles.taxiFieldLabel}>🎁 عندك كوبون خصم؟</Text>
+                    <Text style={styles.taxiFieldLabel}>🎁 {ui.coupon}</Text>
                     <View style={styles.taxiSearchRow}>
-                      <TextInput style={[styles.taxiSearchInput, { flex: 1 }]} value={couponCode} onChangeText={(value) => { setCouponCode(value.toUpperCase()); setCouponPreview(null); setCouponError(""); }} placeholder="اكتب رمز الكوبون" placeholderTextColor={palette.muted} autoCapitalize="characters" />
+                      <TextInput style={[styles.taxiSearchInput, { flex: 1 }]} value={couponCode} onChangeText={(value) => { setCouponCode(value.toUpperCase()); setCouponPreview(null); setCouponError(""); }} placeholder={ui.couponCode} placeholderTextColor={palette.muted} autoCapitalize="characters" />
                       <TouchableOpacity style={styles.taxiCouponButton} onPress={previewCoupon} disabled={couponLoading}>
-                        {couponLoading ? <ActivityIndicator color={palette.white} /> : <Text style={styles.taxiCouponButtonText}>تحقق</Text>}
+                        {couponLoading ? <ActivityIndicator color={palette.white} /> : <Text style={styles.taxiCouponButtonText}>{ui.check}</Text>}
                       </TouchableOpacity>
                     </View>
                     {!!couponError && <Text style={styles.taxiErrorText}>{couponError}</Text>}
                     {couponPreview && (
                       <View style={styles.taxiCouponResult}>
-                        <Text style={styles.taxiSuccessText}>تم التحقق من الكوبون</Text>
+                        <Text style={styles.taxiSuccessText}>{ui.verified}</Text>
                         <Text style={styles.taxiCouponText}>قيمة الخصم: {couponPreview.discount.toLocaleString("ar-IQ")} د.ع</Text>
                         <Text style={styles.taxiCouponText}>المبلغ بعد الخصم: {couponPreview.payable.toLocaleString("ar-IQ")} د.ع</Text>
                         <Text style={styles.taxiHintText}>الخصم تتحمله ممنون ولا يقلل مستحقات السائق.</Text>
@@ -1712,21 +1716,21 @@ export default function NewRequest() {
 
                 {isLargeVehicle && vehicleType === "kia_cargo" && (
                   <View style={styles.taxiLargeTypePanel}>
-                    <Text style={styles.taxiFieldLabel}>كمية الحمولة أو وصفها (اختياري)</Text>
+                    <Text style={styles.taxiFieldLabel}>{ui.loadDescription}</Text>
                     <TextInput style={styles.taxiSearchInputFull} value={cargoLoadDescription} onChangeText={(value) => setCargoLoadDescription(value.slice(0, 300))} placeholder="مثلاً: 500 طابوقة أو حمولة نصف طن" placeholderTextColor={palette.muted} />
                   </View>
                 )}
 
                 {isLargeVehicle && (
                   <View style={styles.taxiPhotoPanel}>
-                    <Text style={styles.taxiFieldLabel}>صورة توضيحية للطلب (اختياري)</Text>
+                    <Text style={styles.taxiFieldLabel}>{ui.photo}</Text>
                     <TouchableOpacity style={styles.taxiPhotoButton} onPress={chooseRequestPhoto}>
-                      <Text style={styles.taxiPhotoButtonText}>{requestPhoto ? "تغيير الصورة" : "اختيار صورة من الجهاز"}</Text>
+                      <Text style={styles.taxiPhotoButtonText}>{requestPhoto ? ui.changePhoto : ui.choosePhoto}</Text>
                     </TouchableOpacity>
                     {requestPhoto && (
                       <View style={{ alignItems: "center", marginTop: 8 }}>
                         <Image source={{ uri: requestPhoto.uri }} style={styles.requestPhotoPreview} />
-                        <TouchableOpacity onPress={() => setRequestPhoto(null)}><Text style={{ color: palette.danger, fontWeight: "900", marginTop: 6 }}>حذف الصورة</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => setRequestPhoto(null)}><Text style={{ color: palette.danger, fontWeight: "900", marginTop: 6 }}>{ui.deletePhoto}</Text></TouchableOpacity>
                       </View>
                     )}
                   </View>
@@ -1736,7 +1740,7 @@ export default function NewRequest() {
                   style={styles.taxiNotesInput}
                   value={notes}
                   onChangeText={setNotes}
-                  placeholder={isLargeVehicle ? "ملاحظات إضافية — اكتب الوجهة أو تفاصيل الحمولة" : "ملاحظات إضافية (اختياري)"}
+                  placeholder={isLargeVehicle ? (language === "en" ? "Additional notes — enter destination or cargo details" : language === "ku" ? "تێبینی زیادە — شوێنی گەیشتن یان وردەکاری بار بنووسە" : "ملاحظات إضافية — اكتب الوجهة أو تفاصيل الحمولة") : ui.notes}
                   placeholderTextColor={palette.muted}
                   multiline
                 />
@@ -1757,7 +1761,7 @@ export default function NewRequest() {
                   disabled={busy || (!isLargeVehicle && (routeKm === null || routeLoading || !!routeError))}
                   onPress={() => void submit()}
                 >
-                  {busy ? <ActivityIndicator color={palette.white} /> : <Text style={[styles.taxiPrimaryButtonText, { color: isLargeVehicle ? palette.white : uiVisuals.request_primary_cta?.title_color || undefined }]}>{"اطلب الآن"}</Text>}
+                  {busy ? <ActivityIndicator color={palette.white} /> : <Text style={[styles.taxiPrimaryButtonText, { color: isLargeVehicle ? palette.white : uiVisuals.request_primary_cta?.title_color || undefined }]}>{ui.orderNow}</Text>}
                 </TouchableOpacity>
               </>
             )}
@@ -2360,15 +2364,15 @@ export default function NewRequest() {
       {routeKm !== null && isTaxi && !isLargeVehicle && (
         <View style={styles.priceBox}>
           {companyBranding.welcomeVisualUrl ? <ExpoImage source={{ uri: companyBranding.welcomeVisualUrl }} style={{ width: "100%", height: 72, marginBottom: 8 }} contentFit="contain" autoplay={companyBranding.welcomeVisualAnimated} /> : null}
-          <Text style={styles.priceLabel}>مسافة الطريق الفعلية</Text>
+          <Text style={styles.priceLabel}>{ui.actualDistance}</Text>
           <Text style={styles.priceValue}>{routeKm.toFixed(2)} كم</Text>
-          <Text style={[styles.priceLabel, { marginTop: 12 }]}>السعر التقديري حسب الفئة والطلب</Text>
+          <Text style={[styles.priceLabel, { marginTop: 12 }]}>{ui.estimatedPrice}</Text>
           <Text style={styles.priceValue}>{estimatedTaxiFare?.toLocaleString("ar-IQ") ?? "—"} د.ع</Text>
           <Text style={styles.priceNote}>الوقت التقريبي: {Math.max(1, Math.round(routeDurationMin ?? 1))} دقيقة. يُعاد تأكيد المسافة والسعر من الخادم عند إرسال الطلب.</Text>
         </View>
       )}
       <View style={{ height: 24 }} />
-      <View style={{ borderWidth: 2, borderColor: "#F4C95D", borderRadius: 18, padding: 3, backgroundColor: "#FFF9E9", elevation: 4 }}><Button title="إرسال الطلب" onPress={() => void submit()} loading={busy} /></View>
+      <View style={{ borderWidth: 2, borderColor: "#F4C95D", borderRadius: 18, padding: 3, backgroundColor: "#FFF9E9", elevation: 4 }}><Button title={ui.sendRequest} onPress={() => void submit()} loading={busy} /></View>
       <GovernoratePickerModal visible={governoratePickerVisible} selectedKey={activeGovernorateKey} onClose={() => setGovernoratePickerVisible(false)} onSelect={(key) => { chooseGovernorate(key); setGovernoratePickerVisible(false); }} />
     </ScrollView>
   );
