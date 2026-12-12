@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadNotificationSoundPreference, setNotificationSoundPreference } from "@/lib/notification-sound";
 import { callMamnoonPhone } from "@/lib/contact-actions";
 import MamnoonChatThread from "../../../components/MamnoonChatThread";
+import { useLanguage } from "@/lib/language-preference";
 
 type ChatMessage = {
   id: string;
@@ -33,6 +34,8 @@ const QUICK_REPLIES_PROVIDER = ["قادم إليك", "وصلت للموقع", "�
 export default function RequestChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const ui = language === "en" ? { unavailable: "Chat unavailable", unavailableHint: "Chat starts after the request is accepted and closes when the request is completed.", back: "Back", user: "User", tripChat: "Trip chat", serviceChat: "Service chat", request: "Request", vehicle: "Vehicle", registeredVehicle: "Registered vehicle", plate: "Plate", call: "Call", callOther: "Call the other party", you: "You", driver: "Driver", customer: "Customer" } : language === "ku" ? { unavailable: "گفتوگۆ بەردەست نییە", unavailableHint: "گفتوگۆ دوای پەسەندکردنی داواکاری دەست پێ دەکات و لە کاتی تەواوبوونی دادەخرێت.", back: "گەڕانەوە", user: "بەکارهێنەر", tripChat: "گفتوگۆی گەشت", serviceChat: "گفتوگۆی خزمەتگوزاری", request: "داواکاری", vehicle: "ئۆتۆمبێل", registeredVehicle: "ئۆتۆمبێلی تۆمارکراو", plate: "ژمارەی تابلۆ", call: "پەیوەندی", callOther: "پەیوەندی بە لایەنی بەرامبەر", you: "تۆ", driver: "شۆفێر", customer: "کڕیار" } : { unavailable: "المحادثة غير متاحة", unavailableHint: "تبدأ المحادثة بعد قبول الطلب وتُغلق عند انتهاء الطلب.", back: "رجوع", user: "المستخدم", tripChat: "محادثة الرحلة", serviceChat: "محادثة الخدمة", request: "رقم الطلب", vehicle: "المركبة", registeredVehicle: "مركبة مسجلة", plate: "اللوحة", call: "اتصال", callOther: "اتصال هاتفي بالطرف الآخر", you: "أنت", driver: "السائق", customer: "الزبون" };
   const insets = useSafeAreaInsets();
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -44,7 +47,7 @@ export default function RequestChatScreen() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const isCustomer = request?.customer_id === user?.id;
-  const quickReplies = isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER;
+  const quickReplies = language === "en" ? (isCustomer ? ["I arrived!", "How many minutes?", "Where are you?", "Thank you very much", "Are you nearby?"] : ["I am coming to you", "I have arrived", "Waiting for you", "Completed", "One minute"]) : language === "ku" ? (isCustomer ? ["گەیشتم!", "چەند خولەک؟", "لە کوێیت؟", "زۆر سوپاس", "نزیکیت؟"] : ["بەرەو لات دێم", "گەیشتمە شوێن", "چاوەڕێتم", "تەواو بوو", "یەک خولەک"]) : (isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER);
 
   useEffect(() => { void loadNotificationSoundPreference().then(setSoundEnabled); }, []);
 
@@ -145,9 +148,9 @@ export default function RequestChatScreen() {
   if (!request || !chatId || ["completed", "cancelled"].includes(request.status)) {
     return (
       <View style={styles.center}>
-        <Text style={styles.emptyTitle}>المحادثة غير متاحة</Text>
-        <Text style={styles.emptyText}>تبدأ المحادثة بعد قبول الطلب وتُغلق عند انتهاء الطلب.</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}><Text style={styles.backText}>رجوع</Text></TouchableOpacity>
+        <Text style={styles.emptyTitle}>{ui.unavailable}</Text>
+        <Text style={styles.emptyText}>{ui.unavailableHint}</Text>
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}><Text style={styles.backText}>{ui.back}</Text></TouchableOpacity>
       </View>
     );
   }
@@ -165,18 +168,18 @@ export default function RequestChatScreen() {
               : <Text style={styles.avatarFallback}>{(otherProfile?.full_name || "؟").charAt(0)}</Text>}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.name} numberOfLines={1}>{otherProfile?.full_name || "المستخدم"}</Text>
-            <Text style={styles.subtitle}>{request.type === "taxi" ? "محادثة الرحلة" : "محادثة الخدمة"} · رقم الطلب {request.request_code || request.id.slice(0, 8).toUpperCase()}</Text>
+            <Text style={styles.name} numberOfLines={1}>{otherProfile?.full_name || ui.user}</Text>
+            <Text style={styles.subtitle}>{request.type === "taxi" ? ui.tripChat : ui.serviceChat} · {ui.request} {request.request_code || request.id.slice(0, 8).toUpperCase()}</Text>
             {request.type === "taxi" && user?.id === request.customer_id && vehicleDetails && (
               <Text style={styles.vehicleSubtitle} numberOfLines={2}>
-                المركبة: {[vehicleDetails.vehicle_make, vehicleDetails.vehicle_model, vehicleDetails.vehicle_year].filter(Boolean).join(" ") || "مركبة مسجلة"}{vehicleDetails.vehicle_color ? ` · ${vehicleDetails.vehicle_color}` : ""}{vehicleDetails.vehicle_plate ? ` · اللوحة ${vehicleDetails.vehicle_plate}` : ""}
+                {ui.vehicle}: {[vehicleDetails.vehicle_make, vehicleDetails.vehicle_model, vehicleDetails.vehicle_year].filter(Boolean).join(" ") || ui.registeredVehicle}{vehicleDetails.vehicle_color ? ` · ${vehicleDetails.vehicle_color}` : ""}{vehicleDetails.vehicle_plate ? ` · ${ui.plate} ${vehicleDetails.vehicle_plate}` : ""}
               </Text>
             )}
           </View>
         </View>
         {otherProfile?.phone ? (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={styles.callButton} onPress={() => callMamnoonPhone(otherProfile.phone!)}>
-            <Text style={styles.callText}>📞 اتصال</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={ui.callOther} style={styles.callButton} onPress={() => callMamnoonPhone(otherProfile.phone!)}>
+            <Text style={styles.callText}>📞 {ui.call}</Text>
           </TouchableOpacity>
         ) : null}
         <TouchableOpacity
@@ -197,7 +200,7 @@ export default function RequestChatScreen() {
           senderId: message.sender_id,
           body: message.content,
           createdAt: message.created_at,
-          senderLabel: message.sender_id === user?.id ? "أنت" : (otherProfile?.full_name || (request.type === "taxi" ? "السائق" : "الزبون")),
+          senderLabel: message.sender_id === user?.id ? ui.you : (otherProfile?.full_name || (request.type === "taxi" ? ui.driver : ui.customer)),
         }))}
         currentUserId={user?.id ?? ""}
         draft={draft}
