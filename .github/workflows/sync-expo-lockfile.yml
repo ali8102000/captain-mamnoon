@@ -1,0 +1,40 @@
+name: Sync Expo dependency lockfile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "expo-app/package.json"
+      - "expo-app/app.config.ts"
+      - "expo-app/yarn.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Install Yarn
+        run: npm install --global yarn@1.22.22
+      - name: Resolve Expo dependencies and update lockfile
+        working-directory: expo-app
+        run: yarn install
+      - name: Commit updated lockfile to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add expo-app/yarn.lock
+          if git diff --cached --quiet; then
+            echo "Expo lockfile is already current."
+            exit 0
+          fi
+          git commit -m "chore: sync Expo native dependency lockfile"
+          git push origin main
