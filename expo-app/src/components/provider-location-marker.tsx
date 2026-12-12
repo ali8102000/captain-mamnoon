@@ -116,6 +116,7 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
   return (
     <Marker
       coordinate={coordinate}
+      animated={animated}
       anchor={{ x: 0.5, y: role === "partner" ? 0.92 : 0.5 }}
       title={title || ROLE_STYLE[role].title}
       tracksViewChanges
