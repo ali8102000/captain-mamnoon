@@ -17,8 +17,11 @@ import Svg, { Path } from "react-native-svg";
 import { safeNavigate } from "@/lib/safe-navigation";
 import { APP_VARIANT } from "@/lib/app-variant";
 import { LanguageSettingsSection } from "@/components/language-settings-section";
+import { useLanguage } from "@/lib/language-preference";
 
 export default function AccountSettingsScreen() {
+  const { language } = useLanguage();
+  const ui = language === "en" ? { title: "Account settings", subtitle: "Manage your roles and contact details securely", company: "Company name shown to users", companyNote: "This name appears in approval messages and alerts instead of a personal name.", save: "Save company name", appearance: "App appearance", appearanceNote: "Choose your preferred appearance. Your choice is saved on this device.", system: "System", light: "Light", dark: "Dark", notifications: "Notification settings", notificationNote: "Control notification sounds and vibration. Settings are saved on this device and synced to your account.", sound: "Notification sound", soundHint: "Enable or mute notification sounds", vibration: "Notification vibration", vibrationHint: "Enable or disable vibration", enabled: "Enabled", muted: "Muted", off: "Off", saving: "Saving settings..." } : language === "ku" ? { title: "ڕێکخستنەکانی هەژمار", subtitle: "ڕۆڵ و زانیارییەکانی پەیوەندیت بە پارێزراوی بەڕێوەببە", company: "ناوی کۆمپانیا بۆ بەکارهێنەران", companyNote: "ئەم ناوە لە پەیامی چاوەڕوانی پەسەندکردن و ئاگادارکردنەوەکاندا دەردەکەوێت.", save: "پاشەکەوتکردنی ناوی کۆمپانیا", appearance: "ڕووکارى ئەپ", appearanceNote: "ئەو ڕووکارە هەڵبژێرە کە حەزت لێیە؛ لەم ئامێرە پاشەکەوت دەکرێت.", system: "بەپێی ئامێر", light: "ڕووناک", dark: "تاریک", notifications: "ڕێکخستنەکانی ئاگادارکردنەوە", notificationNote: "دەنگ و لەرزینی ئاگادارکردنەوەکان کۆنترۆڵ بکە.", sound: "دەنگی ئاگادارکردنەوە", soundHint: "چالاککردن یان بێدەنگکردنی دەنگ", vibration: "لەرزینی ئاگادارکردنەوە", vibrationHint: "چالاککردن یان ناچالاککردنی لەرزین", enabled: "چالاک", muted: "بێدەنگ", off: "ناچالاک", saving: "پاشەکەوتکردنی ڕێکخستنەکان..." } : { title: "إعدادات حسابك", subtitle: "إدارة أدوارك وبيانات التواصل بأمان", company: "اسم الشركة الظاهر للمستخدمين", companyNote: "يظهر هذا الاسم في رسائل انتظار الموافقة والتنبيهات بدلاً من اسم الشخص.", save: "حفظ اسم الشركة", appearance: "مظهر التطبيق", appearanceNote: "اختار الوضع اللي يناسبك، وينحفظ على جهازك.", system: "حسب الجهاز", light: "نهاري", dark: "ليلي", notifications: "إعدادات الإشعارات", notificationNote: "تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.", sound: "صوت الإشعارات", soundHint: "تشغيل أو كتم صوت التنبيهات", vibration: "اهتزاز الإشعارات", vibrationHint: "تشغيل أو إيقاف الاهتزاز", enabled: "مفعّل", muted: "مكتوم", off: "متوقف", saving: "جارٍ حفظ الإعدادات..." };
   const { user, profile, roles, refresh } = useAuth();
   const routeParams = useLocalSearchParams<{partner?: string}>();
   const { mode, setMode } = useThemePreference();
@@ -390,7 +393,7 @@ export default function AccountSettingsScreen() {
   return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
     <LanguageSettingsSection />
     <Text style={styles.kicker}>MAMNOON · ACCOUNT</Text>
-    <Text style={styles.title}>إعدادات حسابك</Text>
+    <Text style={styles.title}>{ui.title}</Text>
     <Text style={styles.subtitle}>إدارة معلومات حسابك وإعدادات التطبيق بأمان</Text>
     <View style={styles.nameSection}>
       <Text style={styles.sectionTitle}>معلوماتي الشخصية</Text>
@@ -425,38 +428,38 @@ export default function AccountSettingsScreen() {
       </View>)}
     </View>}
     {isCompanyAdmin && <View style={styles.nameSection}>
-      <Text style={styles.sectionTitle}>اسم الشركة الظاهر للمستخدمين</Text>
-      <Text style={styles.note}>يظهر هذا الاسم في رسائل انتظار الموافقة والتنبيهات بدلاً من اسم الشخص.</Text>
+      <Text style={styles.sectionTitle}>{ui.company}</Text>
+      <Text style={styles.note}>{ui.companyNote}</Text>
       <RealInput value={companyName} onChangeText={setCompanyName} placeholder="مثال: شركة ممنون" maxLength={60} />
       <View style={{ height: 12 }} />
-      <Button title="حفظ اسم الشركة" onPress={saveCompanyName} loading={busy} />
+      <Button title={ui.save} onPress={saveCompanyName} loading={busy} />
     </View>}
-    <Text style={styles.sectionTitle}>مظهر التطبيق</Text>
-    <Text style={styles.note}>اختار الوضع اللي يناسبك، وينحفظ على جهازك.</Text>
-    <View style={styles.roleGrid}>{([{key:"system",label:"حسب الجهاز"},{key:"light",label:"نهاري"},{key:"dark",label:"ليلي"}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
-    <Text style={styles.sectionTitle}>إعدادات الإشعارات</Text>
-    <Text style={styles.note}>تحكم بصوت واهتزاز تنبيهات ممنون. تنحفظ الإعدادات على جهازك وتتزامن مع أجهزة الحساب المسجلة.</Text>
+    <Text style={styles.sectionTitle}>{ui.appearance}</Text>
+    <Text style={styles.note}>{ui.appearanceNote}</Text>
+    <View style={styles.roleGrid}>{([{key:"system",label:ui.system},{key:"light",label:ui.light},{key:"dark",label:ui.dark}] as const).map((item)=><TouchableOpacity key={item.key} onPress={()=>{void setMode(item.key as ThemeMode);}} style={[styles.roleCard,{minHeight:58,backgroundColor:mode===item.key?palette.brandSoft:palette.surface,borderColor:mode===item.key?palette.brand:palette.line}]}><Text style={[styles.roleTitle,{color:palette.ink}]}>{item.label}{mode===item.key?" ✓":""}</Text></TouchableOpacity>)}</View>
+    <Text style={styles.sectionTitle}>{ui.notifications}</Text>
+    <Text style={styles.note}>{ui.notificationNote}</Text>
     <View style={styles.notificationPrefsCard}>
       <View style={styles.notificationPrefsRow}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.notificationPrefsTitle}>صوت الإشعارات</Text>
-          <Text style={styles.notificationPrefsHint}>تشغيل أو كتم صوت التنبيهات</Text>
+          <Text style={styles.notificationPrefsTitle}>{ui.sound}</Text>
+          <Text style={styles.notificationPrefsHint}>{ui.soundHint}</Text>
         </View>
         <TouchableOpacity disabled={notificationPrefsBusy} onPress={() => void saveNotificationPreference({ soundEnabled: !notificationSound, vibrationEnabled: notificationVibration })} style={[styles.notificationPrefsToggle, notificationSound && styles.notificationPrefsToggleOn]}>
-          <Text style={[styles.notificationPrefsToggleText, notificationSound && styles.notificationPrefsToggleTextOn]}>{notificationSound ? "مفعّل" : "مكتوم"}</Text>
+          <Text style={[styles.notificationPrefsToggleText, notificationSound && styles.notificationPrefsToggleTextOn]}>{notificationSound ? ui.enabled : ui.muted}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.notificationPrefsDivider} />
       <View style={styles.notificationPrefsRow}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.notificationPrefsTitle}>اهتزاز الإشعارات</Text>
-          <Text style={styles.notificationPrefsHint}>تشغيل أو إيقاف الاهتزاز</Text>
+          <Text style={styles.notificationPrefsTitle}>{ui.vibration}</Text>
+          <Text style={styles.notificationPrefsHint}>{ui.vibrationHint}</Text>
         </View>
         <TouchableOpacity disabled={notificationPrefsBusy} onPress={() => void saveNotificationPreference({ soundEnabled: notificationSound, vibrationEnabled: !notificationVibration })} style={[styles.notificationPrefsToggle, notificationVibration && styles.notificationPrefsToggleOn]}>
-          <Text style={[styles.notificationPrefsToggleText, notificationVibration && styles.notificationPrefsToggleTextOn]}>{notificationVibration ? "مفعّل" : "متوقف"}</Text>
+          <Text style={[styles.notificationPrefsToggleText, notificationVibration && styles.notificationPrefsToggleTextOn]}>{notificationVibration ? ui.enabled : ui.off}</Text>
         </TouchableOpacity>
       </View>
-      {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>جارٍ حفظ الإعدادات...</Text>}
+      {notificationPrefsBusy && <Text style={styles.notificationPrefsHint}>{ui.saving}</Text>}
     </View>
     {APP_VARIANT === "customer" && (
     <View style={styles.joinSection}>
