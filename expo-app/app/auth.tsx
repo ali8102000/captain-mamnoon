@@ -13,10 +13,13 @@ import { Button, RealInput } from "@/components/ui";
 import { palette, space } from "@/styles/theme";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { APP_VARIANT } from "@/lib/app-variant";
+import { useLanguage } from "@/lib/language-preference";
 
 type AuthStep = "phone" | "otp";
 
 export default function AuthScreen() {
+  const { language } = useLanguage();
+  const ui = language === "en" ? { login: "Sign in with phone number", verify: "Verify phone number", enterPhone: "Enter your number and we will send a verification code by SMS.", enterCode: "Enter the verification code sent to your phone.", phone: "Phone number", hint: "Your number will automatically be converted to the international +964 format.", change: "Change phone number", sending: "Continuing...", send: "Send verification code", confirm: "Verify code and sign in", resend: "Resend code", admin: "Admin sign in", adminHint: "This area is restricted to authorized administrators.", email: "Email address", password: "Password", adminButton: "Open admin panel", cancel: "Cancel" } : language === "ku" ? { login: "چوونەژوورەوە بە ژمارەی تەلەفۆن", verify: "پشتڕاستکردنەوەی ژمارەی تەلەفۆن", enterPhone: "ژمارەکەت بنووسە، کۆدی پشتڕاستکردنەوە بە نامەی SMS بۆت دەنێرین.", enterCode: "کۆدی پشتڕاستکردنەوەی نێردراو بۆ تەلەفۆنەکەت بنووسە.", phone: "ژمارەی تەلەفۆن", hint: "ژمارەکەت بە شێوەی نێودەوڵەتی +964 دەگۆڕدرێت.", change: "گۆڕینی ژمارەی تەلەفۆن", sending: "چاوەڕوان بە...", send: "ناردنی کۆدی پشتڕاستکردنەوە", confirm: "پشتڕاستکردنەوە و چوونەژوورەوە", resend: "دووبارە ناردنەوەی کۆد", admin: "چوونەژوورەوەی بەڕێوەبەر", adminHint: "ئەم بەشە تەنها بۆ بەڕێوەبەرانی ڕێگەپێدراوە.", email: "ئیمەیڵ", password: "وشەی نهێنی", adminButton: "کردنەوەی پەڕەی بەڕێوەبەر", cancel: "هەڵوەشاندنەوە" } : { login: "تسجيل الدخول برقم الهاتف", verify: "تأكيد رقم الهاتف", enterPhone: ui.enterPhone, enterCode: ui.enterCode, phone: "رقم الهاتف", hint: "سيُحوّل الرقم تلقائياً إلى الصيغة الدولية ‎+964 عند الإرسال", change: "تغيير رقم الهاتف", sending: "جارٍ المتابعة...", send: "إرسال رمز التحقق", confirm: "تأكيد الرمز والدخول", resend: "إعادة إرسال الرمز", admin: "دخول الإدارة", adminHint: "هذه الواجهة مخصصة لحسابات الإدارة المصرّح بها فقط.", email: "البريد الإلكتروني", password: "كلمة المرور", adminButton: "دخول لوحة الإدارة", cancel: "إلغاء" };
   const [step, setStep] = useState<AuthStep>("phone");
   const [phoneInput, setPhoneInput] = useState("");
   const [otp, setOtp] = useState("");
@@ -175,14 +178,14 @@ export default function AuthScreen() {
           </View>
 
           <View style={styles.form}>
-            <Text style={styles.heading}>{step === "phone" ? "تسجيل الدخول برقم الهاتف" : "تأكيد رقم الهاتف"}</Text>
+            <Text style={styles.heading}>{step === "phone" ? ui.login : ui.verify}</Text>
             <Text style={styles.description}>{step === "phone"
               ? "أدخل رقمك وسنرسل لك رمز تحقق برسالة نصية."
               : "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك."}</Text>
 
             {step === "phone" ? (
               <View style={styles.field}>
-                <Text style={styles.fieldLabel}>رقم الهاتف</Text>
+                <Text style={styles.fieldLabel}>{ui.phone}</Text>
                 <View style={styles.inputWrap}>
                   <RealInput
                     value={phoneInput}
@@ -195,7 +198,7 @@ export default function AuthScreen() {
                     style={styles.input}
                   />
                 </View>
-                <Text style={styles.hint}>سيُحوّل الرقم تلقائياً إلى الصيغة الدولية ‎+964 عند الإرسال</Text>
+                <Text style={styles.hint}>{ui.hint}</Text>
               </View>
             ) : (
               <>
@@ -217,20 +220,20 @@ export default function AuthScreen() {
                   />
                 </View>
                 <Pressable onPress={() => { setStep("phone"); setOtp(""); }} style={styles.textAction}>
-                  <Text style={styles.textActionLabel}>تغيير رقم الهاتف</Text>
+                  <Text style={styles.textActionLabel}>{ui.change}</Text>
                 </Pressable>
               </>
             )}
 
             <Button
-              title={busy ? "جارٍ المتابعة..." : step === "phone" ? "إرسال رمز التحقق" : "تأكيد الرمز والدخول"}
+              title={busy ? ui.sending : step === "phone" ? ui.send : ui.confirm}
               onPress={step === "phone" ? sendOtp : verifyOtp}
               loading={busy}
               style={styles.submit}
             />
             {step === "otp" ? (
               <Pressable onPress={sendOtp} disabled={busy} style={styles.resend}>
-                <Text style={styles.textActionLabel}>إعادة إرسال الرمز</Text>
+                <Text style={styles.textActionLabel}>{ui.resend}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -241,13 +244,13 @@ export default function AuthScreen() {
         <Modal visible={adminVisible} transparent animationType="fade" onRequestClose={() => setAdminVisible(false)}>
           <View style={styles.modalBackdrop}>
             <View style={styles.adminCard}>
-              <Text style={styles.adminTitle}>دخول الإدارة</Text>
-              <Text style={styles.adminDescription}>هذه الواجهة مخصصة لحسابات الإدارة المصرّح بها فقط.</Text>
-              <RealInput value={adminEmail} onChangeText={setAdminEmail} placeholder="البريد الإلكتروني" keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={styles.input} />
-              <RealInput value={adminPassword} onChangeText={setAdminPassword} placeholder="كلمة المرور" secureTextEntry autoCapitalize="none" style={styles.adminPassword} />
-              <Button title="دخول لوحة الإدارة" onPress={signInAdmin} loading={adminBusy} style={styles.submit} />
+              <Text style={styles.adminTitle}>{ui.admin}</Text>
+              <Text style={styles.adminDescription}>{ui.adminHint}</Text>
+              <RealInput value={adminEmail} onChangeText={setAdminEmail} placeholder={ui.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={styles.input} />
+              <RealInput value={adminPassword} onChangeText={setAdminPassword} placeholder={ui.password} secureTextEntry autoCapitalize="none" style={styles.adminPassword} />
+              <Button title={ui.adminButton} onPress={signInAdmin} loading={adminBusy} style={styles.submit} />
               <Pressable onPress={() => { setAdminVisible(false); setAdminPassword(""); }} style={styles.cancelAdmin}>
-                <Text style={styles.textActionLabel}>إلغاء</Text>
+                <Text style={styles.textActionLabel}>{ui.cancel}</Text>
               </Pressable>
             </View>
           </View>
