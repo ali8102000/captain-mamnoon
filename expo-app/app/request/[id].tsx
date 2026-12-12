@@ -15,7 +15,7 @@ import {
   PanResponder,
   Modal,
 } from "react-native";
-import MapView, { AnimatedRegion, Marker, Polyline } from "react-native-maps";
+import MapView, { Marker, Polyline, type MapViewHandle } from "@/components/mamnoon-map";
 import { LinearGradient } from "expo-linear-gradient";
 import { SvgUri } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -138,19 +138,8 @@ type ChatMessage = {
 
 
 function TaxiCarMarker({ coordinate, heading, imageSource, imageUri }: { coordinate: Coordinates; heading?: number | null; imageSource?: any; imageUri?: string }) {
-  const animatedCoordinate = useRef(new AnimatedRegion(coordinate)).current;
   const lastCoordinateRef = useRef(coordinate);
   const rotation = useSharedValue(Number.isFinite(heading) ? Number(heading) : 0);
-
-  useEffect(() => {
-    // Interpolate every real GPS update on both Android and iOS instead of jumping.
-    animatedCoordinate.timing({
-      latitude: coordinate.latitude,
-      longitude: coordinate.longitude,
-      duration: 1000,
-      useNativeDriver: false,
-    } as any).start();
-  }, [coordinate.latitude, coordinate.longitude, animatedCoordinate]);
 
   useEffect(() => {
     const previous = lastCoordinateRef.current;
@@ -182,8 +171,8 @@ function TaxiCarMarker({ coordinate, heading, imageSource, imageUri }: { coordin
   }));
 
   return (
-    <Marker.Animated
-      coordinate={animatedCoordinate as any}
+    <Marker
+      coordinate={coordinate}
       flat
       anchor={{ x: 0.5, y: 0.5 }}
       tracksViewChanges
@@ -191,7 +180,7 @@ function TaxiCarMarker({ coordinate, heading, imageSource, imageUri }: { coordin
       <Animated.View style={[styles.luxuryCarMarker, animatedStyle]}>
         {imageUri ? <SvgUri uri={imageUri} width={32} height={24} /> : <Image source={imageSource ?? { uri: "https://raw.githubusercontent.com/ali8102000/mamnoonChatGPT/main/src/assets/car-luxury.png" }} style={styles.luxuryCarPhoto} resizeMode="contain" />}
       </Animated.View>
-    </Marker.Animated>
+    </Marker>
   );
 }
 
@@ -275,7 +264,7 @@ export default function RequestDetail() {
   const [roadTrafficSegments, setRoadTrafficSegments] = useState<{ startIndex: number; endIndex: number; speed: string }[]>([]);
   const [nextRouteInstruction, setNextRouteInstruction] = useState<string | null>(null);
   const [liveRouteSource, setLiveRouteSource] = useState<string | null>(null);
-  const acceptedMapRef = useRef<MapView | null>(null);
+  const acceptedMapRef = useRef<MapViewHandle | null>(null);
   const acceptedMapFitKeyRef = useRef<string | null>(null);
   const roadRouteSequenceRef = useRef(0);
   const hasValidRoadRouteRef = useRef(false);
