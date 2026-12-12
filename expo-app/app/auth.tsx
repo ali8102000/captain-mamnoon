@@ -180,8 +180,8 @@ export default function AuthScreen() {
           <View style={styles.form}>
             <Text style={styles.heading}>{step === "phone" ? ui.login : ui.verify}</Text>
             <Text style={styles.description}>{step === "phone"
-              ? "أدخل رقمك وسنرسل لك رمز تحقق برسالة نصية."
-              : "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك."}</Text>
+              ? ui.enterPhone
+              : ui.enterCode}</Text>
 
             {step === "phone" ? (
               <View style={styles.field}>
