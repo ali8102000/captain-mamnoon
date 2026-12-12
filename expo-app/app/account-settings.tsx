@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import MapView from "react-native-maps";
+import MapView, { type MapViewHandle } from "@/components/mamnoon-map";
 import * as Location from "expo-location";
 import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -51,7 +51,7 @@ export default function AccountSettingsScreen() {
   const [partnerLat, setPartnerLat] = useState(32.0000);
   const [partnerLng, setPartnerLng] = useState(44.3300);
   const [partnerLocationSelected, setPartnerLocationSelected] = useState(false);
-  const partnerMapRef = useRef<MapView | null>(null);
+  const partnerMapRef = useRef<MapViewHandle | null>(null);
   const [partnerPlaceQuery, setPartnerPlaceQuery] = useState("");
   const [partnerMapBusy, setPartnerMapBusy] = useState(false);
   const [partnerApplications, setPartnerApplications] = useState<any[]>([]);
