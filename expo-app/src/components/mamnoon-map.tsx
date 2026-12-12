@@ -98,7 +98,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       const longitudes = coordinates.map((point) => point.longitude);
       void cameraRef.current?.fitBounds(
         [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)],
-        options?.edgePadding ?? { top: 32, right: 32, bottom: 32, left: 32 },
+        { padding: options?.edgePadding ?? { top: 32, right: 32, bottom: 32, left: 32 } },
       );
     },
     async coordinateForPoint(point) {
@@ -140,7 +140,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
           onRegionChangeComplete({
             latitude: state.center[1],
             longitude: state.center[0],
-            latitudeDelta,
+            latitudeDelta: longitudeDelta,
             longitudeDelta,
           });
         }
@@ -226,9 +226,8 @@ export function Polyline({ coordinates, strokeColor = "#2563EB", strokeWidth = 5
         paint={{
           "line-color": strokeColor,
           "line-width": strokeWidth,
-          "line-cap": lineCap,
-          "line-join": lineJoin,
         }}
+        layout={{ "line-cap": lineCap, "line-join": lineJoin }}
       />
     </GeoJSONSource>
   );
