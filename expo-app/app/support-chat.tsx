@@ -191,7 +191,7 @@ export default function SupportChatScreen() {
     else if (sentMessage) {
       setMessages((current) => current.some((m) => m.id === sentMessage.id) ? current : [...current, sentMessage]);
       if (!staff) {
-        void supabase.functions.invoke("support-ai-reply-provider", { body: { message_id: sentMessage.id } })
+        void supabase.functions.invoke("support-ai-reply", { body: { message_id: sentMessage.id } })
           .then(({ error: aiError }) => {
             if (aiError) console.warn("Provider support AI reply unavailable; staff can answer from inbox.", aiError.message);
           })

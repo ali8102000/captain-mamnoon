@@ -65,8 +65,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
     ],
-    name: config.name ?? "ممنون",
-    slug: config.slug ?? "kfw",
+    name: config.name ?? "كابتن ممنون",
+    slug: config.slug ?? "captain-mamnoon",
     ios: {
       ...config.ios,
       ...(mapsKey
