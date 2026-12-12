@@ -58,7 +58,6 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     showsCompass = false,
     scrollEnabled = true,
     zoomEnabled = true,
-    rotateEnabled = false,
     onMapReady,
     onPanDrag,
     onRegionChangeComplete,
