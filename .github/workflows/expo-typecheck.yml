@@ -33,5 +33,11 @@ jobs:
         run: |
           yarn install
           yarn install --frozen-lockfile
+      - name: Verify all native screens use MapLibre
+        run: |
+          if grep -R -n 'react-native-maps' app src --include='*.ts' --include='*.tsx'; then
+            echo '::error::Legacy react-native-maps imports remain in the Expo app.'
+            exit 1
+          fi
       - name: TypeScript validation
         run: yarn tsc --noEmit
