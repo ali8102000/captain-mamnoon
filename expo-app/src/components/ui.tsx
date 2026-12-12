@@ -11,6 +11,7 @@ import {
   TextInputProps,
 } from "react-native";
 import { palette, radius, space } from "@/styles/theme";
+import { useLanguage, translateUiText } from "@/lib/language-preference";
 
 type ButtonVariant = "primary" | "default" | "secondary" | "danger" | "destructive" | "outline" | "ghost" | "link";
 type ButtonSize = "default" | "sm" | "lg" | "icon";
@@ -32,6 +33,8 @@ export function Button({
   size?: ButtonSize;
   style?: ViewStyle;
 }) {
+  const { language } = useLanguage();
+  const translatedTitle = translateUiText(title, language) ?? title;
   const resolvedVariant = variant === "default" ? "primary" : variant === "destructive" ? "danger" : variant;
   const isGhost = resolvedVariant === "ghost" || resolvedVariant === "link";
   const backgroundColor =
@@ -50,7 +53,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={translatedTitle}
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       onPress={onPress}
       disabled={disabled || loading}
@@ -65,7 +68,7 @@ export function Button({
     >
       {loading
         ? <ActivityIndicator color={color} />
-        : <Text numberOfLines={1} style={[styles.buttonText, size === "sm" && styles.smallText, { color, textDecorationLine: resolvedVariant === "link" ? "underline" : "none" }]}>{title}</Text>}
+        : <Text numberOfLines={1} style={[styles.buttonText, size === "sm" && styles.smallText, { color, textDecorationLine: resolvedVariant === "link" ? "underline" : "none" }]}>{translatedTitle}</Text>}
     </Pressable>
   );
 }
@@ -128,11 +131,12 @@ export function RealInput({
   autoCapitalize?: TextInputProps["autoCapitalize"];
   maxLength?: number;
 } & Pick<TextInputProps, "textContentType" | "autoComplete" | "returnKeyType" | "onSubmitEditing">) {
+  const { language } = useLanguage();
   return (
     <TextInput
       value={value}
       onChangeText={onChangeText}
-      placeholder={placeholder}
+      placeholder={translateUiText(placeholder, language)}
       placeholderTextColor={palette.muted}
       secureTextEntry={secureTextEntry}
       keyboardType={keyboardType || "default"}
