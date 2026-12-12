@@ -64,7 +64,7 @@ function SupportChatPage() {
       for (const message of latestMessages ?? []) if (!latestByConversation.has(message.conversation_id)) latestByConversation.set(message.conversation_id, message);
       const rows = (data ?? []).map((c: any) => { const lastMessage = latestByConversation.get(c.id); return { ...c, profile: byId.get(c.user_id), lastMessage, unanswered: c.ai_status === "waiting_human" || (!!lastMessage && lastMessage.sender_id === c.user_id && !lastMessage.is_ai) }; }).sort((a: any, b: any) => new Date(b.lastMessage?.created_at ?? b.updated_at).getTime() - new Date(a.lastMessage?.created_at ?? a.updated_at).getTime());
       setConversations(rows);
-      if (selected) setSelected(rows.find((c: any) => c.id === selected.id) ?? null);
+      setSelected((current: any) => current ? (rows.find((c: any) => c.id === current.id) ?? null) : null);
     } else {
       const initial = await (supabase as any).from("support_conversations").select("*").eq("user_id", uid).eq("status", "open").order("updated_at", { ascending: false }).limit(1).maybeSingle();
       let data = initial.data;
@@ -87,7 +87,7 @@ function SupportChatPage() {
       setConversations([data]);
       setSelected(data);
     }
-  }, [uid, selected?.id, requestId]);
+  }, [uid, requestId]);
 
   const loadMessages = useCallback(async (conversationId: string) => {
     const { data, error } = await (supabase as any).from("support_messages").select("*").eq("conversation_id", conversationId).order("created_at", { ascending: true });
@@ -95,6 +95,15 @@ function SupportChatPage() {
     setMessages(data ?? []);
     await (supabase as any).from("support_messages").update({ read_at: new Date().toISOString() }).eq("conversation_id", conversationId).neq("sender_id", uid).is("read_at", null);
   }, [uid]);
+
+  const notifyIncoming = useCallback((message: any) => {
+    if (muted) return;
+    try {
+      if ("Notification" in window && Notification.permission === "granted") new Notification("رسالة جديدة في ممنون", { body: String(message.body ?? "وصلتك رسالة جديدة").slice(0, 120), silent: muted });
+      const AudioContextClass = window.AudioContext;
+      if (AudioContextClass) { const ctx = new AudioContextClass(); const oscillator = ctx.createOscillator(); const gain = ctx.createGain(); oscillator.type = "sine"; oscillator.frequency.value = 880; gain.gain.value = 0.045; oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime + 0.16); oscillator.onended = () => void ctx.close(); }
+    } catch { /* Browser notification/audio may be unavailable until permission or a user gesture. */ }
+  }, [muted]);
 
   useEffect(() => {
     if (!uid) return;
@@ -122,7 +131,7 @@ function SupportChatPage() {
         loadConversations().catch(() => {});
       }).subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [selected?.id, uid, loadMessages, loadConversations, muted]);
+  }, [selected?.id, uid, loadMessages, loadConversations, isStaff, notifyIncoming]);
 
   useEffect(() => {
     if (!uid) return;
@@ -140,7 +149,7 @@ function SupportChatPage() {
     }
     channel.subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [uid, loadConversations, isStaff]);
+  }, [uid, loadConversations, isStaff, notifyIncoming]);
 
   if (loading) return null;
   if (!session) return <Navigate to="/auth" />;
@@ -161,14 +170,6 @@ function SupportChatPage() {
     await loadConversations();
   }
 
-  function notifyIncoming(message: any) {
-    if (muted) return;
-    try {
-      if ("Notification" in window && Notification.permission === "granted") new Notification("رسالة جديدة في ممنون", { body: String(message.body ?? "وصلتك رسالة جديدة").slice(0, 120), silent: muted });
-      const AudioContextClass = window.AudioContext;
-      if (AudioContextClass) { const ctx = new AudioContextClass(); const oscillator = ctx.createOscillator(); const gain = ctx.createGain(); oscillator.type = "sine"; oscillator.frequency.value = 880; gain.gain.value = 0.045; oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime + 0.16); oscillator.onended = () => void ctx.close(); }
-    } catch { /* Browser notification/audio may be unavailable until permission or a user gesture. */ }
-  }
 
   async function send() {
     if (!draft.trim() || !selected || !uid || busy) return;
