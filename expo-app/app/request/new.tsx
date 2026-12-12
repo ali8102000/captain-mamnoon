@@ -18,6 +18,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { SvgXml } from "react-native-svg";
 import * as Location from "expo-location";
@@ -189,6 +190,7 @@ function ActiveRequestConfirmModal({
 }
 
 export default function NewRequest() {
+  const insets = useSafeAreaInsets();
   const companyBranding = useCompanyBranding();
   const { type, vehicle } = useLocalSearchParams<{ type: string; vehicle?: string }>();
   const { user } = useAuth();
@@ -1768,7 +1770,7 @@ export default function NewRequest() {
 
   if (type === "service" && !serviceDetailsStep) {
     return (
-      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: Math.max(56, insets.bottom + 72) }}>
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 12 }}>
           <Text style={{ color: palette.brand, fontSize: 13, fontWeight: "900", textAlign: "right" }}>رجوع</Text>
         </TouchableOpacity>
@@ -1791,7 +1793,7 @@ export default function NewRequest() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 40 }}
+      contentContainerStyle={{ paddingBottom: Math.max(56, insets.bottom + 72) }}
       keyboardShouldPersistTaps="handled"
     >
       <ActiveRequestConfirmModal request={activeRequestPreview} visible={activeRequestPromptVisible} choice={activeRequestChoice} busy={busy} onChoice={setActiveRequestChoice} onConfirm={() => void confirmActiveRequestChoice()} onClose={() => setActiveRequestPromptVisible(false)} />
