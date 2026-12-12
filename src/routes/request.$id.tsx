@@ -314,7 +314,7 @@ function RequestDetail() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chat.id}` },
         (payload) => {
-          setMessages((m) => [...m, payload.new]);
+          setMessages((m) => m.some((message) => message.id === payload.new.id) ? m : [...m, payload.new]);
           const isIncoming = payload.new.sender_id !== session?.user?.id;
           playMessageSound(isIncoming);
         },

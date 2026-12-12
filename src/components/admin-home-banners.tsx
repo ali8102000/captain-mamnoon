@@ -36,8 +36,15 @@ export default function AdminHomeBanners() {
   const [bannerDescription, setBannerDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [filePreview, setFilePreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!file) { setFilePreview(""); return; }
+    const previewUrl = URL.createObjectURL(file);
+    setFilePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [file]);
   const load = useCallback(async () => {
     const { data, error } = await (supabase as any).from("home_carousel_banners").select("*").order("display_order").order("created_at");
     if (error) setMessage("تعذر تحميل البانرات: " + error.message);
@@ -172,7 +179,7 @@ export default function AdminHomeBanners() {
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={e=>setFile(e.target.files?.[0] ?? null)}/>
         <button type="button" disabled={busy} onClick={()=>fileInputRef.current?.click()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted/40 px-3 py-3 text-sm font-bold disabled:opacity-50"><ImagePlus className="h-5 w-5"/>{file ? "تغيير الصورة المختارة" : "اضغط هنا لاختيار صورة من جهازك"}</button>
         <p className="text-xs text-muted-foreground">{file ? file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB" : "JPG أو PNG أو WEBP أو GIF · حتى 8 ميغابايت"}</p>
-        {file && <img src={URL.createObjectURL(file)} alt="معاينة صورة البانر" className="max-h-44 w-full rounded-xl object-contain bg-muted/30"/>}
+        {file && filePreview && <img src={filePreview} alt="معاينة صورة البانر" className="max-h-44 w-full rounded-xl object-contain bg-muted/30"/>}
       </div>
       <button disabled={busy || !file} onClick={()=>void upload()} className="md:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50"><Upload className="h-4 w-4"/>{busy ? "جارٍ الرفع..." : "رفع ونشر البانر"}</button>
     </section>

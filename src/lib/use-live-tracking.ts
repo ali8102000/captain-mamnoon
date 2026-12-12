@@ -192,7 +192,7 @@ export function useLiveTracking(opts: {
 
     supabase
       .from("live_locations")
-      .select("*")
+      .select("lat,lng,heading,updated_at")
       .eq("request_id", requestId)
       .eq("user_id", otherUserId)
       .maybeSingle()
