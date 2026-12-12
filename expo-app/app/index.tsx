@@ -1,4 +1,4 @@
-import { Redirect } from "expo-router";
+import { Redirect, type Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { useAuth } from "@/lib/auth-context";
@@ -36,7 +36,7 @@ export default function Index() {
     logoLoop.start();
     return () => logoLoop.stop();
   }, [shouldAnimateBranding, logoScale]);
-  const [nextRoute, setNextRoute] = useState<"/select-governorate" | "/auth" | "/home" | "/admin/bootstrap" | null>(null);
+  const [nextRoute, setNextRoute] = useState<Href | null>(null);
 
   // Do not add an artificial splash delay; route as soon as auth is ready.
   useEffect(() => {
@@ -57,7 +57,21 @@ export default function Index() {
               new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
             ]);
         if (active) {
-          setNextRoute(saved ? (session ? (APP_VARIANT === "customer" && roles.includes("super_admin") ? "/admin/bootstrap" : "/home") : "/auth") : "/select-governorate");
+          if (!saved) {
+            setNextRoute("/select-governorate");
+          } else if (!session) {
+            setNextRoute("/auth");
+          } else if (APP_VARIANT === "customer" && roles.includes("super_admin")) {
+            setNextRoute("/admin/bootstrap");
+          } else if (APP_VARIANT === "worker" && !roles.includes("worker")) {
+            setNextRoute("/onboarding/worker");
+          } else if (APP_VARIANT === "driver" && !roles.includes("driver")) {
+            setNextRoute({ pathname: "/onboarding/driver", params: { providerType: "driver" } });
+          } else if (APP_VARIANT === "large_driver" && !roles.includes("large_driver")) {
+            setNextRoute({ pathname: "/onboarding/driver", params: { providerType: "large_driver" } });
+          } else {
+            setNextRoute("/home");
+          }
         }
       } catch (error) {
         console.warn("[startup] Saved governorate unavailable; opening safe selection:", error);
