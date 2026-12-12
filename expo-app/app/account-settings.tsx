@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import MapView, { type MapViewHandle } from "@/components/mamnoon-map";
+import MapView, { type MamnoonRegion, type MapViewHandle } from "@/components/mamnoon-map";
 import * as Location from "expo-location";
 import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -500,7 +500,7 @@ export default function AccountSettingsScreen() {
             </View>
             <TouchableOpacity disabled={partnerMapBusy} onPress={()=>void locatePartnerBusiness()} style={styles.partnerDocButton}><Text style={styles.partnerDocTitle}>{partnerMapBusy?"جارٍ تحديد الموقع...":"تحديد موقعي الحالي"}</Text></TouchableOpacity>
             <View style={{height:250,borderRadius:14,overflow:"hidden",marginBottom:10}}>
-              <MapView ref={partnerMapRef} style={{flex:1}} initialRegion={{latitude:partnerLat,longitude:partnerLng,latitudeDelta:0.035,longitudeDelta:0.035}} onPanDrag={()=>setPartnerLocationSelected(true)} onRegionChangeComplete={region=>{setPartnerLat(region.latitude);setPartnerLng(region.longitude);}} showsUserLocation>
+              <MapView ref={partnerMapRef} style={{flex:1}} initialRegion={{latitude:partnerLat,longitude:partnerLng,latitudeDelta:0.035,longitudeDelta:0.035}} onPanDrag={()=>setPartnerLocationSelected(true)} onRegionChangeComplete={(region: MamnoonRegion)=>{setPartnerLat(region.latitude);setPartnerLng(region.longitude);}} showsUserLocation>
               </MapView>
               <View pointerEvents="none" style={{position:"absolute",left:"50%",top:"50%",marginLeft:-14,marginTop:-30,width:28,height:36,alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:30,color:"#D32F2F",fontWeight:"900",textShadowColor:"#fff",textShadowRadius:3}}>📍</Text></View>
             </View>
