@@ -3,7 +3,7 @@ import {
   ActivityIndicator, Animated, Linking, PanResponder, Platform, Pressable,
   StyleSheet, Text, View, useWindowDimensions,
 } from "react-native";
-import MapView, { AnimatedRegion, Marker, Polyline, PROVIDER_GOOGLE, Region } from "react-native-maps";
+import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
 import { supabase } from "@/lib/supabase";
 import { haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
 
@@ -34,7 +34,7 @@ const TASK_NAME = "MAMNOON_LIVE_TRIP_LOCATION_V1";
 
 export default function LiveNavigationScreen(props: Props) {
   const { width, height } = useWindowDimensions();
-  const mapRef = useRef<MapView>(null);
+  const cameraRef = useRef<CameraRef>(null);
   const providerMode = props.role !== "customer";
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [phase, setPhase] = useState<"to_pickup" | "to_destination" | "service_work" | "to_workshop" | "completed">(props.initialPhase ?? "to_pickup");
@@ -47,12 +47,6 @@ export default function LiveNavigationScreen(props: Props) {
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
-  const animatedCoordinate = useRef(new AnimatedRegion({
-    latitude: props.pickup.latitude,
-    longitude: props.pickup.longitude,
-    latitudeDelta: 0.01,
-    longitudeDelta: 0.01,
-  })).current;
   const lastRoutePoint = useRef<LatLng | null>(null);
   const lastRouteAt = useRef(0);
   const lastBroadcastAt = useRef(0);
@@ -117,7 +111,7 @@ export default function LiveNavigationScreen(props: Props) {
       setDistance(Number(payload.distance_meters ?? 0));
       setStreet(String(payload.current_street ?? ""));
       setManeuver(String(payload.next_maneuver ?? ""));
-      animatedCoordinate.timing({ ...point, latitudeDelta: 0.01, longitudeDelta: 0.01, toValue: 0, duration: 2800, useNativeDriver: false }).start();
+      
     });
     channel.on("postgres_changes", {
       event: "*", schema: "public", table: "request_navigation",
@@ -142,7 +136,7 @@ export default function LiveNavigationScreen(props: Props) {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [props.requestId, providerMode, animatedCoordinate]);
+  }, [props.requestId, providerMode]);
 
   // تحميل المسار المحفوظ للزبون، أو حسابه للمزود عبر maps-proxy.
   useEffect(() => {
@@ -195,10 +189,7 @@ export default function LiveNavigationScreen(props: Props) {
     const course = Number(props.liveHeading ?? 0);
     setLive(point);
     setHeading(course);
-    animatedCoordinate.timing({
-      ...point, latitudeDelta: 0.01, longitudeDelta: 0.01,
-      toValue: 0, duration: 900, useNativeDriver: false,
-    }).start();
+    
 
     const now = Date.now();
     if (now - lastBroadcastAt.current >= 3000) {
@@ -219,7 +210,7 @@ export default function LiveNavigationScreen(props: Props) {
     }
   }, [
     providerMode, phase, props.liveLocation?.latitude, props.liveLocation?.longitude,
-    props.liveHeading, target, fetchRoadRoute, animatedCoordinate, eta, distance, street, maneuver,
+    props.liveHeading, target, fetchRoadRoute, eta, distance, street, maneuver,
   ]);
 
   // مزامنة معلومات الانعطاف مع أول خطوة متبقية.
@@ -253,21 +244,15 @@ export default function LiveNavigationScreen(props: Props) {
   };
 
   const recenter = () => {
-    if (!live || !mapRef.current) return;
-    mapRef.current.animateCamera({
-      center: live,
-      heading: providerMode ? heading : 0,
-      pitch: providerMode ? 55 : 0,
-      zoom: providerMode ? 17.5 : 15,
-    }, { duration: 650 });
+    if (!live || !cameraRef.current) return;
+    cameraRef.current?.setStop({ center: [live.longitude, live.latitude], bearing: providerMode ? heading : 0, pitch: providerMode ? 55 : 0, zoom: providerMode ? 17.5 : 15, duration: 650 });
   };
 
   const fitRoute = () => {
     if (route?.routePoints && route.routePoints.length > 1) {
-      mapRef.current?.fitToCoordinates(route.routePoints, {
-        edgePadding: { top: 130, right: 45, bottom: expanded ? 300 : 190, left: 45 },
-        animated: true,
-      });
+      const latitudes = route.routePoints.map((point) => point.latitude);
+      const longitudes = route.routePoints.map((point) => point.longitude);
+      cameraRef.current?.fitBounds([Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)], { top: 130, right: 45, bottom: expanded ? 300 : 190, left: 45 }, 650);
     }
   };
 
@@ -285,35 +270,36 @@ export default function LiveNavigationScreen(props: Props) {
   const icon = ROLE_ICON[props.role];
   const serviceWork = props.role === "usta" && phase === "service_work";
   const sheetHeight = serviceWork ? height * 0.30 : expanded ? height * 0.55 : height * 0.28;
-  const mapInitial: Region = {
-    ...props.pickup, latitudeDelta: 0.018, longitudeDelta: 0.018,
+  const routeGeoJson = useMemo(() => ({
+    type: "FeatureCollection" as const,
+    features: route?.routePoints && route.routePoints.length > 1 ? [{
+      type: "Feature" as const, properties: {},
+      geometry: { type: "LineString" as const, coordinates: route.routePoints.map((point) => [point.longitude, point.latitude]) },
+    }] : [],
+  }), [route]);
+
+  useEffect(() => { if (route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded]);
+
+  const openWaze = () => {
+    const coords = `${target.latitude},${target.longitude}`;
+    void Linking.openURL(`https://waze.com/ul?ll=${encodeURIComponent(coords)}&navigate=yes`)
+      .catch(() => setError("تعذّر فتح Waze. تأكد من تثبيت التطبيق أو اتصال الإنترنت."));
   };
 
   return (
     <View style={styles.root}>
-      <MapView
-        ref={mapRef}
-        provider={PROVIDER_GOOGLE}
-        style={StyleSheet.absoluteFillObject}
-        initialRegion={mapInitial}
-        showsUserLocation={false}
-        showsCompass={false}
-        toolbarEnabled={false}
-        mapPadding={{ top: 105, right: 18, bottom: sheetHeight + 20, left: 18 }}
-        onMapReady={fitRoute}
-      >
-        {route?.routePoints && route.routePoints.length > 1 && <>
-          <Polyline coordinates={route.routePoints} strokeColor="#172554" strokeWidth={9} lineCap="round" lineJoin="round" />
-          <Polyline coordinates={route.routePoints} strokeColor="#3978F6" strokeWidth={5} lineCap="round" lineJoin="round" />
-        </>}
-        <Marker coordinate={props.pickup} title="موقع الاستلام"><View style={styles.pin}><Text>🟢</Text></View></Marker>
-        <Marker coordinate={props.destination} title="الوجهة"><View style={styles.pin}><Text>🏁</Text></View></Marker>
-        {(providerMode ? live : live) && (
-          <Marker.Animated coordinate={animatedCoordinate as any} flat={true} anchor={{ x: 0.5, y: 0.5 }}>
-            <View style={styles.vehicle}><Text style={{ fontSize: 27 }}>{icon}</Text></View>
-          </Marker.Animated>
+      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://tiles.openfreemap.org/styles/liberty" attribution logo compass compassPosition={{ top: 115, right: 18 }}>
+        <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
+        {routeGeoJson.features.length > 0 && (
+          <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
+            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#172554", lineWidth: 9, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#3978F6", lineWidth: 5, lineCap: "round", lineJoin: "round" }} />
+          </GeoJSONSource>
         )}
-      </MapView>
+        <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><View style={styles.pin}><Text>🟢</Text></View></Marker>
+        <Marker lngLat={[props.destination.longitude, props.destination.latitude]} anchor="bottom"><View style={styles.pin}><Text>🏁</Text></View></Marker>
+        {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={styles.vehicle}><Text style={{ fontSize: 27 }}>{icon}</Text></View></Marker>}
+      </Map>
 
       <View style={styles.topPill}>
         <Text style={styles.topMain}>{serviceWork ? "الخدمة قيد التنفيذ" : `${eta} دقيقة`}</Text>
@@ -336,6 +322,7 @@ export default function LiveNavigationScreen(props: Props) {
         <View style={styles.actions}>
           {!!props.phone && <Pressable style={styles.secondary} onPress={() => Linking.openURL(`tel:${props.phone}`)}><Text style={styles.actionText}>اتصال</Text></Pressable>}
           <Pressable style={styles.secondary} onPress={() => setExpanded(v => !v)}><Text style={styles.actionText}>{expanded ? "تصغير" : "التفاصيل"}</Text></Pressable>
+          {providerMode && !serviceWork && <Pressable style={styles.secondary} onPress={openWaze}><Text style={styles.actionText}>افتح الاتجاهات في Waze</Text></Pressable>}
           {providerMode && !serviceWork && <Pressable style={styles.primary} onPress={onArrived}><Text style={styles.actionText}>{props.role === "usta" ? "وصلت — بدء التنفيذ" : phase === "to_destination" ? "إنهاء الرحلة" : "وصلت لموقع الاستلام"}</Text></Pressable>}
           {serviceWork && <Pressable style={styles.primary} onPress={() => props.onWorkshopDestination?.(props.destination)}><Text style={styles.actionText}>التوجه لوجهة ثانية / ورشة</Text></Pressable>}
         </View>
