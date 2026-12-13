@@ -3,6 +3,8 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { useAuth } from "@/lib/auth-context";
 import mamnoonLogo from "../assets/mamnoon-logo.png";
+import startupImage from "../assets/brand/mamnoon-splash.jpg";
+import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { APP_VARIANT } from "@/lib/app-variant";
 import { useEffect, useRef, useState } from "react";
@@ -87,17 +89,7 @@ export default function Index() {
   }, [loading, brandingLoaded, splashFinished, nextRoute, session?.user.id, roles]);
 
   if (loading || !brandingLoaded || !splashFinished || !nextRoute) {
-    if (splashScreenUrl) return <View style={styles.splash}><StatusBar hidden /><ImageBackground source={{ uri: splashScreenUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /></View>;
-    return (
-      <View style={styles.center}>
-        <Animated.View style={{ transform: [{ scale: logoScale }] }}>
-          <Image source={logoUrl ? { uri: logoUrl } : mamnoonLogo} style={styles.logo} resizeMode="contain" />
-        </Animated.View>
-        <Text style={styles.brand}>أهلاً بك في {companyName}</Text>
-        <Text style={styles.tagline}>{welcomeMessage}</Text>
-        {loading ? <ActivityIndicator size="small" color="#C99A35" style={styles.loader} /> : <View style={styles.loaderSpace} />}
-      </View>
-    );
+    return <View style={styles.splash}><StatusBar hidden /><ImageBackground source={startupImage} style={StyleSheet.absoluteFillObject} resizeMode="cover" /></View>;
   }
 
   return <Redirect href={nextRoute} />;
@@ -110,5 +102,9 @@ const styles = StyleSheet.create({
   brand: { color: "#17324D", fontSize: 27, fontWeight: "900", letterSpacing: 0.1, textAlign: "center", width: "100%", maxWidth: 340, lineHeight: 38, flexShrink: 1 },
   tagline: { color: "#526477", fontSize: 15, fontWeight: "700", marginTop: 12, width: "100%", maxWidth: 340, textAlign: "center", lineHeight: 27, flexWrap: "wrap", includeFontPadding: false },
   loader: { marginTop: 26 },
+  splashBadge: { position: "absolute", bottom: 72, alignSelf: "center", borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8 },
+  splashBadgeText: { color: "#0800FF", fontSize: 18, fontWeight: "900" },
+  brandBadge: { borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8, marginBottom: 10 },
+  brandBadgeText: { color: "#0800FF", fontSize: 18, fontWeight: "900" },
   loaderSpace: { height: 42 },
 });

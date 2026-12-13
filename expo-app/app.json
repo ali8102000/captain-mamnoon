@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/mamnoon-logo.png",
+      "image": "./assets/brand/mamnoon-splash.jpg",
       "resizeMode": "cover",
       "backgroundColor": "#0800ff"
     },

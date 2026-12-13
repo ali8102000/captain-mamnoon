@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, Car, Check, Globe2, MapPin, Wrench } from "lucid
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { useWelcomePreferences } from "@/lib/welcome-preferences";
-import welcomeImage from "@/assets/welcome.jpg";
+import welcomeImage from "@/assets/mamnoon-brand.jpg";
+import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 import { serviceIcon } from "@/lib/service-visuals";
 import { useCompanyBranding } from "@/lib/company-branding";
 
@@ -163,7 +164,7 @@ function WelcomePage() {
         <h1 className="mt-7 text-3xl sm:text-4xl leading-tight font-black">{text.greeting}</h1>
         <p className="mt-3 w-full max-w-lg whitespace-pre-wrap break-words px-2 text-center text-base font-semibold leading-8 text-muted-foreground">{welcomeMessage || text.tagline}</p>
         <img
-          src={welcomeVisualUrl || welcomeImage}
+          src={welcomeImage}
           alt={
             language === "ar"
               ? "سيارة تاكسي وهاتف لتحديد الموقع وأدوات خدمات منزلية"
@@ -171,9 +172,10 @@ function WelcomePage() {
           }
           width={1024}
           height={1024}
-          style={{ width: welcomeVisualUrl ? welcomeVisualSizePx : 340, height: welcomeVisualUrl ? welcomeVisualSizePx : 340 }}
+          style={{ width: 340, height: 340 }}
           className={`mx-auto mt-5 max-w-full aspect-square object-cover rounded-3xl ${welcomeVisualAnimated ? "animate-pulse" : ""}`}
         />
+        <div className="mx-auto mt-3 inline-flex rounded-xl border-2 border-white bg-white/95 px-5 py-2 text-lg font-black text-primary shadow-md">{BRAND_ROLE_LABEL}</div>
 
         <div className="mx-auto mt-3 grid w-full max-w-[340px] grid-cols-4 gap-2" aria-label="صور الخدمات">
           {(["build", "chef", "electric_setup"] as const).map((slug) => (

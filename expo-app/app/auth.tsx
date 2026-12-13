@@ -14,6 +14,8 @@ import { palette, space } from "@/styles/theme";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { APP_VARIANT } from "@/lib/app-variant";
 import { useLanguage } from "@/lib/language-preference";
+import brandImage from "../assets/brand/mamnoon-brand.jpg";
+import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 
 type AuthStep = "phone" | "otp";
 
@@ -161,9 +163,7 @@ export default function AuthScreen() {
     }
   }
 
-  const brandMark = logoUrl
-    ? <Image source={{ uri: logoUrl }} style={styles.companyLogo} resizeMode="contain" />
-    : <LinearGradient colors={[palette.brand, palette.brandGlow]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.brandMark}><Text style={styles.brandLetter}>م</Text></LinearGradient>;
+  const brandMark = <Image source={brandImage} style={styles.companyLogo} resizeMode="cover" />;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -174,6 +174,7 @@ export default function AuthScreen() {
               {brandMark}
             </Pressable>
             <Text style={styles.brandName}>{companyName}</Text>
+            <View style={styles.roleBadge}><Text style={styles.roleBadgeText}>{BRAND_ROLE_LABEL}</Text></View>
             <Text style={styles.brandCaption}>{welcomeMessage}</Text>
           </View>
 
@@ -269,6 +270,8 @@ const styles = StyleSheet.create({
   brandMark: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center", shadowColor: palette.brand, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   brandLetter: { color: palette.white, fontSize: 34, fontWeight: "900" },
   brandName: { color: palette.ink, fontSize: 36, fontWeight: "900", marginTop: 12, letterSpacing: -0.5, width: "100%", maxWidth: 320, textAlign: "center", lineHeight: 44, flexShrink: 1 },
+  roleBadge: { borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8, marginTop: 8 },
+  roleBadgeText: { color: palette.brand, fontSize: 18, fontWeight: "900" },
   brandCaption: { color: palette.muted, fontSize: 13, fontWeight: "600", marginTop: 7, width: "100%", maxWidth: 320, textAlign: "center", lineHeight: 24, flexShrink: 1 },
   form: { flex: 1 },
   heading: { color: palette.ink, fontSize: 20, fontWeight: "900", textAlign: "center", marginBottom: 8 },

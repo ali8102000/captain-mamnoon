@@ -6,6 +6,8 @@ import { palette } from "@/styles/theme";
 import { Image as ExpoImage } from "expo-image";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { useLanguage } from "@/lib/language-preference";
+import brandImage from "../assets/brand/mamnoon-brand.jpg";
+import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 
 export default function WelcomeScreen() {
   const { language } = useLanguage();
@@ -25,10 +27,11 @@ export default function WelcomeScreen() {
   return (
     <View style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      {(splashScreenUrl || logoUrl) ? <Image source={{ uri: splashScreenUrl || logoUrl || "" }} style={styles.logo} resizeMode="contain" /> : <View style={styles.mark}><Text style={styles.markText}>م</Text></View>}
+      <Image source={brandImage} style={styles.logo} resizeMode="cover" />
+      <View style={styles.roleBadge}><Text style={styles.roleBadgeText}>{BRAND_ROLE_LABEL}</Text></View>
       <Text style={styles.brand}>{companyName}</Text>
       <Text style={styles.title}>{language === "en" ? "Welcome to Mamnoon" : language === "ku" ? "بەخێربێیت بۆ ممنون" : "أهلاً بك في ممنون"}</Text>
-      {welcomeVisualUrl ? <ExpoImage source={{uri:welcomeVisualUrl}} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/> : null}
+      <ExpoImage source={brandImage} style={styles.welcomeVisual} contentFit="cover" autoplay={welcomeVisualAnimated}/>
       <Text style={styles.desc}>{welcomeMessage}</Text>
       <ActivityIndicator size="small" color={palette.gold} style={styles.loader} />
     </View>
@@ -45,4 +48,6 @@ const styles = StyleSheet.create({
   welcomeVisual: { width: "100%", maxWidth: 340, height: 150, borderRadius: 22, marginTop: 14, backgroundColor: "#050B13" },
   desc: { color: palette.muted, fontSize: 15, fontWeight: "700", marginTop: 10, width: "100%", maxWidth: 340, textAlign: "center", lineHeight: 27, flexWrap: "wrap" },
   loader: { marginTop: 28 },
+  roleBadge: { borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8, marginTop: 8 },
+  roleBadgeText: { color: palette.brand, fontSize: 18, fontWeight: "900" },
 });

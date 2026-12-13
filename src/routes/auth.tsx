@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { signupSchema } from "@/lib/signup-validation";
 import { checkSuperAdminExists } from "@/lib/admin.functions";
 import { useCompanyBranding } from "@/lib/company-branding";
+import brandImage from "@/assets/mamnoon-brand.jpg";
+import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -226,7 +228,8 @@ function AuthPage() {
         <Link to="/welcome">{t("اللغة والترحيب", "Language & welcome")}</Link>
       </Button>
       <div className="text-center mb-6 min-w-0">
-        {welcomeVisualUrl && <img src={welcomeVisualUrl} alt={`واجهة ${companyName}`} className={`mx-auto mb-4 w-full max-w-[360px] max-h-48 rounded-2xl object-contain ${welcomeVisualAnimated ? "animate-pulse" : ""}`} />}
+        <img src={brandImage} alt={`واجهة ${companyName}`} className={`mx-auto mb-3 w-full max-w-[360px] max-h-56 rounded-2xl object-cover ${welcomeVisualAnimated ? "animate-pulse" : ""}`} />
+        <div className="mx-auto mb-4 inline-flex rounded-xl border-2 border-white bg-white/95 px-5 py-2 text-lg font-black text-primary shadow-md">{BRAND_ROLE_LABEL}</div>
         {logoUrl ? (
           <img src={logoUrl} alt={`شعار ${companyName}`} className="mx-auto mb-4 h-20 w-20 rounded-3xl bg-white object-contain p-2 shadow-elegant" />
         ) : (
