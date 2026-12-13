@@ -4,7 +4,7 @@
     "slug": "captain-mamnoon",
     "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/mamnoon-logo.png",
+    "icon": "./assets/mamnoon-logo-transparent.png",
     "scheme": "captain-mamnoon",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -28,8 +28,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/mamnoon-logo.png",
-        "backgroundColor": "#f7f8f5"
+        "foregroundImage": "./assets/mamnoon-logo-transparent.png",
+        "backgroundColor": "#00000000"
       },
       "package": "com.mamnoon.captain",
       "config": {},
