@@ -141,7 +141,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends imagemagick
-          magick assets/mamnoon-logo.png -fuzz 4% -transparent white assets/mamnoon-logo-transparent.png
+          BACKGROUND="$(magick assets/mamnoon-logo.png -format '%[pixel:p{0,0}]' info:)"
+          magick assets/mamnoon-logo.png -fuzz 8% -transparent "$BACKGROUND" assets/mamnoon-logo-transparent.png
           test -s assets/mamnoon-logo-transparent.png
           identify -format 'Launcher icon channels: %[channels]\n' assets/mamnoon-logo-transparent.png
           magick assets/mamnoon-logo-transparent.png -alpha extract -format '%[fx:minima]' info: | grep -Eq '^0(\\.0+)?
