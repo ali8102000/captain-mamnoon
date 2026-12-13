@@ -144,7 +144,97 @@ jobs:
           magick assets/mamnoon-logo.png -fuzz 4% -transparent white assets/mamnoon-logo-transparent.png
           test -s assets/mamnoon-logo-transparent.png
           identify -format 'Launcher icon channels: %[channels]\n' assets/mamnoon-logo-transparent.png
-          identify -format '%[opaque]' assets/mamnoon-logo-transparent.png | grep -qx false
+          magick assets/mamnoon-logo-transparent.png -alpha extract -format '%[fx:minima]' info: | grep -Eq '^0(\\.0+)?
+
+      - name: Generate native Android project
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Verify Google Maps key in generated Android manifest
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = "android/app/src/main/AndroidManifest.xml"
+          root = ET.parse(path).getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          found = False
+          for item in root.findall("application/meta-data"):
+              if item.get(ns + "name") == "com.google.android.geo.API_KEY":
+                  value = item.get(ns + "value", "")
+                  found = bool(value and value.strip())
+                  break
+          if not found:
+              raise SystemExit("Google Maps API key was not written to AndroidManifest.xml")
+          print("Google Maps Android manifest metadata verified (key value hidden)")
+          PY
+
+      - name: Harden Gradle against Maven Central rate limits
+        run: |
+          mkdir -p "$HOME/.gradle"
+          printf '%s\n' \
+            'systemProp.org.gradle.internal.repository.max.retries=6' \
+            'systemProp.org.gradle.internal.repository.initial.backoff=2000' \
+            >> "$HOME/.gradle/gradle.properties"
+        shell: bash
+
+      - name: Build standalone release APK
+        working-directory: expo-app/android
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon --stacktrace; then exit 0; fi
+            echo "Gradle attempt ${attempt} failed (often a Maven Central 429); retrying in 45s"
+            sleep 45
+          done
+          exit 1
+        shell: bash
+
+      - name: Sign APK with Android APK Signature Scheme v2/v3
+        working-directory: expo-app/android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          test -s "$APK"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/mamnoon-debug.keystore" \
+            -storepass android -keypass android \
+            -alias mamnoon-debug -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Mamnoon Debug,O=Mamnoon,C=IQ"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/mamnoon-debug.keystore" \
+            --ks-key-alias mamnoon-debug \
+            --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk"
+          "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
+          mkdir -p app/build/outputs/apk/verified
+          cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/app-release-standalone.apk
+
+      - name: Publish direct APK download (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}-${{ github.run_attempt }}
+          name: Android APK ${{ github.run_number }}
+          prerelease: true
+          draft: false
+          files: expo-app/android/app/build/outputs/apk/verified/app-release-standalone.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: captain-mamnoon-standalone-release-apk
+          path: expo-app/android/app/build/outputs/apk/verified/app-release-standalone.apk
+          if-no-files-found: error
+          retention-days: 14
+# Rebuild latest captain APK from main after integration batch (2026-11-30)
+# Rebuild trigger: verified main source after offer-range backend enforcement (captain).
+
 
       - name: Generate native Android project
         env:
