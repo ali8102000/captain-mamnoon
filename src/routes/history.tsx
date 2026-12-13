@@ -37,7 +37,8 @@ function HistoryPage() {
         .from("service_requests")
         .select("id, request_code, type, status, price_estimate, pickup_text, dest_text, created_at, attachment_path, customer_id, provider_id, cancelled_by, cancellation_reason")
         .or(`customer_id.eq.${session.user.id},provider_id.eq.${session.user.id}`)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(100);
       if (directError) {
         console.warn("[history] Direct request history failed:", directError.message);
         if (active) setItems([]);
@@ -53,7 +54,7 @@ function HistoryPage() {
         const { data: rows, error: teamError } = await supabase
           .from("service_requests")
           .select("id, request_code, type, status, price_estimate, pickup_text, dest_text, created_at, attachment_path, customer_id, provider_id, cancelled_by, cancellation_reason")
-          .in("id", teamIds);
+          .in("id", teamIds).limit(100);
         if (!teamError) teamRows = rows ?? [];
         else console.warn("[history] Team request history failed:", teamError.message);
       }
@@ -68,15 +69,15 @@ function HistoryPage() {
         ? await supabase.from("profiles").select("id,avatar_url").in("id", otherIds)
         : { data: [] };
       const avatarById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.avatar_url]));
-      const rows = await Promise.all(baseRows.map(async (row: any) => {
-        let workPhotoUrl: string | null = null;
-        if (row.attachment_path) {
-          const { data: signed } = await supabase.storage.from("request-attachments").createSignedUrl(row.attachment_path, 1800);
-          workPhotoUrl = signed?.signedUrl ?? null;
-        }
+      const attachmentPaths = [...new Set<string>(baseRows.map((row: any) => row.attachment_path).filter(Boolean))];
+      const { data: signedAttachments } = attachmentPaths.length
+        ? await supabase.storage.from("request-attachments").createSignedUrls(attachmentPaths, 1800)
+        : { data: [] };
+      const attachmentUrlByPath = new Map((signedAttachments ?? []).map((item: any) => [item.path, item.signedUrl]));
+      const rows = baseRows.map((row: any) => {
         const otherId = row.customer_id === session.user.id ? row.provider_id : row.customer_id;
-        return { ...row, workPhotoUrl, personAvatarUrl: otherId ? avatarById.get(otherId) ?? null : null };
-      }));
+        return { ...row, workPhotoUrl: row.attachment_path ? attachmentUrlByPath.get(row.attachment_path) ?? null : null, personAvatarUrl: otherId ? avatarById.get(otherId) ?? null : null };
+      });
       if (active) setItems(rows);
     };
     void loadHistory();

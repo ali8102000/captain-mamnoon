@@ -53,26 +53,26 @@ function SupportChatPage() {
         if (profile) targetMap.set(row.user_id, { id: row.user_id, ...profile });
       }
       setProviderTargets(Array.from(targetMap.values()));
-      const { data, error } = await (supabase as any).from("support_conversations").select("*").order("updated_at", { ascending: false });
+      const { data, error } = await (supabase as any).from("support_conversations").select("id,user_id,status,subject,ai_status,updated_at,created_at").order("updated_at", { ascending: false }).limit(200);
       if (error) throw error;
       const ids: string[] = Array.from(new Set<string>((data ?? []).map((c: any) => String(c.user_id))));
       const { data: profiles } = ids.length ? await supabase.from("profiles").select("id,full_name,phone,avatar_url").in("id", ids) : { data: [] };
       const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
       const conversationIds = (data ?? []).map((c: any) => c.id);
-      const { data: latestMessages } = conversationIds.length ? await (supabase as any).from("support_messages").select("id,conversation_id,sender_id,body,created_at,is_ai").in("conversation_id", conversationIds).order("created_at", { ascending: false }) : { data: [] };
+      const { data: latestMessages } = conversationIds.length ? await (supabase as any).from("support_messages").select("id,conversation_id,sender_id,body,created_at,is_ai").in("conversation_id", conversationIds).order("created_at", { ascending: false }).limit(1000) : { data: [] };
       const latestByConversation = new Map<string, any>();
       for (const message of latestMessages ?? []) if (!latestByConversation.has(message.conversation_id)) latestByConversation.set(message.conversation_id, message);
       const rows = (data ?? []).map((c: any) => { const lastMessage = latestByConversation.get(c.id); return { ...c, profile: byId.get(c.user_id), lastMessage, unanswered: c.ai_status === "waiting_human" || (!!lastMessage && lastMessage.sender_id === c.user_id && !lastMessage.is_ai) }; }).sort((a: any, b: any) => new Date(b.lastMessage?.created_at ?? b.updated_at).getTime() - new Date(a.lastMessage?.created_at ?? a.updated_at).getTime());
       setConversations(rows);
       setSelected((current: any) => current ? (rows.find((c: any) => c.id === current.id) ?? null) : null);
     } else {
-      const initial = await (supabase as any).from("support_conversations").select("*").eq("user_id", uid).eq("status", "open").order("updated_at", { ascending: false }).limit(1).maybeSingle();
+      const initial = await (supabase as any).from("support_conversations").select("id,user_id,status,subject,ai_status,updated_at,created_at").eq("user_id", uid).eq("status", "open").order("updated_at", { ascending: false }).limit(1).maybeSingle();
       let data = initial.data;
       if (initial.error) throw initial.error;
       if (!data) {
-        const created = await (supabase as any).from("support_conversations").insert({ user_id: uid, created_by: uid }).select("*").single();
+        const created = await (supabase as any).from("support_conversations").insert({ user_id: uid, created_by: uid }).select("id,user_id,status,subject,ai_status,updated_at,created_at").single();
         if (created.error) {
-          const retry = await (supabase as any).from("support_conversations").select("*").eq("user_id", uid).eq("status", "open").maybeSingle();
+          const retry = await (supabase as any).from("support_conversations").select("id,user_id,status,subject,ai_status,updated_at,created_at").eq("user_id", uid).eq("status", "open").maybeSingle();
           if (retry.error || !retry.data) throw created.error;
           data = retry.data;
         } else data = created.data;
@@ -90,7 +90,7 @@ function SupportChatPage() {
   }, [uid, requestId]);
 
   const loadMessages = useCallback(async (conversationId: string) => {
-    const { data, error } = await (supabase as any).from("support_messages").select("*").eq("conversation_id", conversationId).order("created_at", { ascending: true });
+    const { data, error } = await (supabase as any).from("support_messages").select("id,conversation_id,sender_id,body,created_at,is_ai,read_at").eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(500);
     if (error) throw error;
     setMessages(data ?? []);
     await (supabase as any).from("support_messages").update({ read_at: new Date().toISOString() }).eq("conversation_id", conversationId).neq("sender_id", uid).is("read_at", null);
@@ -157,10 +157,10 @@ function SupportChatPage() {
 
   async function startConversation(targetId: string) {
     if (!uid || !isStaff || customerServiceOnly) return;
-    const existing = await (supabase as any).from("support_conversations").select("*").eq("user_id", targetId).eq("status", "open").maybeSingle();
+    const existing = await (supabase as any).from("support_conversations").select("id,user_id,status,subject,ai_status,updated_at,created_at").eq("user_id", targetId).eq("status", "open").maybeSingle();
     let conversation = existing.data;
     if (!conversation) {
-      const created = await (supabase as any).from("support_conversations").insert({ user_id: targetId, created_by: uid }).select("*").single();
+      const created = await (supabase as any).from("support_conversations").insert({ user_id: targetId, created_by: uid }).select("id,user_id,status,subject,ai_status,updated_at,created_at").single();
       if (created.error) { toast.error(created.error.message); return; }
       conversation = created.data;
     }
@@ -176,7 +176,7 @@ function SupportChatPage() {
     const body = draft.trim();
     setBusy(true);
     setDraft("");
-    const { data: sentMessage, error } = await (supabase as any).from("support_messages").insert({ conversation_id: selected.id, sender_id: uid, body }).select("*").single();
+    const { data: sentMessage, error } = await (supabase as any).from("support_messages").insert({ conversation_id: selected.id, sender_id: uid, body }).select("id,conversation_id,sender_id,body,created_at,is_ai,read_at").single();
     setBusy(false);
     if (error) { setDraft(body); toast.error(error.message); }
     else if (sentMessage) {

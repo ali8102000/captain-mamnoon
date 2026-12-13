@@ -255,16 +255,17 @@ function RequestDetail() {
       if (["pending", "searching", "accepted", "in_progress"].includes(r.status)) {
         const { data: c } = await supabase
           .from("chats")
-          .select("*")
+          .select("id,request_id,created_at,updated_at")
           .eq("request_id", id)
           .maybeSingle();
         setChat(c);
         if (c) {
           const { data: m } = await supabase
             .from("messages")
-            .select("*")
+            .select("id,chat_id,sender_id,content,created_at")
             .eq("chat_id", c.id)
-            .order("created_at");
+            .order("created_at", { ascending: true })
+            .limit(500);
           setMessages(m ?? []);
         }
       } else {
