@@ -5,6 +5,8 @@ type Coords = { id?: number; lat: number; lng: number; heading?: number | null; 
 
 const MIN_DISTANCE_M = 15;
 const MAX_INTERVAL_MS = 4000;
+const ROUTE_POINT_MIN_DISTANCE_M = 30;
+const ROUTE_POINT_MAX_INTERVAL_MS = 10000;
 
 function distanceMeters(a: Coords, b: Coords): number {
   const R = 6371000;
@@ -30,6 +32,7 @@ export function useLiveTracking(opts: {
   const watchRef = useRef<number | null>(null);
   const lastPushRef = useRef<Coords | null>(null);
   const lastPushTimeRef = useRef<number>(0);
+  const lastRoutePointRef = useRef<Coords | null>(null);
   const channelRef = useRef<string>("");
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export function useLiveTracking(opts: {
     setRoutePoints([]);
     lastPushRef.current = null;
     lastPushTimeRef.current = 0;
+    lastRoutePointRef.current = null;
   }, [requestId, myUserId, otherUserId]);
 
   const push = useCallback((lat: number, lng: number, heading: number | null, accuracy: number) => {
@@ -71,18 +75,24 @@ export function useLiveTracking(opts: {
       });
 
     if (myRole === "provider") {
-      void supabase.from("trip_location_points").insert({
-        request_id: requestId,
-        user_id: myUserId,
-        role: myRole,
-        lat,
-        lng,
-        heading,
-        accuracy_m: accuracy,
-        recorded_at: coords.updatedAt,
-      } as any).then(({ error }: any) => {
-        if (error) console.warn("[live-tracking] route point insert error:", error.message);
-      });
+      const lastRoutePoint = lastRoutePointRef.current;
+      const routeElapsed = lastRoutePoint?.updatedAt ? now - Date.parse(lastRoutePoint.updatedAt) : Infinity;
+      const routeDistance = lastRoutePoint ? distanceMeters(lastRoutePoint, coords) : Infinity;
+      if (!lastRoutePoint || routeDistance >= ROUTE_POINT_MIN_DISTANCE_M || routeElapsed >= ROUTE_POINT_MAX_INTERVAL_MS) {
+        lastRoutePointRef.current = coords;
+        void supabase.from("trip_location_points").insert({
+          request_id: requestId,
+          user_id: myUserId,
+          role: myRole,
+          lat,
+          lng,
+          heading,
+          accuracy_m: accuracy,
+          recorded_at: coords.updatedAt,
+        } as any).then(({ error }: any) => {
+          if (error) console.warn("[live-tracking] route point insert error:", error.message);
+        });
+      }
     }
   }, [requestId, myUserId, myRole]);
 
