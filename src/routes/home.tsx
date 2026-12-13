@@ -29,8 +29,6 @@ import { RegionalServiceBanner } from "@/components/regional-service-banner";
 import { HomeCategoryCarousel } from "@/components/home-category-carousel";
 import { HomeBannerCampaignDialog } from "@/components/home-banner-campaign-dialog";
 import { ServiceIconPanorama } from "@/components/service-icon-panorama";
-import brandImage from "@/assets/mamnoon-brand.jpg";
-import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 
 export const Route = createFileRoute("/home")({
   ssr: false,
@@ -85,10 +83,6 @@ function HomePage() {
 
   return (
     <MobileShell>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-64 overflow-hidden rounded-b-[32px] opacity-20">
-        <img src={brandImage} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-4 text-center"><span className="inline-flex rounded-xl border-2 border-white bg-white/95 px-4 py-1.5 text-sm font-black text-primary shadow-md">{BRAND_ROLE_LABEL}</span></div>
-      </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-96 overflow-hidden">
         <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-primary/20 blur-3xl animate-float" />
         <div

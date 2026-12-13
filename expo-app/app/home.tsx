@@ -36,8 +36,6 @@ import { HomeCampaignPopups } from "@/components/home-campaign-popups";
 import { ProviderMissions } from "@/components/provider-missions";
 import MapView, { PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import brandImage from "../assets/brand/mamnoon-brand.jpg";
-import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 import { ProviderLocationMarker } from "@/components/provider-location-marker";
 import { PowerStatusSwitch } from "@/components/power-status-switch";
 
@@ -499,10 +497,6 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <View pointerEvents="none" style={styles.brandBackdrop}>
-        <Image source={brandImage} style={styles.brandBackdropImage} resizeMode="cover" />
-        <View style={styles.brandBackdropBadge}><Text style={styles.brandBackdropBadgeText}>{BRAND_ROLE_LABEL}</Text></View>
-      </View>
       {roles.includes("super_admin") && (
         <TouchableOpacity onPress={() => router.push("/admin")} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel="لوحة الإدارة">
           <LinearGradient
@@ -1632,10 +1626,6 @@ function ProviderAvailabilityDock({
 }
 
 const styles = StyleSheet.create({
-  brandBackdrop: { position: "absolute", top: 0, left: 0, right: 0, height: 230, opacity: 0.16, overflow: "hidden", borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  brandBackdropImage: { width: "100%", height: "100%" },
-  brandBackdropBadge: { position: "absolute", bottom: 16, alignSelf: "center", borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 7 },
-  brandBackdropBadgeText: { color: palette.brand, fontSize: 16, fontWeight: "900" },
   container: { flex: 1, backgroundColor: palette.pageCanvas },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: space.xl, paddingTop: 52, paddingBottom: 14, zIndex: 30, elevation: 12 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8, zIndex: 40 },

@@ -173,9 +173,9 @@ export default function AuthScreen() {
             <Pressable onPress={handleLogoTap} accessibilityRole="image" accessibilityLabel="شعار ممنون">
               {brandMark}
             </Pressable>
-            <Text style={styles.brandName}>{companyName}</Text>
+            <Text style={styles.brandName} numberOfLines={1}>{companyName}</Text>
             <View style={styles.roleBadge}><Text style={styles.roleBadgeText}>{BRAND_ROLE_LABEL}</Text></View>
-            <Text style={styles.brandCaption}>{welcomeMessage}</Text>
+            <Text style={styles.brandCaption} numberOfLines={1}>{welcomeMessage}</Text>
           </View>
 
           <View style={styles.form}>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.pageCanvas },
   flex: { flex: 1 },
   content: { flexGrow: 1, width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.xxl },
-  brandTop: { alignItems: "center", paddingBottom: 28 },
+  brandTop: { alignItems: "center", height: 248, paddingBottom: 20 },
   companyLogo: { width: 88, height: 88, borderRadius: 24, backgroundColor: "#FFFFFF", marginBottom: 6 },
   brandMark: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center", shadowColor: palette.brand, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   brandLetter: { color: palette.white, fontSize: 34, fontWeight: "900" },

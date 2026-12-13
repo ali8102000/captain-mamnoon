@@ -53,7 +53,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { refresh } = useAuth();
-  const { companyName, logoUrl, welcomeMessage, welcomeVisualUrl, welcomeVisualAnimated } = useCompanyBranding();
+  const { companyName, welcomeMessage, welcomeVisualAnimated } = useCompanyBranding();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -228,15 +228,8 @@ function AuthPage() {
         <Link to="/welcome">{t("اللغة والترحيب", "Language & welcome")}</Link>
       </Button>
       <div className="text-center mb-6 min-w-0">
-        <img src={brandImage} alt={`واجهة ${companyName}`} className={`mx-auto mb-3 w-full max-w-[360px] max-h-56 rounded-2xl object-cover ${welcomeVisualAnimated ? "animate-pulse" : ""}`} />
+        <img src={brandImage} alt={`واجهة ${companyName}`} className={`mx-auto mb-3 h-56 w-full max-w-[360px] rounded-2xl object-cover ${welcomeVisualAnimated ? "animate-pulse" : ""}`} />
         <div className="mx-auto mb-4 inline-flex rounded-xl border-2 border-white bg-white/95 px-5 py-2 text-lg font-black text-primary shadow-md">{BRAND_ROLE_LABEL}</div>
-        {logoUrl ? (
-          <img src={logoUrl} alt={`شعار ${companyName}`} className="mx-auto mb-4 h-20 w-20 rounded-3xl bg-white object-contain p-2 shadow-elegant" />
-        ) : (
-          <div className="inline-flex items-center justify-center h-20 w-20 rounded-3xl bg-gradient-to-br from-primary to-primary-glow glow-primary mb-4 shadow-elegant">
-            <span className="text-3xl font-black text-primary-foreground">م</span>
-          </div>
-        )}
         <h1 className="text-4xl font-black text-gradient">{companyName || t("ممنون", "Mamnoon")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{welcomeMessage || t("منصة النقل والخدمات", "Rides and home services")}</p>
       </div>
