@@ -4,7 +4,7 @@
     "slug": "captain-mamnoon",
     "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/mamnoon-logo.png",
+    "icon": "./assets/app-icon-original.png",
     "scheme": "captain-mamnoon",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -21,15 +21,13 @@
         "NSLocationWhenInUseUsageDescription": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
         "NSCameraUsageDescription": "نحتاج الكاميرا لالتقاط صور الملف الشخصي",
         "NSPhotoLibraryUsageDescription": "نحتاج معرض الصور لاختيار صورة الملف الشخصي",
-        "UIBackgroundModes": [
-          "location"
-        ]
+        "UIBackgroundModes": ["location"]
       }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/mamnoon-logo.png",
-        "backgroundColor": "#f7f8f5"
+        "foregroundImage": "./assets/app-icon-adaptive-foreground.png",
+        "backgroundColor": "#0107FA"
       },
       "package": "com.mamnoon.captain",
       "config": {},
@@ -48,28 +46,21 @@
     },
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/mamnoon-logo.png"
+      "favicon": "./assets/app-icon-original.png"
     },
     "plugins": [
       "expo-router",
       "expo-notifications",
-      [
-        "expo-location",
-        {
-          "locationAlwaysAndWhenInUsePermission": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
-        }
-      ]
+      ["expo-location", {
+        "locationAlwaysAndWhenInUsePermission": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
+        "isAndroidBackgroundLocationEnabled": true,
+        "isAndroidForegroundServiceEnabled": true
+      }]
     ],
     "extra": {
       "appVariant": "driver",
-      "eas": {
-        "projectId": "11b798cd-87b9-473f-b39c-eb22f069e212"
-      }
+      "eas": { "projectId": "11b798cd-87b9-473f-b39c-eb22f069e212" }
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    }
+    "runtimeVersion": { "policy": "appVersion" }
   }
 }

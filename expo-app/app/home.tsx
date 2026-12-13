@@ -61,6 +61,7 @@ type IncomingRequest = {
 };
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const { user, profile, roles, activeRole, loading: authLoading } = useAuth();
   const selectedRole = activeRole && roles.includes(activeRole)
     ? activeRole
@@ -496,7 +497,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {roles.includes("super_admin") && (
         <TouchableOpacity onPress={() => router.push("/admin")} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel="لوحة الإدارة">
           <LinearGradient

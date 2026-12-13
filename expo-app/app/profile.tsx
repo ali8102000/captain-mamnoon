@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import { MyPartnerOrders } from "@/components/my-partner-orders";
 import { palette, radius, space } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type AccountWallet = { balance_iqd: number; currency?: string };
 type DriverWallet = { balance: number; total_earned: number; total_commission: number };
@@ -48,6 +49,7 @@ function summarizeProviderEarnings(rows: WalletTransaction[]): EarningsSummary {
 }
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { language } = useLanguage();
   const ui = language === "en" ? { user: "User", myWallet: "My wallet", topup: "Top up with ZainCash", topupWallet: "Top up wallet with ZainCash", history: "Transaction history", hideHistory: "Hide transactions", noTransactions: "No financial transactions yet", myEarnings: "My earnings · last 24 hours", earningsDetails: "Earnings details", hide: "Hide", thisWeek: "This week", thisMonth: "This month", thisYear: "This year", coupons: "My coupons and offers", support: "Technical support and tickets", privacy: "Privacy policy", terms: "Terms and conditions", settings: "Settings and registration", admin: "Mamnoon administration center", complaints: "Track complaints and messages", topupTitle: "Mamnoon wallet top-up", topupHint: "Choose an amount or enter your own", amountIQD: "Amount in Iraqi dinars", anyAmount: "Enter any amount", minimum: "Minimum 5,000 IQD · Maximum 5,000,000 IQD", continuePayment: "Continue to payment", cancel: "Cancel", logout: "Sign out", changePhoto: "Change profile photo", messages: "Contact Mamnoon support", referral: "Invite link" } : language === "ku" ? { user: "بەکارهێنەر", myWallet: "جزدانەکەم", topup: "زیادکردن بە زەین کاش", topupWallet: "زیادکردنی جزدان بە زەین کاش", history: "مێژووی مامەڵەکان", hideHistory: "شاردنەوەی مامەڵەکان", noTransactions: "هیچ مامەڵەیەکی دارایی نییە", myEarnings: "داهاتەکانم · ٢٤ کاتژمێری ڕابردوو", earningsDetails: "وردەکاری داهات", hide: "شاردنەوە", thisWeek: "ئەم هەفتەیە", thisMonth: "ئەم مانگە", thisYear: "ئەم ساڵە", coupons: "کۆپۆن و ئۆفەرەکانم", support: "پشتگیری تەکنیکی و تیکەتەکان", privacy: "سیاسەتی تایبەتمەندی", terms: "مەرج و ڕێساکان", settings: "ڕێکخستنەکان و تۆمارکردن", admin: "ناوەندی بەڕێوەبردنی ممنون", complaints: "شوێنکەوتنی سکاڵا و پەیامەکان", topupTitle: "زیادکردنی باڵانسی جزدان", topupHint: "بڕێک هەڵبژێرە یان خۆت بنووسە", amountIQD: "بڕ بە دیناری عێراقی", anyAmount: "هەر بڕێک بنووسە", minimum: "کەمترین ٥,٠٠٠ دینار · زۆرترین ٥,٠٠٠,٠٠٠ دینار", continuePayment: "بەردەوامبوونی پارەدان", cancel: "هەڵوەشاندنەوە", logout: "چوونەدەرەوە", changePhoto: "گۆڕینی وێنەی پرۆفایل", messages: "پەیوەندی بە پشتگیری ممنون", referral: "بەستەری بانگهێشت" } : { user: "مستخدم", myWallet: "محفظتي", topup: "شحن عبر زين كاش", topupWallet: "شحن المحفظة عبر زين كاش", history: "سجل الحركات", hideHistory: "إخفاء الحركات", noTransactions: "لا توجد حركات مالية حالياً", myEarnings: "أرباحي · آخر ٢٤ ساعة", earningsDetails: "تفاصيل الأرباح", hide: "إخفاء", thisWeek: "هذا الأسبوع", thisMonth: "هذا الشهر", thisYear: "هذه السنة", coupons: "كوبوناتي والعروض", support: "الدعم الفني والتذاكر", privacy: "سياسة الخصوصية", terms: "الشروط والأحكام", settings: "الإعدادات وسجّل معنا", admin: "مركز إدارة ممنون", complaints: "متابعة الشكاوى ومراسلات ممنون", topupTitle: "شحن محفظة ممنون", topupHint: "اختار مبلغاً أو اكتب المبلغ اللي تريده", amountIQD: "المبلغ بالدينار العراقي", anyAmount: "اكتب أي مبلغ", minimum: "الحد الأدنى ٥٬٠٠٠ د.ع والحد الأعلى ٥٬٠٠٠٬٠٠٠ د.ع", continuePayment: "متابعة الدفع", cancel: "إلغاء", logout: "تسجيل الخروج", changePhoto: "تغيير الصورة الشخصية", messages: "مراسلة دعم ممنون", referral: "رابط الدعوة" };
   const { user, profile, roles, activeRole, setActiveRole, signOut, refresh } = useAuth();
@@ -67,7 +69,6 @@ export default function ProfileScreen() {
   const [providerTransactions, setProviderTransactions] = useState<WalletTransaction[]>([]);
   const [providerWalletOffline, setProviderWalletOffline] = useState(false);
   const [showProviderEarningsDetails, setShowProviderEarningsDetails] = useState(false);
-  const [showLogout, setShowLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [staffRank, setStaffRank] = useState<string | null>(null);
   const [referralSummary, setReferralSummary] = useState<{referral_code:string;successful_signups:number}|null>(null);
@@ -335,12 +336,7 @@ export default function ProfileScreen() {
     <View style={styles.screen}>
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 170 }}
-      scrollEventThrottle={100}
-      onScroll={(event) => {
-        const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-        setShowLogout(contentOffset.y + layoutMeasurement.height >= contentSize.height - 32);
-      }}
+      contentContainerStyle={{ paddingBottom: 230 }}
     >
       <View style={styles.header}>
         <View style={styles.avatar}>
@@ -539,7 +535,7 @@ export default function ProfileScreen() {
         </View>
       </View>
     </Modal>
-    {showLogout ? <View pointerEvents="box-none" style={styles.logoutFooter}>
+    <View pointerEvents="box-none" style={[styles.logoutFooter, { bottom: Math.max(insets.bottom, 8) + 96 }]}>
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel="تسجيل الخروج"
@@ -551,7 +547,7 @@ export default function ProfileScreen() {
         <Text style={styles.logoutButtonText}>{signingOut ? (language === "en" ? "Signing out..." : language === "ku" ? "چوونەدەرەوە..." : "جارٍ تسجيل الخروج...") : ui.logout}</Text>
         <Text style={styles.logoutButtonIcon}>{signingOut ? "…" : "↪"}</Text>
       </TouchableOpacity>
-    </View> : null}
+    </View>
     </View>
   );
 }
@@ -559,7 +555,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.pageCanvas },
   container: { flex: 1, backgroundColor: palette.pageCanvas, paddingHorizontal: space.xl, paddingTop: 54 },
-  logoutFooter: { position: "absolute", left: 20, right: 20, bottom: 102, zIndex: 40, elevation: 8 },
+  logoutFooter: { position: "absolute", left: 20, right: 20, bottom: 0, zIndex: 60, elevation: 60 },
   logoutButton: { minHeight: 54, borderRadius: radius.xl, borderWidth: 1, borderColor: "#dc262655", backgroundColor: palette.surface, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
   logoutButtonText: { color: "#dc2626", fontSize: 14, fontWeight: "900" },
   logoutButtonIcon: { color: "#dc2626", fontSize: 22, fontWeight: "900" },
