@@ -85,7 +85,7 @@ const CATEGORY_META: Record<
   },
 };
 
-export function OnboardingDriver({ largeDriverMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("provider") === "large_driver") }: { largeDriverMode?: boolean } = {}) {
+function OnboardingDriver({ largeDriverMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("provider") === "large_driver") }: { largeDriverMode?: boolean } = {}) {
   const { session, profile, loading, refresh } = useAuth();
   const navigate = useNavigate();
   const providerRole = largeDriverMode ? "large_driver" : "driver";
