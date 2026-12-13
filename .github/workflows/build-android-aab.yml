@@ -118,6 +118,15 @@ jobs:
           NODE
         shell: bash
 
+      - name: Generate transparent launcher icon from the supplied Mamnoon logo
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends imagemagick
+          magick assets/mamnoon-logo.png -fuzz 4% -transparent white assets/mamnoon-logo-transparent.png
+          test -s assets/mamnoon-logo-transparent.png
+          identify -format 'Launcher icon channels: %[channels]\n' assets/mamnoon-logo-transparent.png
+          identify -format '%[opaque]' assets/mamnoon-logo-transparent.png | grep -qx false
+
       - name: Generate Android project
         env:
           CI: "1"
