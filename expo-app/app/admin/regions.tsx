@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import { palette } from "@/styles/theme";
 import { getAdminStaffRoles } from "@/lib/admin-access";
 import { IRAQ_GOVERNORATES } from "@/lib/governorates";
+import { optimizeImageForUpload } from "@/lib/optimize-image";
 
 type Settings = { services_enabled: boolean; message_enabled: boolean; message_title: string; message_text: string; message_animate: boolean; rejection_message: string; message_image_url: string; message_float_enabled: boolean; message_width_percent: number; message_height_percent: number; message_position: "top-center" | "top-right" | "top-left"; message_top_offset: number; message_font_size: number };
 type Row = { governorate_key: string; services_enabled: boolean; message_enabled: boolean; message_title: string; message_text: string; message_animate: boolean; rejection_message: string; message_image_url: string; message_float_enabled: boolean; message_width_percent: number; message_height_percent: number; message_position: 'top-center' | 'top-right' | 'top-left'; message_top_offset: number; message_font_size: number; updated_at?: string };
@@ -25,7 +26,7 @@ export default function AdminRegionalControlsScreen() {
   const [imageUploading, setImageUploading] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await (supabase as any).from("regional_service_controls").select("*").order("governorate_key");
+    const { data, error } = await (supabase as any).from("regional_service_controls").select("governorate_key,services_enabled,message_enabled,message_title,message_text,message_animate,rejection_message,message_image_url,message_float_enabled,message_width_percent,message_height_percent,message_position,message_top_offset,message_font_size,updated_at").order("governorate_key");
     if (error) { Alert.alert("تعذّر التحميل", error.message); setRows([]); }
     else {
       setRows((data ?? []) as Row[]);
@@ -68,10 +69,11 @@ export default function AdminRegionalControlsScreen() {
     if (!user) return;
     setImageUploading(true);
     try {
-      const response = await fetch(asset.uri);
+      const optimized = await optimizeImageForUpload(asset.uri, { maxDimension: 1600, compression: 0.78 });
+      const response = await fetch(optimized.uri);
       const imageBuffer = await response.arrayBuffer();
-      const path = `${user.id}/${Date.now()}.${asset.mimeType?.split("/")[1] || "jpg"}`;
-      const { error } = await supabase.storage.from("regional-notices").upload(path, imageBuffer, { contentType: asset.mimeType || "image/jpeg", upsert: false });
+      const path = `${user.id}/${Date.now()}.${optimized.extension}`;
+      const { error } = await supabase.storage.from("regional-notices").upload(path, imageBuffer, { contentType: optimized.mimeType, upsert: false });
       if (error) throw error;
       const { data } = supabase.storage.from("regional-notices").getPublicUrl(path);
       update({ message_image_url: data.publicUrl });

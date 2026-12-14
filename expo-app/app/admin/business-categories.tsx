@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import {supabase} from "@/lib/supabase";
 import {useAuth} from "@/lib/auth-context";
 import {palette,radius,space} from "@/styles/theme";
+import {optimizeImageForUpload} from "@/lib/optimize-image";
 type Category={category_key:string;vertical:"store"|"restaurant"|"grocery"|"hotel";title:string;image_url:string;is_active:boolean;sort_order:number;tile_width_px:number;tile_height_px:number;auto_scroll_seconds:number};
 const verticalLabel=(v:string)=>v==="restaurant"?"المطاعم":v==="grocery"?"البقالة المستقلة":v==="hotel"?"الفنادق":"المحلات والمتاجر";
 export default function AdminBusinessCategoriesScreen(){
@@ -14,23 +15,22 @@ export default function AdminBusinessCategoriesScreen(){
   const {data:allowed,error:permissionError}=await supabase.rpc("is_super_admin",{p_user_id:user.id});
   if(permissionError||allowed!==true){setAuthorized(false);setRows([]);setLoading(false);setRefreshing(false);return;}
   setAuthorized(true);
-  const {data,error}=await (supabase as any).from("partner_catalog_categories").select("*").order("sort_order");
+  const {data,error}=await (supabase as any).from("partner_catalog_categories").select("category_key,vertical,title,image_url,is_active,sort_order,tile_width_px,tile_height_px,auto_scroll_seconds").order("sort_order");
   if(error)Alert.alert("تعذر تحميل الفئات",error.message);else setRows((data??[]) as Category[]);
   setLoading(false);setRefreshing(false);
  },[user?.id]);
  useEffect(()=>{void load();},[load]);
  const patch=(key:string,changes:Partial<Category>)=>setRows(current=>current.map(x=>x.category_key===key?{...x,...changes}:x));
- const create=async()=>{const name=newTitle.trim();const categoryKey=(newKey.trim()||("category-"+Date.now())).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,48);if(name.length<2||!categoryKey||!newImage){Alert.alert("بيانات ناقصة","اكتب اسم الفئة واختر صورة.");return;}setBusy("new");try{const response=await fetch(newImage);const bytes=await response.arrayBuffer();const path="business-categories/"+categoryKey+"/"+Date.now()+".jpg";const up=await supabase.storage.from("app-visuals").upload(path,bytes,{upsert:false,contentType:"image/jpeg"});if(up.error)throw up.error;const image_url=supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;const {error}=await(supabase as any).from("partner_catalog_categories").insert({category_key:categoryKey,vertical:newVertical,title:name,image_url,is_active:true,sort_order:Math.max(0,...rows.filter(x=>x.vertical===newVertical).map(x=>x.sort_order))+10,tile_width_px:72,tile_height_px:72,auto_scroll_seconds:5});if(error)throw error;setNewTitle("");setNewKey("");setNewImage(null);Alert.alert("تمت الإضافة","أضيفت الفئة وصورتها.");await load();}catch(e){Alert.alert("تعذر الإضافة",e instanceof Error?e.message:"حاول مرة ثانية");}finally{setBusy(null);}};
+ const create=async()=>{const name=newTitle.trim();const categoryKey=(newKey.trim()||("category-"+Date.now())).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,48);if(name.length<2||!categoryKey||!newImage){Alert.alert("بيانات ناقصة","اكتب اسم الفئة واختر صورة.");return;}setBusy("new");try{const optimized=await optimizeImageForUpload(newImage,{maxDimension:1200,compression:.78});const response=await fetch(optimized.uri);const bytes=await response.arrayBuffer();const path="business-categories/"+categoryKey+"/"+Date.now()+"."+optimized.extension;const up=await supabase.storage.from("app-visuals").upload(path,bytes,{upsert:false,contentType:optimized.mimeType});if(up.error)throw up.error;const image_url=supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;const {error}=await(supabase as any).from("partner_catalog_categories").insert({category_key:categoryKey,vertical:newVertical,title:name,image_url,is_active:true,sort_order:Math.max(0,...rows.filter(x=>x.vertical===newVertical).map(x=>x.sort_order))+10,tile_width_px:72,tile_height_px:72,auto_scroll_seconds:5});if(error)throw error;setNewTitle("");setNewKey("");setNewImage(null);Alert.alert("تمت الإضافة","أضيفت الفئة وصورتها.");await load();}catch(e){Alert.alert("تعذر الإضافة",e instanceof Error?e.message:"حاول مرة ثانية");}finally{setBusy(null);}};
  const upload=async(item:Category)=>{
   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,allowsEditing:true,quality:.88});
   if(result.canceled||!result.assets[0])return;
   const asset=result.assets[0];if(!asset.mimeType?.startsWith("image/")||(asset.fileSize??0)>8*1024*1024){Alert.alert("صورة غير مناسبة","اختار صورة أقل من 8 ميغابايت.");return;}
   setBusy(item.category_key);
   try{
-   const response=await fetch(asset.uri);const bytes=await response.arrayBuffer();
-   const ext=(asset.fileName?.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"")||"jpg";
-   const path="business-categories/"+item.category_key+"/"+Date.now()+"."+ext;
-   const {error}=await supabase.storage.from("app-visuals").upload(path,bytes,{upsert:false,contentType:asset.mimeType||"image/jpeg"});
+   const optimized=await optimizeImageForUpload(asset.uri,{maxDimension:1200,compression:.78});const response=await fetch(optimized.uri);const bytes=await response.arrayBuffer();
+   const path="business-categories/"+item.category_key+"/"+Date.now()+"."+optimized.extension;
+   const {error}=await supabase.storage.from("app-visuals").upload(path,bytes,{upsert:false,contentType:optimized.mimeType});
    if(error)throw error;
    const url=supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;
    patch(item.category_key,{image_url:url});

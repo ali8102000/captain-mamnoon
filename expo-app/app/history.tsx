@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { router } from "expo-router";
-import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
+import { RequestListSkeleton } from "@/components/skeleton";
+import { Image as ExpoImage } from "expo-image";
+
+const PAGE_SIZE = 20;
 
 type HistoryRequest = {
   id: string;
@@ -50,13 +54,16 @@ export default function HistoryScreen() {
   const [showAllRequests, setShowAllRequests] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [usingCachedData, setUsingCachedData] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!user?.id) {
       setRequests([]);
       setUsingCachedData(false);
+      setLoading(false);
       return;
     }
+    setLoading(true);
     const cacheKey = `mamnoon-history-v1_${user.id}`;
     try {
       const { data, error } = await supabase
@@ -64,19 +71,21 @@ export default function HistoryScreen() {
         .select("id,type,status,created_at,price_estimate,request_code,pickup_text,dest_text,attachment_path,customer_id,provider_id,cancelled_by,cancellation_reason")
         .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
         .order("created_at", { ascending: false })
-        .limit(1000);
+        .range(0, PAGE_SIZE - 1);
       if (error) throw error;
       const { data: memberships, error: membershipError } = await (supabase as any)
         .from("service_request_providers")
         .select("request_id")
-        .eq("provider_id", user.id);
+        .eq("provider_id", user.id)
+        .range(0, PAGE_SIZE - 1);
       let teamRows: any[] = [];
       if (!membershipError && memberships?.length) {
         const teamIds = [...new Set<string>(memberships.map((row: any) => String(row.request_id)))];
         const { data: rows, error: teamError } = await supabase
           .from("service_requests")
           .select("id,type,status,created_at,price_estimate,request_code,pickup_text,dest_text,attachment_path,customer_id,provider_id,cancelled_by,cancellation_reason")
-          .in("id", teamIds);
+          .in("id", teamIds)
+          .range(0, PAGE_SIZE - 1);
         if (!teamError) teamRows = rows ?? [];
         else console.warn("[history] Team request history failed:", teamError.message);
       }
@@ -85,7 +94,7 @@ export default function HistoryScreen() {
       [...(data ?? []), ...teamRows].forEach((row) => merged.set(row.id, row));
       const baseRows = [...merged.values()]
         .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-        .slice(0, 500);
+        .slice(0, PAGE_SIZE);
       const otherIds = [...new Set<string>(baseRows.map((row: any) =>
         String(row.customer_id === user.id ? row.provider_id : row.customer_id || ""),
       ).filter(Boolean))];
@@ -120,6 +129,8 @@ export default function HistoryScreen() {
         setRequests([]);
       }
       setUsingCachedData(true);
+    } finally {
+      setLoading(false);
     }
   }, [user?.id]);
 
@@ -173,7 +184,9 @@ export default function HistoryScreen() {
         contentContainerStyle={{ paddingBottom: 104 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {visibleRequests.length === 0 ? (
+        {loading ? (
+          <RequestListSkeleton />
+        ) : visibleRequests.length === 0 ? (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>{ui.empty}</Text>
             <Text style={styles.emptySub}>{ui.emptyHint}</Text>
@@ -194,10 +207,10 @@ export default function HistoryScreen() {
             >
               <View style={styles.cardMedia}>
                 {req.person_avatar_url
-                  ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} />
+                  ? <ExpoImage source={req.person_avatar_url} style={styles.personAvatar} cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
                 {req.attachment_url
-                  ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} />
+                  ? <ExpoImage source={req.attachment_url} style={styles.workPhoto} cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{ui.photo}</Text></View>}
               </View>
               <View style={{ flex: 1, gap: 3 }}>

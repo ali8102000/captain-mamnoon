@@ -1,11 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { router } from "expo-router";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
+import { ChatListSkeleton } from "@/components/skeleton";
+
+const PAGE_SIZE = 20;
 
 type ChatListItem = {
   id: string;
@@ -23,8 +26,10 @@ export default function MessagesScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [usingCachedData, setUsingCachedData] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
 
-  const loadChats = useCallback(async () => {
+  const loadChats = useCallback(async (page = 0, append = false) => {
     if (!user?.id) {
       setChats([]);
       setUsingCachedData(false);
@@ -70,8 +75,10 @@ export default function MessagesScreen() {
         .from("chats")
         .select("id, request_id, customer_id, provider_id, created_at, request:service_requests(type, status)")
         .in("request_id", activeIds)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
       if (error || !data) throw error ?? new Error("تعذر تحميل المحادثات");
+      setHasMore(data.length === PAGE_SIZE);
       const otherIds = [...new Set(data.map((chat) =>
         chat.customer_id === user.id ? chat.provider_id : chat.customer_id
       ))];
@@ -86,7 +93,7 @@ export default function MessagesScreen() {
         request: Array.isArray(chat.request) ? chat.request[0] ?? null : chat.request,
         other: profileById.get(chat.customer_id === user.id ? chat.provider_id : chat.customer_id) ?? null,
       })) as ChatListItem[];
-      setChats(rows);
+      setChats((current) => append ? [...current, ...rows.filter((row) => !current.some((item) => item.id === row.id))] : rows);
       setUsingCachedData(false);
       await SecureStore.setItemAsync(cacheKey, JSON.stringify(rows)).catch((cacheError) => {
         console.warn("[offline] Could not save chat list:", cacheError);
@@ -117,12 +124,20 @@ export default function MessagesScreen() {
     return () => {
       supabase.removeChannel(sub);
     };
-  }, [loadChats]);
+  }, [loadChats, user?.id]);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadChats();
+    setHasMore(true);
+    await loadChats(0, false);
     setRefreshing(false);
+  };
+
+  const loadMore = async () => {
+    if (loading || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    await loadChats(Math.floor(chats.length / PAGE_SIZE), true);
+    setLoadingMore(false);
   };
 
   return (
@@ -143,19 +158,18 @@ export default function MessagesScreen() {
         }}
         style={styles.supportButton}
       ><Text style={styles.supportButtonText}>{ui.support}</Text></TouchableOpacity>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 104 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
         {loading ? (
-          <Text style={styles.empty}>{ui.loading}</Text>
+          <ChatListSkeleton />
         ) : chats.length === 0 ? (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>{ui.emptyTitle}</Text>
             <Text style={styles.emptySub}>{ui.emptyHint}</Text>
           </View>
         ) : (
-          chats.map((chat) => (
+          <FlatList
+            data={chats}
+            keyExtractor={(chat) => chat.id}
+            renderItem={({ item: chat }) => (
             <TouchableOpacity
               key={chat.id}
               style={styles.chatCard}
@@ -180,9 +194,14 @@ export default function MessagesScreen() {
               </View>
               <Text style={styles.chatArrow}>←</Text>
             </TouchableOpacity>
-          ))
+            )}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.4}
+            contentContainerStyle={{ paddingBottom: 104 }}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            ListFooterComponent={loadingMore ? <ChatListSkeleton rows={1} /> : null}
+          />
         )}
-      </ScrollView>
     </View>
   );
 }
