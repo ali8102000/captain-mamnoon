@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileShell } from "@/components/mobile-shell";
@@ -28,61 +28,76 @@ function HistoryPage() {
   const [items, setItems] = useState<any[]>([]);
   const [tab, setTab] = useState<"all" | "active" | "done">("all");
   const [showAllRequests, setShowAllRequests] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [nextOffset, setNextOffset] = useState(0);
+  const loadSequenceRef = useRef(0);
 
-  useEffect(() => {
+  const loadHistory = useCallback(async (offset = 0, append = false) => {
     if (!session) return;
-    let active = true;
-    const loadHistory = async () => {
-      const { data: directRows, error: directError } = await supabase
-        .from("service_requests")
-        .select("id, request_code, type, status, price_estimate, pickup_text, dest_text, created_at, attachment_path, customer_id, provider_id, cancelled_by, cancellation_reason")
-        .or(`customer_id.eq.${session.user.id},provider_id.eq.${session.user.id}`)
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (directError) {
-        console.warn("[history] Direct request history failed:", directError.message);
-        if (active) setItems([]);
-        return;
-      }
-      const { data: memberships, error: membershipError } = await (supabase as any)
-        .from("service_request_providers")
-        .select("request_id")
-        .eq("provider_id", session.user.id);
-      let teamRows: any[] = [];
-      if (!membershipError && memberships?.length) {
-        const teamIds = [...new Set<string>(memberships.map((row: any) => String(row.request_id)))];
-        const { data: rows, error: teamError } = await supabase
-          .from("service_requests")
-          .select("id, request_code, type, status, price_estimate, pickup_text, dest_text, created_at, attachment_path, customer_id, provider_id, cancelled_by, cancellation_reason")
-          .in("id", teamIds).limit(100);
-        if (!teamError) teamRows = rows ?? [];
-        else console.warn("[history] Team request history failed:", teamError.message);
-      }
-      if (membershipError) console.warn("[history] Team membership history unavailable:", membershipError.message);
-      const merged = new Map<string, any>();
-      [...(directRows ?? []), ...teamRows].forEach((row) => merged.set(row.id, row));
-      const baseRows = [...merged.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-      const otherIds = [...new Set<string>(baseRows.map((row: any) =>
+    const loadId = ++loadSequenceRef.current;
+    if (append) setLoadingMore(true);
+    else if (offset === 0) setInitialLoading(true);
+    try {
+      const { data: baseRows, error } = await supabase.rpc("get_my_request_history", {
+        p_limit: 20,
+        p_offset: offset,
+      });
+      if (error) throw error;
+      if (loadId !== loadSequenceRef.current) return;
+      const historyRows = (baseRows ?? []) as any[];
+      setHasMore(historyRows.length === 20);
+      setNextOffset(offset + 20);
+
+      const otherIds = [...new Set<string>(historyRows.map((row: any) =>
         String(row.customer_id === session.user.id ? row.provider_id : row.customer_id || ""),
       ).filter(Boolean))];
       const { data: profiles } = otherIds.length
         ? await supabase.from("profiles").select("id,avatar_url").in("id", otherIds)
         : { data: [] };
       const avatarById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.avatar_url]));
-      const attachmentPaths = [...new Set<string>(baseRows.map((row: any) => row.attachment_path).filter(Boolean))];
+      const attachmentPaths = [...new Set<string>(historyRows.map((row: any) => row.attachment_path).filter(Boolean))];
       const { data: signedAttachments } = attachmentPaths.length
         ? await supabase.storage.from("request-attachments").createSignedUrls(attachmentPaths, 1800)
         : { data: [] };
       const attachmentUrlByPath = new Map((signedAttachments ?? []).map((item: any) => [item.path, item.signedUrl]));
-      const rows = baseRows.map((row: any) => {
+      const rows = historyRows.map((row: any) => {
         const otherId = row.customer_id === session.user.id ? row.provider_id : row.customer_id;
-        return { ...row, workPhotoUrl: row.attachment_path ? attachmentUrlByPath.get(row.attachment_path) ?? null : null, personAvatarUrl: otherId ? avatarById.get(otherId) ?? null : null };
+        return {
+          ...row,
+          workPhotoUrl: row.attachment_path ? attachmentUrlByPath.get(row.attachment_path) ?? null : null,
+          personAvatarUrl: otherId ? avatarById.get(otherId) ?? null : null,
+        };
       });
-      if (active) setItems(rows);
-    };
-    void loadHistory();
-    return () => { active = false; };
+      if (loadId !== loadSequenceRef.current) return;
+      setItems(current => {
+        if (!append) return rows;
+        const merged = new Map(current.map(row => [row.id, row]));
+        rows.forEach(row => merged.set(row.id, row));
+        return [...merged.values()].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at));
+      });
+      setInitialLoading(false);
+      setLoadingMore(false);
+    } catch (loadError) {
+      console.warn("[history] Request history unavailable:", loadError);
+      if (loadId === loadSequenceRef.current) {
+        if (!append) setItems([]);
+        setHasMore(false);
+        setInitialLoading(false);
+        setLoadingMore(false);
+      }
+    }
   }, [session]);
+
+  useEffect(() => {
+    void loadHistory(0, false);
+    return () => { loadSequenceRef.current += 1; };
+  }, [loadHistory]);
+
+  const loadMore = () => {
+    if (hasMore && !loadingMore) void loadHistory(nextOffset, true);
+  };
 
   if (loading) return null;
   if (!session) return <Navigate to="/auth" />;
@@ -119,7 +134,11 @@ function HistoryPage() {
           ))}
         </div>
 
-        {filtered.length === 0 ? (
+        {initialLoading && filtered.length === 0 ? (
+          <div className="space-y-3">
+            {[0, 1, 2].map((item) => <div key={item} className="glass rounded-2xl p-4 flex items-center gap-3 animate-pulse"><div className="h-12 w-14 rounded-xl bg-muted" /><div className="flex-1 space-y-2"><div className="h-3 w-2/3 rounded bg-muted" /><div className="h-2.5 w-full rounded bg-muted" /><div className="h-2.5 w-1/3 rounded bg-muted" /></div></div>)}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
             <ClipboardList className="h-10 w-10 mx-auto mb-3 opacity-50" />
             لا توجد طلبات بعد
@@ -170,6 +189,7 @@ function HistoryPage() {
             ))}
           </div>
         )}
+        {hasMore ? <button type="button" disabled={loadingMore} onClick={loadMore} className="mt-4 w-full rounded-xl border border-primary px-4 py-3 text-sm font-black text-primary disabled:opacity-50">{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 طلباً إضافياً"}</button> : null}
       </div>
     </MobileShell>
   );
