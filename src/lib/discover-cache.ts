@@ -13,6 +13,14 @@ function storage(): Storage | null {
   }
 }
 
+function removePersisted(key: string) {
+  try {
+    storage()?.removeItem(STORAGE_PREFIX + key);
+  } catch {
+    // Ignore browser storage restrictions.
+  }
+}
+
 function remember<T>(key: string, value: T, ttlMs: number) {
   cache.delete(key);
   cache.set(key, { value, expiresAt: Date.now() + ttlMs });
@@ -20,6 +28,7 @@ function remember<T>(key: string, value: T, ttlMs: number) {
     const oldestKey = cache.keys().next().value;
     if (oldestKey === undefined) break;
     cache.delete(oldestKey);
+    removePersisted(oldestKey);
   }
 }
 
@@ -31,7 +40,7 @@ function readPersisted<T>(key: string): CacheEntry<T> | null {
     if (!raw) return null;
     const entry = JSON.parse(raw) as CacheEntry<T>;
     if (!entry || typeof entry.expiresAt !== "number" || entry.expiresAt <= Date.now()) {
-      store.removeItem(STORAGE_PREFIX + key);
+      removePersisted(key);
       return null;
     }
     return entry;
@@ -64,7 +73,10 @@ export async function getOrLoadDiscoverData<T>(
     remember(key, cached.value, cached.expiresAt - Date.now());
     return cached.value;
   }
-  if (cached) cache.delete(key);
+  if (cached) {
+    cache.delete(key);
+    removePersisted(key);
+  }
 
   const pending = inflight.get(key);
   if (pending) return pending as Promise<T>;
@@ -85,16 +97,15 @@ export async function getOrLoadDiscoverData<T>(
 
 export function invalidateDiscoverData(key: string) {
   cache.delete(key);
-  try {
-    storage()?.removeItem(STORAGE_PREFIX + key);
-  } catch {
-    // Ignore browser storage restrictions.
-  }
+  removePersisted(key);
 }
 
 export function invalidateDiscoverDataPrefix(prefix: string) {
   for (const key of cache.keys()) {
-    if (key.startsWith(prefix)) cache.delete(key);
+    if (key.startsWith(prefix)) {
+      cache.delete(key);
+      removePersisted(key);
+    }
   }
   const store = storage();
   if (!store) return;
