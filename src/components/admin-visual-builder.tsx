@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Eye, ImagePlus, LayoutTemplate, Plus, Save, Smartphone, Table2, Trophy, Vote, X, Check, ChevronUp, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compression";
 
 type UiElement = {
   element_key: string; label: string; screen_key: string; placement_key: string;
@@ -214,9 +215,10 @@ export default function AdminVisualBuilder() {
     if (!file.type.startsWith("image/")) { setMessage("اختار ملف صورة فقط."); return; }
     if (file.size > 8 * 1024 * 1024) { setMessage("حجم الصورة لازم يكون أقل من 8 ميغابايت."); return; }
     setUploading(true);
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const optimizedFile = await compressImage(file);
+    const safeName = optimizedFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
     const path = `${selected.element_key}/${Date.now()}-${safeName}`;
-    const { error } = await supabase.storage.from("app-visuals").upload(path, file, { upsert: true, contentType: file.type });
+    const { error } = await supabase.storage.from("app-visuals").upload(path, optimizedFile, { upsert: true, contentType: optimizedFile.type });
     if (error) setMessage("فشل رفع الصورة: " + error.message);
     else {
       const { data } = supabase.storage.from("app-visuals").getPublicUrl(path);
@@ -258,8 +260,9 @@ export default function AdminVisualBuilder() {
     let campaignImagePath: string | null = null;
     if (campaignImageFile) {
       if (!campaignImageFile.type.startsWith("image/") || campaignImageFile.size > 8 * 1024 * 1024) { setMessage("صورة الاستطلاع لازم تكون صورة وحجمها أقل من 8 ميغابايت."); setSaving(false); return; }
-      campaignImagePath = `campaign-popups/${Date.now()}-${campaignImageFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-      const upload = await supabase.storage.from("app-visuals").upload(campaignImagePath, campaignImageFile, { upsert: false, contentType: campaignImageFile.type });
+      const optimizedCampaignImage = await compressImage(campaignImageFile);
+      campaignImagePath = `campaign-popups/${Date.now()}-${optimizedCampaignImage.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const upload = await supabase.storage.from("app-visuals").upload(campaignImagePath, optimizedCampaignImage, { upsert: false, contentType: optimizedCampaignImage.type });
       if (upload.error) { setMessage("تعذر رفع صورة الاستطلاع: " + upload.error.message); setSaving(false); return; }
       campaignImageUrl = supabase.storage.from("app-visuals").getPublicUrl(campaignImagePath).data.publicUrl;
     }
