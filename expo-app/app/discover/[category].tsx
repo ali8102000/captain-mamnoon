@@ -72,7 +72,7 @@ export default function DiscoverCategoryScreen() {
   const load = useCallback(async (requestedPage = 0, append = false) => {
     const loadId = ++loadSequenceRef.current;
     if (append) setLoadingMore(true);
-    else { setLoading(true); setHasMore(false); }
+    else { setLoading(true); setHasMore(false); setItems([]); setProducts([]); }
     const rangeStart = requestedPage * PAGE_SIZE;
     const rangeEnd = rangeStart + PAGE_SIZE - 1;
     setError("");
