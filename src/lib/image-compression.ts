@@ -1,38 +1,49 @@
-// Image compression utility — reduces file size before upload to save bandwidth.
-// Uses canvas to resize and compress JPEG/PNG images.
-
+// Resize large uploaded photos and prefer WebP to reduce storage and transfer costs.
+// Keep animated GIFs and SVG artwork intact; WebP is used when the browser supports it.
 export async function compressImage(
   file: File,
-  maxWidth = 1280,
-  maxHeight = 1280,
-  quality = 0.7,
+  maxWidth = 1600,
+  maxHeight = 1600,
+  quality = 0.76,
 ): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
-  if (file.size < 100_000) return file; // skip small files
+  if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
+  if (file.size < 100_000) return file;
 
   try {
     const img = await loadImage(file);
     const { width, height } = calculateDimensions(img.width, img.height, maxWidth, maxHeight);
-
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-
     ctx.drawImage(img, 0, 0, width, height);
 
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/jpeg", quality);
-    });
+    const webp = await toBlob(canvas, "image/webp", quality);
+    let blob: Blob | null = webp?.type === "image/webp" ? webp : null;
+    let outputType = "image/webp";
+
+    if (!blob && file.type === "image/png") {
+      // Preserve transparency if WebP encoding is unavailable.
+      blob = await toBlob(canvas, "image/png");
+      outputType = "image/png";
+    } else if (!blob) {
+      blob = await toBlob(canvas, "image/jpeg", quality);
+      outputType = "image/jpeg";
+    }
 
     if (!blob) return file;
-
-    const compressedName = file.name.replace(/\.(png|webp|gif)$/i, ".jpg");
-    return new File([blob], compressedName, { type: "image/jpeg" });
+    const extension = outputType === "image/webp" ? ".webp" : outputType === "image/png" ? ".png" : ".jpg";
+    const compressedName = file.name.replace(/\.[^.]+$/, "") + extension;
+    return new File([blob], compressedName, { type: outputType, lastModified: file.lastModified });
   } catch {
     return file;
   }
+}
+
+function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
 function loadImage(file: File): Promise<HTMLImageElement> {
