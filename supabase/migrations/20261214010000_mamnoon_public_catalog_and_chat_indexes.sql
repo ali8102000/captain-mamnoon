@@ -12,13 +12,30 @@ CREATE OR REPLACE FUNCTION public.get_my_request_history(
   p_limit integer DEFAULT 20,
   p_offset integer DEFAULT 0
 )
-RETURNS SETOF public.service_requests
+RETURNS TABLE (
+  id uuid,
+  request_code text,
+  type public.request_type,
+  status public.request_status,
+  price_estimate numeric,
+  pickup_text text,
+  dest_text text,
+  created_at timestamptz,
+  attachment_path text,
+  customer_id uuid,
+  provider_id uuid,
+  cancelled_by uuid,
+  cancellation_reason text
+)
 LANGUAGE sql
 STABLE
 SECURITY INVOKER
 SET search_path = public
 AS $function$
-  SELECT sr.*
+  SELECT
+    sr.id, sr.request_code, sr.type, sr.status, sr.price_estimate,
+    sr.pickup_text, sr.dest_text, sr.created_at, sr.attachment_path,
+    sr.customer_id, sr.provider_id, sr.cancelled_by, sr.cancellation_reason
   FROM public.service_requests AS sr
   WHERE sr.customer_id = (SELECT auth.uid())
      OR sr.provider_id = (SELECT auth.uid())
