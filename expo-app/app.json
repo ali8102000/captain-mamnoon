@@ -21,9 +21,7 @@
         "NSLocationWhenInUseUsageDescription": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
         "NSCameraUsageDescription": "نحتاج الكاميرا لالتقاط صور الملف الشخصي",
         "NSPhotoLibraryUsageDescription": "نحتاج معرض الصور لاختيار صورة الملف الشخصي",
-        "UIBackgroundModes": [
-          "location"
-        ]
+        "UIBackgroundModes": ["location"]
       }
     },
     "android": {
@@ -48,28 +46,21 @@
     },
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/mamnoon-logo.png"
+      "favicon": "./assets/app-icon-original.png"
     },
     "plugins": [
       "expo-router",
       "expo-notifications",
-      [
-        "expo-location",
-        {
-          "locationAlwaysAndWhenInUsePermission": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
-        }
-      ]
+      ["expo-location", {
+        "locationAlwaysAndWhenInUsePermission": "نحتاج موقعك لعرض الخدمات القريبة وتتبع الرحلات",
+        "isAndroidBackgroundLocationEnabled": true,
+        "isAndroidForegroundServiceEnabled": true
+      }]
     ],
     "extra": {
       "appVariant": "driver",
-      "eas": {
-        "projectId": "11b798cd-87b9-473f-b39c-eb22f069e212"
-      }
+      "eas": { "projectId": "11b798cd-87b9-473f-b39c-eb22f069e212" }
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    }
+    "runtimeVersion": { "policy": "appVersion" }
   }
 }

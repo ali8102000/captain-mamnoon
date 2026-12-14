@@ -151,8 +151,8 @@ if (!nativeAuthContextSource.includes("rolePreferenceKey") ||
 
 const apkWorkflowSource = await readSource("../.github/workflows/build-android-apk.yml");
 const aabWorkflowSource = await readSource("../.github/workflows/build-android-aab.yml");
-if (apkWorkflowSource.includes("  pull_request:")) {
-  missing.push("Full APK builds should run on main only; PRs use the faster mobile CI export checks.");
+if (!apkWorkflowSource.includes("  pull_request:") || !apkWorkflowSource.includes("  workflow_dispatch:")) {
+  missing.push("APK workflow must support pull-request verification and manual GitHub Actions builds.");
 }
 if (!aabWorkflowSource.includes("concurrency:") ||
     !/^\s*group: android-aab-[^\n]+/m.test(aabWorkflowSource) ||
