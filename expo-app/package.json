@@ -46,7 +46,8 @@
     "mamnoon-overlay-permission": "file:./modules/mamnoon-overlay-permission",
     "expo-build-properties": "~1.0.10",
     "react-native-worklets": "0.5.1",
-    "@maplibre/maplibre-react-native": "11.4.0"
+    "@maplibre/maplibre-react-native": "11.4.0",
+    "expo-file-system": "~19.0.24"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
