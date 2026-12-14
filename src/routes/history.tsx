@@ -40,7 +40,7 @@ function HistoryPage() {
     if (append) setLoadingMore(true);
     else if (offset === 0) setInitialLoading(true);
     try {
-      const { data: baseRows, error } = await supabase.rpc("get_my_request_history", {
+      const { data: baseRows, error } = await (supabase as any).rpc("get_my_request_history", {
         p_limit: 20,
         p_offset: offset,
       });
