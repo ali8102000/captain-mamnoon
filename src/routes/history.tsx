@@ -153,8 +153,8 @@ function HistoryPage() {
                 className="glass rounded-2xl p-4 flex items-center gap-3 btn-press"
               >
                 <div className="flex w-14 shrink-0 flex-col items-center gap-1">
-                  {r.personAvatarUrl ? <img src={r.personAvatarUrl} alt="صورة الشخص" className="h-9 w-9 rounded-full object-cover" /> : <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10">👤</div>}
-                  {r.workPhotoUrl ? <img src={r.workPhotoUrl} alt="صورة العمل" className="h-10 w-14 rounded-lg object-cover" /> : <div className="grid h-10 w-14 place-items-center rounded-lg bg-surface-2 text-[9px] text-muted-foreground">صورة العمل</div>}
+                  {r.personAvatarUrl ? <img src={r.personAvatarUrl} alt="صورة الشخص" loading="lazy" decoding="async" className="h-9 w-9 rounded-full object-cover" /> : <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10">👤</div>}
+                  {r.workPhotoUrl ? <img src={r.workPhotoUrl} alt="صورة العمل" loading="lazy" decoding="async" className="h-10 w-14 rounded-lg object-cover" /> : <div className="grid h-10 w-14 place-items-center rounded-lg bg-surface-2 text-[9px] text-muted-foreground">صورة العمل</div>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-sm truncate">{r.type === "taxi" ? "رحلة تكسي" : "خدمة منزلية"}</div>
