@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { router } from "expo-router";
-import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { Image } from "expo-image";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
@@ -49,12 +50,14 @@ export default function HistoryScreen() {
   const [tab, setTab] = useState<"all" | "active" | "done">("all");
   const [showAllRequests, setShowAllRequests] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [usingCachedData, setUsingCachedData] = useState(false);
 
   const load = useCallback(async () => {
     if (!user?.id) {
       setRequests([]);
       setUsingCachedData(false);
+      setInitialLoading(false);
       return;
     }
     const cacheKey = `mamnoon-history-v1_${user.id}`;
@@ -93,18 +96,30 @@ export default function HistoryScreen() {
         ? await supabase.from("profiles").select("id,avatar_url").in("id", otherIds)
         : { data: [] };
       const avatarById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.avatar_url]));
-      const rows = await Promise.all(baseRows.map(async (row: any) => {
-        let attachment_url: string | null = null;
-        if (row.attachment_path) {
-          const { data: signed } = await supabase.storage.from("request-attachments")
-            .createSignedUrl(row.attachment_path, 60 * 30);
-          attachment_url = signed?.signedUrl ?? null;
-        }
+      // Sign every attachment in one Storage request instead of one request per row.
+      const attachmentPaths = [...new Set<string>(
+        baseRows.map((row: any) => row.attachment_path).filter(Boolean),
+      )];
+      const { data: signedAttachments, error: signedAttachmentsError } = attachmentPaths.length
+        ? await supabase.storage.from("request-attachments").createSignedUrls(attachmentPaths, 60 * 30)
+        : { data: [], error: null };
+      if (signedAttachmentsError) {
+        console.warn("[history] Attachment URL batch failed:", signedAttachmentsError.message);
+      }
+      const attachmentUrlByPath = new Map(
+        (signedAttachments ?? []).map((item: any) => [item.path, item.signedUrl]),
+      );
+      const rows = baseRows.map((row: any) => {
         const otherId = row.customer_id === user.id ? row.provider_id : row.customer_id;
-        return { ...row, attachment_url, person_avatar_url: otherId ? avatarById.get(otherId) ?? null : null };
-      })) as HistoryRequest[];
+        return {
+          ...row,
+          attachment_url: row.attachment_path ? attachmentUrlByPath.get(row.attachment_path) ?? null : null,
+          person_avatar_url: otherId ? avatarById.get(otherId) ?? null : null,
+        };
+      }) as HistoryRequest[];
       setRequests(rows);
       setUsingCachedData(false);
+      setInitialLoading(false);
       try {
         await SecureStore.setItemAsync(cacheKey, JSON.stringify(rows.map(({ attachment_url, ...row }) => row)));
       } catch (cacheError) {
@@ -120,6 +135,7 @@ export default function HistoryScreen() {
         setRequests([]);
       }
       setUsingCachedData(true);
+      setInitialLoading(false);
     }
   }, [user?.id]);
 
@@ -173,7 +189,23 @@ export default function HistoryScreen() {
         contentContainerStyle={{ paddingBottom: 104 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {visibleRequests.length === 0 ? (
+        {initialLoading && visibleRequests.length === 0 ? (
+          <View style={{ gap: 10, paddingTop: 12 }}>
+            {[0, 1, 2].map((item) => (
+              <View key={item} style={[styles.card, { minHeight: 88 }]}>
+                <View style={{ width: 58, gap: 6 }}>
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: palette.surfaceSoft }} />
+                </View>
+                <View style={{ flex: 1, gap: 9 }}>
+                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : visibleRequests.length === 0 ? (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>{ui.empty}</Text>
             <Text style={styles.emptySub}>{ui.emptyHint}</Text>
@@ -194,10 +226,10 @@ export default function HistoryScreen() {
             >
               <View style={styles.cardMedia}>
                 {req.person_avatar_url
-                  ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} />
+                  ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} contentFit="cover" cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
                 {req.attachment_url
-                  ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} />
+                  ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} contentFit="cover" cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{ui.photo}</Text></View>}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
