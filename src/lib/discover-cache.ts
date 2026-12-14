@@ -85,7 +85,11 @@ export async function getOrLoadDiscoverData<T>(
 
 export function invalidateDiscoverData(key: string) {
   cache.delete(key);
-  storage()?.removeItem(STORAGE_PREFIX + key);
+  try {
+    storage()?.removeItem(STORAGE_PREFIX + key);
+  } catch {
+    // Ignore browser storage restrictions.
+  }
 }
 
 export function invalidateDiscoverDataPrefix(prefix: string) {
