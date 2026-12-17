@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, Platform } from "react-native";
 import { usePathname } from "expo-router";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,7 +35,7 @@ export function NativeBottomNavigation() {
   const visible = pathname === "/subscriptions" || tabs.some((tab) => pathname === tab.path || pathname.startsWith(tab.path + "/"));
   const providerMapActive = pathname === "/home" && (selectedRole === "driver" || selectedRole === "large_driver" || selectedRole === "worker");
   if (!visible || providerMapActive) return null;
-  return <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, 8) + 8 }]}>
+  return <View pointerEvents="box-none" style={[styles.positioner, { bottom: Math.max(insets.bottom, Platform.OS === "android" ? 24 : 8) + 8 }]}>
     <View style={styles.bar}>{tabs.map((tab) => {
       const active = pathname === tab.path || pathname.startsWith(tab.path + "/");
       const color = active ? palette.brand : palette.muted;
