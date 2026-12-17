@@ -335,7 +335,7 @@ export default function ProfileScreen() {
     <View style={styles.screen}>
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 32 }}
+      contentContainerStyle={{ paddingBottom: 128 }}
     >
       <View style={styles.header}>
         <View style={styles.avatar}>
