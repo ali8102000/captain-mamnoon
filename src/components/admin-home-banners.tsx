@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ImagePlus, RefreshCw, Trash2, Upload, Power } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compression";
 
 type BannerKind = "category" | "poll" | "contest" | "ad" | "top_square"; // top_square retained only for legacy rows
 type Category = "restaurant" | "hotel" | "store";
@@ -67,8 +68,9 @@ export default function AdminHomeBanners() {
     if ((bannerType === "poll" || bannerType === "contest") && !campaigns.some(c => c.id === campaignId && c.campaign_type === bannerType)) { setMessage("نوع الحملة المختارة لا يطابق نوع البانر."); return; }
     if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) { setMessage("الصورة لازم تكون بصيغة صورة وحجمها أقل من 8 ميغابايت."); return; }
     setBusy(true); setMessage("");
-    const path = `home-banners/${category}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-    const stored = await supabase.storage.from("app-visuals").upload(path, file, { upsert: false, contentType: file.type });
+    const optimizedFile = await compressImage(file);
+    const path = `home-banners/${category}/${Date.now()}-${optimizedFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+    const stored = await supabase.storage.from("app-visuals").upload(path, optimizedFile, { upsert: false, contentType: optimizedFile.type });
     if (stored.error) { setMessage("فشل رفع الصورة: " + stored.error.message); setBusy(false); return; }
     const { data } = supabase.storage.from("app-visuals").getPublicUrl(path);
     const { error } = await (supabase as any).from("home_carousel_banners").insert({
@@ -107,8 +109,9 @@ export default function AdminHomeBanners() {
       setMessage("الصورة لازم تكون بصيغة صورة وحجمها أقل من 8 ميغابايت."); return;
     }
     setBusy(true);
-    const path = `home-banners/${row.target_category}/${Date.now()}-${nextFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-    const stored = await supabase.storage.from("app-visuals").upload(path, nextFile, { upsert: false, contentType: nextFile.type });
+    const optimizedFile = await compressImage(nextFile);
+    const path = `home-banners/${row.target_category}/${Date.now()}-${optimizedFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+    const stored = await supabase.storage.from("app-visuals").upload(path, optimizedFile, { upsert: false, contentType: optimizedFile.type });
     if (stored.error) { setMessage("فشل رفع الصورة: " + stored.error.message); setBusy(false); return; }
     const url = supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;
     const { error } = await (supabase as any).from("home_carousel_banners")

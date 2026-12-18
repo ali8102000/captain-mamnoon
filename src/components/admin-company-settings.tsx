@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Save, Building2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compression";
 
 
 export default function AdminCompanySettings() {
@@ -94,24 +95,27 @@ export default function AdminCompanySettings() {
     let nextLogoUrl = logoUrl;
     if (logoFile) {
       if (!logoFile.type.startsWith("image/") || logoFile.size > 8 * 1024 * 1024) { setMessage("الشعار لازم يكون صورة وحجمه أقل من 8 ميغابايت."); setSaving(false); return; }
-      const path = `company-branding/logo-${Date.now()}-${logoFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-      const uploaded = await supabase.storage.from("app-visuals").upload(path, logoFile, { upsert: false, contentType: logoFile.type });
+      const optimizedLogoFile = await compressImage(logoFile);
+      const path = `company-branding/logo-${Date.now()}-${optimizedLogoFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const uploaded = await supabase.storage.from("app-visuals").upload(path, optimizedLogoFile, { upsert: false, contentType: optimizedLogoFile.type });
       if (uploaded.error) { setMessage("تعذر رفع الشعار: " + uploaded.error.message); setSaving(false); return; }
       nextLogoUrl = supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;
     }
     let nextWelcomeVisualUrl = removeWelcomeVisual ? "" : welcomeVisualUrl;
     if (welcomeVisualFile) {
       if (!welcomeVisualFile.type.startsWith("image/") || welcomeVisualFile.size > 12 * 1024 * 1024) { setMessage("الصورة الرئيسية لازم تكون صورة وحجمها أقل من 12 ميغابايت."); setSaving(false); return; }
-      const visualPath = `company-branding/welcome-${Date.now()}-${welcomeVisualFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-      const visualUpload = await supabase.storage.from("app-visuals").upload(visualPath, welcomeVisualFile, { upsert: false, contentType: welcomeVisualFile.type });
+      const optimizedWelcomeFile = await compressImage(welcomeVisualFile);
+      const visualPath = `company-branding/welcome-${Date.now()}-${optimizedWelcomeFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const visualUpload = await supabase.storage.from("app-visuals").upload(visualPath, optimizedWelcomeFile, { upsert: false, contentType: optimizedWelcomeFile.type });
       if (visualUpload.error) { setMessage("تعذر رفع الصورة الرئيسية: " + visualUpload.error.message); setSaving(false); return; }
       nextWelcomeVisualUrl = supabase.storage.from("app-visuals").getPublicUrl(visualPath).data.publicUrl;
     }
     let nextHomeVisualUrl = removeHomeVisual ? "" : homeVisualUrl;
     if (homeVisualFile) {
       if (!homeVisualFile.type.startsWith("image/") || homeVisualFile.size > 12 * 1024 * 1024) { setMessage("GIF الصفحة الرئيسية لازم يكون صورة أو GIF وحجمه أقل من 12 ميغابايت."); setSaving(false); return; }
-      const path = `company-branding/home-${Date.now()}-${homeVisualFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-      const uploaded = await supabase.storage.from("app-visuals").upload(path, homeVisualFile, { upsert: false, contentType: homeVisualFile.type });
+      const optimizedHomeFile = await compressImage(homeVisualFile);
+      const path = `company-branding/home-${Date.now()}-${optimizedHomeFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const uploaded = await supabase.storage.from("app-visuals").upload(path, optimizedHomeFile, { upsert: false, contentType: optimizedHomeFile.type });
       if (uploaded.error) { setMessage("تعذر رفع GIF الصفحة الرئيسية: " + uploaded.error.message); setSaving(false); return; }
       nextHomeVisualUrl = supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;
     }
