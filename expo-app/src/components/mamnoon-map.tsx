@@ -88,8 +88,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       void cameraRef.current?.easeTo({
         center: [center.longitude, center.latitude],
         ...(camera.zoom != null ? { zoom: camera.zoom } : {}),
-        bearing: 0,
-        pitch: 0,
+        bearing: camera.heading ?? 0,
+        pitch: camera.pitch ?? 0,
         duration: options?.duration ?? 500,
       });
     },
