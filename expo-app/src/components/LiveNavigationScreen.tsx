@@ -219,7 +219,7 @@ export default function LiveNavigationScreen(props: Props) {
     }
   }, [
     providerMode, phase, props.liveLocation?.latitude, props.liveLocation?.longitude,
-    props.liveHeading, target, fetchRoadRoute, eta, distance, street, maneuver,
+    props.liveHeading, target, fetchRoadRoute, route,
   ]);
 
   // مزامنة معلومات الانعطاف مع أول خطوة متبقية.
