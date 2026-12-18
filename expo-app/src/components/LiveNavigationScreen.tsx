@@ -4,7 +4,7 @@ import {
   StyleSheet, Text, View, useWindowDimensions,
 } from "react-native";
 import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { supabase } from "@/lib/supabase";
 import { closestPointOnRoute, haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
 
@@ -33,6 +33,23 @@ const ROLE_TITLE: Record<MamnoonRole, string> = {
 };
 const TASK_NAME = "MAMNOON_LIVE_TRIP_LOCATION_V1";
 
+function Provider3DVehicle({ role }: { role: MamnoonRole }) {
+  if (role === "usta") return (
+    <Svg width={54} height={64} viewBox="0 0 54 64">
+      <Defs><SvgLinearGradient id="usta3d" x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#6EE7B7"/><Stop offset="100%" stopColor="#047857"/></SvgLinearGradient></Defs>
+      <Ellipse cx="27" cy="59" rx="17" ry="4" fill="#0F172A" opacity={0.22}/><Circle cx="27" cy="27" r="22" fill="url(#usta3d)" stroke="#FFFFFF" strokeWidth={3}/>
+      <Circle cx="27" cy="19" r="7" fill="#F4C6A4"/><Path d="M14 43C15 32 20 28 27 28C34 28 39 32 40 43Z" fill="#F8FAFC"/><Path d="M18 42L23 34L27 39L31 34L36 42" fill="#065F46"/>
+    </Svg>
+  );
+  const isTruck = role === "naql";
+  return (
+    <Svg width={isTruck ? 66 : 58} height={isTruck ? 48 : 52} viewBox={isTruck ? "0 0 66 48" : "0 0 58 52"}>
+      <Defs><SvgLinearGradient id={isTruck ? "naql3d" : "captain3d"} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF"/><Stop offset="48%" stopColor="#DCE9E5"/><Stop offset="100%" stopColor="#829A92"/></SvgLinearGradient></Defs>
+      <Ellipse cx={isTruck ? 33 : 29} cy="43" rx={isTruck ? 27 : 23} ry="4" fill="#0F172A" opacity={0.24}/>
+      {isTruck ? <><Rect x="5" y="7" width="42" height="30" rx="5" fill="url(#naql3d)" stroke="#526A66" strokeWidth={1.4}/><Path d="M47 15H57L63 24V36H47Z" fill="#0F766E" stroke="#365B55" strokeWidth={1.2}/><Path d="M50 17H56L60 24H50Z" fill="#BDE9E5"/><Circle cx="17" cy="37" r="5" fill="#263238" stroke="#E2E8F0" strokeWidth={1.5}/><Circle cx="53" cy="37" r="5" fill="#263238" stroke="#E2E8F0" strokeWidth={1.5}/></> : <><Path d="M17 4Q29 -1 41 4L48 15L49 35Q29 43 9 35L10 15Z" fill="url(#captain3d)" stroke="#526A66" strokeWidth={1.4}/><Path d="M17 8Q29 3 41 8L44 17H14Z" fill="#315D64" stroke="#FFFFFF" strokeWidth={1}/><Path d="M13 20H45L44 32Q29 38 14 32Z" fill="#D8E7E3" stroke="#829A95" strokeWidth={1}/><Path d="M16 21H42L40 29H18Z" fill="#42666A"/><Circle cx="15" cy="35" r="4" fill="#263238" stroke="#E2E8F0" strokeWidth={1}/><Circle cx="43" cy="35" r="4" fill="#263238" stroke="#E2E8F0" strokeWidth={1}/></>}
+    </Svg>
+  );
+}
 function Customer3DMapPin() {
   return (
     <Svg width={62} height={82} viewBox="0 0 72 96">
@@ -410,6 +427,7 @@ export default function LiveNavigationScreen(props: Props) {
     <View style={styles.root}>
       <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
+        {progressGeoJson.features.length > 0 && (<GeoJSONSource id="mamnoon-route-completed" data={progressGeoJson as any}><Layer id="mamnoon-route-completed-line" type="line" style={{ lineColor: "#8AA69B", lineWidth: 5, lineCap: "round", lineJoin: "round" }} /></GeoJSONSource>)}
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
             <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
@@ -418,7 +436,7 @@ export default function LiveNavigationScreen(props: Props) {
         )}
         <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><Customer3DMapPin /></Marker>
         <Marker lngLat={[props.destination.longitude, props.destination.latitude]} anchor="bottom"><View style={styles.pin}><Text>🏁</Text></View></Marker>
-        {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={styles.vehicle}><Text style={{ fontSize: 27 }}>{icon}</Text></View></Marker>}
+        {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={[styles.vehicle, { transform: [{ rotate: String(heading) + "deg" }] }]}><Provider3DVehicle role={props.role} /></View></Marker>}
       </Map>
 
       <View style={styles.topPill}>
