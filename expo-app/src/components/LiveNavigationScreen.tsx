@@ -47,6 +47,7 @@ export default function LiveNavigationScreen(props: Props) {
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const routeRequestInFlight = useRef(false);
   const lastRoutePoint = useRef<LatLng | null>(null);
   const lastRouteAt = useRef(0);
   const lastBroadcastAt = useRef(0);
@@ -60,6 +61,9 @@ export default function LiveNavigationScreen(props: Props) {
   }, [phase, props.destination, props.pickup]);
 
   const fetchRoadRoute = useCallback(async (from: LatLng, to: LatLng) => {
+    if (routeRequestInFlight.current) return;
+    routeRequestInFlight.current = true;
+    try {
     const { data, error: invokeError } = await supabase.functions.invoke("maps-proxy", {
       body: {
         action: "route",
@@ -92,6 +96,10 @@ export default function LiveNavigationScreen(props: Props) {
         updated_by: authData.user?.id,
         updated_at: new Date().toISOString(),
       }, { onConflict: "request_id" });
+    }
+    }
+    } finally {
+      routeRequestInFlight.current = false;
     }
   }, [phase, props.requestId, providerMode]);
 
