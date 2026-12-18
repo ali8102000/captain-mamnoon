@@ -88,3 +88,60 @@ export function routeFromProxy(payload: any): RouteResult {
     routeSteps,
   };
 }
+
+
+export type RouteProgress = {
+  segmentIndex: number;
+  segmentFraction: number;
+  distanceMeters: number;
+  progressMeters: number;
+  point: LatLng;
+};
+
+// Finds the closest point on a road polyline in local metric coordinates.
+// Returns both cross-track distance and distance travelled along the route.
+export function closestPointOnRoute(point: LatLng, routePoints: LatLng[]): RouteProgress | null {
+  if (routePoints.length < 2) return null;
+  const earthRadius = 6371000;
+  const toRad = (value: number) => value * Math.PI / 180;
+  const segmentLength = (a: LatLng, b: LatLng) => haversineMeters(a, b);
+  let best: RouteProgress | null = null;
+  let travelled = 0;
+
+  for (let index = 0; index < routePoints.length - 1; index += 1) {
+    const start = routePoints[index];
+    const end = routePoints[index + 1];
+    const meanLatitude = toRad((start.latitude + end.latitude + point.latitude) / 3);
+    const scaleX = earthRadius * Math.cos(meanLatitude);
+    const scaleY = earthRadius;
+    const ax = toRad(start.longitude - point.longitude) * scaleX;
+    const ay = toRad(start.latitude - point.latitude) * scaleY;
+    const bx = toRad(end.longitude - point.longitude) * scaleX;
+    const by = toRad(end.latitude - point.latitude) * scaleY;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lengthSquared = dx * dx + dy * dy;
+    const fraction = lengthSquared > 0
+      ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared))
+      : 0;
+    const projectedX = ax + fraction * dx;
+    const projectedY = ay + fraction * dy;
+    const crossTrack = Math.hypot(projectedX, projectedY);
+    const length = segmentLength(start, end);
+
+    if (!best || crossTrack < best.distanceMeters) {
+      best = {
+        segmentIndex: index,
+        segmentFraction: fraction,
+        distanceMeters: crossTrack,
+        progressMeters: travelled + length * fraction,
+        point: {
+          latitude: start.latitude + (end.latitude - start.latitude) * fraction,
+          longitude: start.longitude + (end.longitude - start.longitude) * fraction,
+        },
+      };
+    }
+    travelled += length;
+  }
+  return best;
+}
