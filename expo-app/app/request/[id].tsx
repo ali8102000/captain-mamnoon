@@ -185,11 +185,23 @@ function TaxiCarMarker({ coordinate, heading, imageSource, imageUri }: { coordin
 }
 
 
-function LocationTargetMarker({ coordinate, title }: { coordinate: Coordinates; title: string }) {
+function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordinate: Coordinates; title: string; kind?: "customer" | "provider" }) {
+  const isProvider = kind === "provider";
+  const main = isProvider ? "#087653" : "#2563EB";
+  const light = isProvider ? "#8BE3C2" : "#93C5FD";
   return (
-    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 1 }}>
-      <View style={styles.endpointPin}>
-        <View style={styles.endpointPinCore}><View style={styles.endpointPinDot} /></View>
+    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 0.88 }} tracksViewChanges>
+      <View style={{ width: 54, height: 62, alignItems: "center", justifyContent: "flex-start" }}>
+        <View style={{ position: "absolute", top: 42, width: 27, height: 8, borderRadius: 14, backgroundColor: "#0F172A", opacity: 0.2 }} />
+        <View style={{ width: 46, height: 46, borderRadius: 18, backgroundColor: main, borderWidth: 2.5, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 10, shadowColor: "#0F172A", shadowOpacity: 0.28, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
+          <View style={{ position: "absolute", top: 3, left: 5, right: 5, height: 14, borderRadius: 12, backgroundColor: light, opacity: 0.75 }} />
+          <Svg width={31} height={31} viewBox="0 0 31 31">
+            <SvgCircle cx="15.5" cy="10" r="5.2" fill="#FFFFFF" />
+            <SvgPath d="M5.5 26C6.2 18.8 10 15.5 15.5 15.5C21 15.5 24.8 18.8 25.5 26Z" fill="#FFFFFF" />
+            <SvgPath d="M10.5 7.5C11.5 3.4 19.5 3.4 20.5 7.5" fill="none" stroke={light} strokeWidth="1.8" strokeLinecap="round" />
+          </Svg>
+        </View>
+        <View style={{ width: 10, height: 10, marginTop: -3, backgroundColor: main, borderRightWidth: 2, borderBottomWidth: 2, borderColor: "#FFFFFF", transform: [{ rotate: "45deg" }] }} />
       </View>
     </Marker>
   );
@@ -1799,7 +1811,7 @@ export default function RequestDetail() {
                   />
                 )}
                 {(isProvider ? otherLocation : myLocation) && (
-                  <LocationTargetMarker coordinate={(isProvider ? otherLocation : myLocation)!} title={isProvider ? "موقع الزبون" : "موقعك"} />
+                  <LocationTargetMarker coordinate={(isProvider ? otherLocation : myLocation)!} title={isProvider ? "موقع الزبون" : "موقعك"} kind={isProvider ? "customer" : "provider"} />
                 )}
               </>
             ) : (
