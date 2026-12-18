@@ -4,6 +4,7 @@ import {
   StyleSheet, Text, View, useWindowDimensions,
 } from "react-native";
 import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, Stop } from "react-native-svg";
 import { supabase } from "@/lib/supabase";
 import { closestPointOnRoute, haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
 
@@ -31,6 +32,46 @@ const ROLE_TITLE: Record<MamnoonRole, string> = {
   customer: "رحلتك", captain: "ملاحة الكابتن", naqil: "ملاحة الناقل", usta: "ملاحة الأسطة",
 };
 const TASK_NAME = "MAMNOON_LIVE_TRIP_LOCATION_V1";
+
+function Customer3DMapPin() {
+  return (
+    <Svg width={62} height={82} viewBox="0 0 72 96">
+      <Defs>
+        <SvgLinearGradient id="mamnoonPinOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#38D99B" />
+          <Stop offset="48%" stopColor="#079568" />
+          <Stop offset="100%" stopColor="#034B38" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonPinInner" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#FFFFFF" />
+          <Stop offset="100%" stopColor="#B7F5D8" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonFace" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#FFD6B0" />
+          <Stop offset="100%" stopColor="#D98B61" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonJacket" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#16A879" />
+          <Stop offset="100%" stopColor="#064E3B" />
+        </SvgLinearGradient>
+      </Defs>
+      <Ellipse cx="36" cy="88" rx="15" ry="4" fill="#062F24" opacity={0.22} />
+      <Path d="M36 94C28 82 5 58 5 34C5 16.9 18.9 3 36 3S67 16.9 67 34C67 58 44 82 36 94Z" fill="url(#mamnoonPinOuter)" stroke="#E7FFF4" strokeWidth={2.2} />
+      <Path d="M36 78C29 68 13 51 13 34C13 21.3 23.3 11 36 11S59 21.3 59 34C59 51 43 68 36 78Z" fill="url(#mamnoonPinInner)" stroke="#6CE8B4" strokeWidth={1.5} />
+      <Path d="M16 55C17 48 22 43 29 42H43C50 43 55 48 56 55L51 66H21Z" fill="url(#mamnoonJacket)" />
+      <Path d="M29 39H43V49C43 53 39.9 56 36 56S29 53 29 49Z" fill="#C77B55" />
+      <Ellipse cx="36" cy="30" rx="15" ry="18" fill="url(#mamnoonFace)" />
+      <Path d="M21 29C19 15 28 9 38 10C49 10 54 18 51 30C48 24 44 22 39 21C33 24 27 24 21 29Z" fill="#35231D" />
+      <Path d="M22 29C22 20 26 15 31 13C27 20 29 24 27 29Z" fill="#503126" />
+      <Circle cx="30.5" cy="31" r="1.7" fill="#3A251F" />
+      <Circle cx="42" cy="31" r="1.7" fill="#3A251F" />
+      <Path d="M30 39C33.5 42 39 42 42.5 38.5" fill="none" stroke="#8C4938" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M28 26C30 24.5 32 24.5 34 25.5M39 25.5C41 24.5 43 24.5 45 26" fill="none" stroke="#503126" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M31 49L36 56L41 49" fill="#F8FAFC" opacity={0.92} />
+      <Path d="M17 31C17 18 25 7 36 7" fill="none" stroke="#FFFFFF" strokeWidth={2} opacity={0.55} strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 export default function LiveNavigationScreen(props: Props) {
   const { width, height } = useWindowDimensions();
@@ -371,11 +412,11 @@ export default function LiveNavigationScreen(props: Props) {
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
-            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#172554", lineWidth: 9, lineCap: "round", lineJoin: "round" }} />
-            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#3978F6", lineWidth: 5, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#16865D", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
           </GeoJSONSource>
         )}
-        <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><View style={styles.pin}><Text>🟢</Text></View></Marker>
+        <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><Customer3DMapPin /></Marker>
         <Marker lngLat={[props.destination.longitude, props.destination.latitude]} anchor="bottom"><View style={styles.pin}><Text>🏁</Text></View></Marker>
         {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={styles.vehicle}><Text style={{ fontSize: 27 }}>{icon}</Text></View></Marker>}
       </Map>
