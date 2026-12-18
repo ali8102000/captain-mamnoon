@@ -1,15 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { router } from "expo-router";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { Image } from "expo-image";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { palette, radius } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
-import { RequestListSkeleton } from "@/components/skeleton";
-import { Image as ExpoImage } from "expo-image";
-
-const PAGE_SIZE = 20;
 
 type HistoryRequest = {
   id: string;
@@ -53,89 +50,101 @@ export default function HistoryScreen() {
   const [tab, setTab] = useState<"all" | "active" | "done">("all");
   const [showAllRequests, setShowAllRequests] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [nextOffset, setNextOffset] = useState(0);
   const [usingCachedData, setUsingCachedData] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (offset = 0, append = false) => {
     if (!user?.id) {
       setRequests([]);
       setUsingCachedData(false);
-      setLoading(false);
+      setHasMore(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
       return;
     }
-    setLoading(true);
     const cacheKey = `mamnoon-history-v1_${user.id}`;
+    if (append) setLoadingMore(true);
+    else if (offset === 0) setInitialLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("service_requests")
-        .select("id,type,status,created_at,price_estimate,request_code,pickup_text,dest_text,attachment_path,customer_id,provider_id,cancelled_by,cancellation_reason")
-        .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
-        .order("created_at", { ascending: false })
-        .range(0, PAGE_SIZE - 1);
+      const { data: baseRows, error } = await (supabase as any).rpc("get_my_request_history", {
+        p_limit: 20,
+        p_offset: offset,
+      });
       if (error) throw error;
-      const { data: memberships, error: membershipError } = await (supabase as any)
-        .from("service_request_providers")
-        .select("request_id")
-        .eq("provider_id", user.id)
-        .range(0, PAGE_SIZE - 1);
-      let teamRows: any[] = [];
-      if (!membershipError && memberships?.length) {
-        const teamIds = [...new Set<string>(memberships.map((row: any) => String(row.request_id)))];
-        const { data: rows, error: teamError } = await supabase
-          .from("service_requests")
-          .select("id,type,status,created_at,price_estimate,request_code,pickup_text,dest_text,attachment_path,customer_id,provider_id,cancelled_by,cancellation_reason")
-          .in("id", teamIds)
-          .range(0, PAGE_SIZE - 1);
-        if (!teamError) teamRows = rows ?? [];
-        else console.warn("[history] Team request history failed:", teamError.message);
-      }
-      if (membershipError) console.warn("[history] Team membership history unavailable:", membershipError.message);
-      const merged = new Map<string, any>();
-      [...(data ?? []), ...teamRows].forEach((row) => merged.set(row.id, row));
-      const baseRows = [...merged.values()]
-        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-        .slice(0, PAGE_SIZE);
-      const otherIds = [...new Set<string>(baseRows.map((row: any) =>
+      const historyRows = (baseRows ?? []) as any[];
+      setHasMore(historyRows.length === 20);
+      setNextOffset(offset + 20);
+
+      const otherIds = [...new Set<string>(historyRows.map((row: any) =>
         String(row.customer_id === user.id ? row.provider_id : row.customer_id || ""),
       ).filter(Boolean))];
       const { data: profiles } = otherIds.length
         ? await supabase.from("profiles").select("id,avatar_url").in("id", otherIds)
         : { data: [] };
       const avatarById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.avatar_url]));
-      const rows = await Promise.all(baseRows.map(async (row: any) => {
-        let attachment_url: string | null = null;
-        if (row.attachment_path) {
-          const { data: signed } = await supabase.storage.from("request-attachments")
-            .createSignedUrl(row.attachment_path, 60 * 30);
-          attachment_url = signed?.signedUrl ?? null;
-        }
+
+      // Batch sign all page attachments in one Storage call (no per-row request fan-out).
+      const attachmentPaths = [...new Set<string>(
+        historyRows.map((row: any) => row.attachment_path).filter(Boolean),
+      )];
+      const { data: signedAttachments, error: signedAttachmentsError } = attachmentPaths.length
+        ? await supabase.storage.from("request-attachments").createSignedUrls(attachmentPaths, 60 * 30)
+        : { data: [], error: null };
+      if (signedAttachmentsError) {
+        console.warn("[history] Attachment URL batch failed:", signedAttachmentsError.message);
+      }
+      const attachmentUrlByPath = new Map(
+        (signedAttachments ?? []).map((item: any) => [item.path, item.signedUrl]),
+      );
+      const rows = historyRows.map((row: any) => {
         const otherId = row.customer_id === user.id ? row.provider_id : row.customer_id;
-        return { ...row, attachment_url, person_avatar_url: otherId ? avatarById.get(otherId) ?? null : null };
-      })) as HistoryRequest[];
-      setRequests(rows);
+        return {
+          ...row,
+          attachment_url: row.attachment_path ? attachmentUrlByPath.get(row.attachment_path) ?? null : null,
+          person_avatar_url: otherId ? avatarById.get(otherId) ?? null : null,
+        };
+      }) as HistoryRequest[];
+
+      setRequests(current => {
+        if (!append) return rows;
+        const merged = new Map(current.map(row => [row.id, row]));
+        rows.forEach(row => merged.set(row.id, row));
+        return [...merged.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+      });
       setUsingCachedData(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
       try {
-        await SecureStore.setItemAsync(cacheKey, JSON.stringify(rows.map(({ attachment_url, ...row }) => row)));
+        const previous = append ? await SecureStore.getItemAsync(cacheKey) : null;
+        const cachedRows = previous ? JSON.parse(previous) as HistoryRequest[] : [];
+        const mergedCache = append ? new Map([...cachedRows, ...rows].map(row => [row.id, row])) : new Map(rows.map(row => [row.id, row]));
+        await SecureStore.setItemAsync(cacheKey, JSON.stringify([...mergedCache.values()].slice(0, 500).map(({ attachment_url, ...row }) => row)));
       } catch (cacheError) {
         console.warn("[offline] Could not save request history:", cacheError);
       }
     } catch (error) {
       console.warn("[offline] Request history unavailable; restoring saved entries.", error);
-      try {
-        const raw = await SecureStore.getItemAsync(cacheKey);
-        const saved = raw ? JSON.parse(raw) : [];
-        setRequests(Array.isArray(saved) ? saved as HistoryRequest[] : []);
-      } catch {
-        setRequests([]);
+      if (!append) {
+        try {
+          const raw = await SecureStore.getItemAsync(cacheKey);
+          const saved = raw ? JSON.parse(raw) : [];
+          setRequests(Array.isArray(saved) ? saved as HistoryRequest[] : []);
+        } catch {
+          setRequests([]);
+        }
+        setUsingCachedData(true);
       }
-      setUsingCachedData(true);
-    } finally {
-      setLoading(false);
+      setHasMore(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
     }
   }, [user?.id]);
 
   useEffect(() => {
-    load();
+    void load(0, false);
   }, [load]);
   const tabRequests = tab === "active"
     ? requests.filter((request) => ["searching", "pending", "accepted", "in_progress"].includes(request.status))
@@ -144,9 +153,13 @@ export default function HistoryScreen() {
       : requests;
   const visibleRequests = tabRequests;
 
+  const loadMore = () => {
+    if (hasMore && !loadingMore) void load(nextOffset, true);
+  };
+
   const onRefresh = async () => {
     setRefreshing(true);
-    await load();
+    await load(0, false);
     setRefreshing(false);
   };
 
@@ -184,8 +197,22 @@ export default function HistoryScreen() {
         contentContainerStyle={{ paddingBottom: 104 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {loading ? (
-          <RequestListSkeleton />
+        {initialLoading && visibleRequests.length === 0 ? (
+          <View style={{ gap: 10, paddingTop: 12 }}>
+            {[0, 1, 2].map((item) => (
+              <View key={item} style={[styles.card, { minHeight: 88 }]}>
+                <View style={{ width: 58, gap: 6 }}>
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: palette.surfaceSoft }} />
+                </View>
+                <View style={{ flex: 1, gap: 9 }}>
+                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                </View>
+              </View>
+            ))}
+          </View>
         ) : visibleRequests.length === 0 ? (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>{ui.empty}</Text>
@@ -207,10 +234,10 @@ export default function HistoryScreen() {
             >
               <View style={styles.cardMedia}>
                 {req.person_avatar_url
-                  ? <ExpoImage source={req.person_avatar_url} style={styles.personAvatar} cachePolicy="memory-disk" transition={150} />
+                  ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} contentFit="cover" cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
                 {req.attachment_url
-                  ? <ExpoImage source={req.attachment_url} style={styles.workPhoto} cachePolicy="memory-disk" transition={150} />
+                  ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} contentFit="cover" cachePolicy="memory-disk" transition={150} />
                   : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{ui.photo}</Text></View>}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
@@ -241,6 +268,7 @@ export default function HistoryScreen() {
             </TouchableOpacity>
           ))
         )}
+        {hasMore ? <TouchableOpacity disabled={loadingMore} onPress={loadMore} style={{ marginTop: 12, marginBottom: 18, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: palette.brand, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}><Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 طلباً إضافياً"}</Text></TouchableOpacity> : null}
       </ScrollView>
     </View>
   );
