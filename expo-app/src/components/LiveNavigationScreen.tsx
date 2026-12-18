@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
 import { supabase } from "@/lib/supabase";
-import { haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
+import { closestPointOnRoute, haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
 
 export type MamnoonRole = "customer" | "captain" | "naqil" | "usta";
 type Props = {
@@ -36,7 +36,7 @@ export default function LiveNavigationScreen(props: Props) {
   const { width, height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
   const providerMode = props.role !== "customer";
-  const [route, setRoute] = useState<RouteResult | null>(null);
+  const [route, setRoute] = useState<RouteResult | null>(null);\n  const [followMode, setFollowMode] = useState(providerMode);
   const [phase, setPhase] = useState<"to_pickup" | "to_destination" | "service_work" | "to_workshop" | "completed">(props.initialPhase ?? "to_pickup");
   const [live, setLive] = useState<LatLng | null>(null);
   const [heading, setHeading] = useState(0);
@@ -204,8 +204,17 @@ export default function LiveNavigationScreen(props: Props) {
       });
     }
 
-    const drift = lastRoutePoint.current ? haversineMeters(lastRoutePoint.current, point) : 9999;
-    if (drift > 50 || now - lastRouteAt.current >= 30000) {
+    const points = route?.routePoints ?? [];
+    const progress = closestPointOnRoute(point, points);
+    const offRoute = progress ? progress.distanceMeters > 65 : true;
+    offRouteSamples.current = offRoute ? offRouteSamples.current + 1 : 0;
+    const movedSinceRoute = lastRoutePoint.current
+      ? haversineMeters(lastRoutePoint.current, point)
+      : Number.POSITIVE_INFINITY;
+    const needsInitialRoute = points.length < 2;
+    const confirmedDeviation = offRouteSamples.current >= 2 && now - lastRouteAt.current >= 25000;
+    const trafficRefreshDue = movedSinceRoute >= 250 && now - lastRouteAt.current >= 90000;
+    if (needsInitialRoute || confirmedDeviation || trafficRefreshDue) {
       void fetchRoadRoute(point, target).catch((e) => console.warn("[mamnoon-navigation] reroute", e));
     }
   }, [
@@ -245,8 +254,24 @@ export default function LiveNavigationScreen(props: Props) {
 
   const recenter = () => {
     if (!live || !cameraRef.current) return;
-    cameraRef.current?.setStop({ center: [live.longitude, live.latitude], bearing: providerMode ? heading : 0, pitch: providerMode ? 55 : 0, zoom: providerMode ? 17.5 : 15, duration: 650 });
+    setFollowMode(true);
+    lastCameraAt.current = Date.now();
+    cameraRef.current?.setStop({ center: [live.longitude, live.latitude], bearing: providerMode ? heading : 0, pitch: providerMode ? 52 : 32, zoom: providerMode ? 17.2 : 16, duration: 850 });
   };
+
+  useEffect(() => {
+    if (!followMode || !live || !cameraRef.current) return;
+    const now = Date.now();
+    if (now - lastCameraAt.current < 900) return;
+    lastCameraAt.current = now;
+    cameraRef.current.setStop({
+      center: [live.longitude, live.latitude],
+      bearing: providerMode ? heading : 0,
+      pitch: providerMode ? 52 : 32,
+      zoom: providerMode ? 17.2 : 16,
+      duration: 850,
+    });
+  }, [followMode, live?.latitude, live?.longitude, heading, providerMode]);
 
   const fitRoute = () => {
     if (route?.routePoints && route.routePoints.length > 1) {
@@ -270,6 +295,50 @@ export default function LiveNavigationScreen(props: Props) {
   const icon = ROLE_ICON[props.role];
   const serviceWork = props.role === "usta" && phase === "service_work";
   const sheetHeight = serviceWork ? height * 0.30 : expanded ? height * 0.55 : height * 0.28;
+  const routeProgress = useMemo(() => {
+    if (!live || !route?.routePoints || route.routePoints.length < 2) return null;
+    return closestPointOnRoute(live, route.routePoints);
+  }, [live?.latitude, live?.longitude, route]);
+
+  useEffect(() => {
+    if (!route || !routeProgress) return;
+    const totalMeters = Math.max(1, route.distanceKm * 1000);
+    const remainingMeters = Math.max(0, totalMeters - routeProgress.progressMeters);
+    setDistance(Math.round(remainingMeters));
+    setEta(Math.ceil(route.durationMin * Math.min(1, remainingMeters / totalMeters)));
+
+    if (route.routeSteps.length) {
+      let covered = 0;
+      let activeIndex = route.routeSteps.length - 1;
+      for (let index = 0; index < route.routeSteps.length; index += 1) {
+        const stepEnd = covered + Math.max(0, route.routeSteps[index].distanceMeters);
+        if (routeProgress.progressMeters <= stepEnd + 20) {
+          activeIndex = index;
+          break;
+        }
+        covered = stepEnd;
+      }
+      setManeuver(route.routeSteps[activeIndex]?.instruction || "تابع السير");
+    }
+  }, [route, routeProgress]);
+
+  const progressGeoJson = useMemo(() => {
+    if (!route?.routePoints || !routeProgress) return { type: "FeatureCollection" as const, features: [] };
+    const travelled = [
+      ...route.routePoints.slice(0, routeProgress.segmentIndex + 1),
+      routeProgress.point,
+    ];
+    if (travelled.length < 2) return { type: "FeatureCollection" as const, features: [] };
+    return {
+      type: "FeatureCollection" as const,
+      features: [{
+        type: "Feature" as const,
+        properties: {},
+        geometry: { type: "LineString" as const, coordinates: travelled.map((point) => [point.longitude, point.latitude]) },
+      }],
+    };
+  }, [route, routeProgress]);
+
   const routeGeoJson = useMemo(() => ({
     type: "FeatureCollection" as const,
     features: route?.routePoints && route.routePoints.length > 1 ? [{
@@ -278,7 +347,7 @@ export default function LiveNavigationScreen(props: Props) {
     }] : [],
   }), [route]);
 
-  useEffect(() => { if (route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded]);
+  useEffect(() => { if (!providerMode && !followMode && route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded, providerMode, followMode]);
 
   const openWaze = () => {
     const coords = `${target.latitude},${target.longitude}`;
@@ -288,7 +357,7 @@ export default function LiveNavigationScreen(props: Props) {
 
   return (
     <View style={styles.root}>
-      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://tiles.openfreemap.org/styles/liberty" attribution logo compass compassPosition={{ top: 115, right: 18 }}>
+      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://tiles.openfreemap.org/styles/liberty" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
@@ -308,7 +377,7 @@ export default function LiveNavigationScreen(props: Props) {
       <Pressable style={styles.backButton} onPress={() => Linking.openURL("mamnoon://")}>
         <Text style={styles.buttonText}>‹</Text>
       </Pressable>
-      <Pressable style={styles.recenter} onPress={recenter}><Text style={styles.buttonText}>◎</Text></Pressable>
+      <Pressable style={[styles.recenter, { bottom: sheetHeight + 16 }]} onPress={recenter}><Text style={styles.buttonText}>{followMode ? "◎" : "⌖"}</Text></Pressable>
 
       <Animated.View
         {...panResponder.panHandlers}
