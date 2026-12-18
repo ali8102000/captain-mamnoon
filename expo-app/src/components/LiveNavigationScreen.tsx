@@ -51,6 +51,8 @@ export default function LiveNavigationScreen(props: Props) {
   const routeRequestInFlight = useRef(false);
   const lastRoutePoint = useRef<LatLng | null>(null);
   const lastRouteAt = useRef(0);
+  const lastCameraAt = useRef(0);
+  const offRouteSamples = useRef(0);
   const lastBroadcastAt = useRef(0);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
