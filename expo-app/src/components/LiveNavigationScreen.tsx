@@ -111,6 +111,8 @@ export default function LiveNavigationScreen(props: Props) {
   const lastRouteAt = useRef(0);
   const lastCameraAt = useRef(0);
   const offRouteSamples = useRef(0);
+  const lastOffRoutePoint = useRef<LatLng | null>(null);
+  const lastMatchedProgress = useRef(0);
   const lastBroadcastAt = useRef(0);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -137,6 +139,9 @@ export default function LiveNavigationScreen(props: Props) {
     const parsed = routeFromProxy(data);
     if (parsed.routePoints.length < 2) throw new Error("لم يصل مسار صالح من خدمة الخرائط");
     setRoute(parsed);
+    lastMatchedProgress.current = 0;
+    offRouteSamples.current = 0;
+    lastOffRoutePoint.current = null;
     setEta(Math.ceil(parsed.durationMin));
     setDistance(Math.round(parsed.distanceKm * 1000));
     lastRoutePoint.current = from;
@@ -273,9 +278,14 @@ export default function LiveNavigationScreen(props: Props) {
     }
 
     const points = route?.routePoints ?? [];
-    const progress = closestPointOnRoute(point, points);
+    const progress = closestPointOnRoute(point, points, lastMatchedProgress.current);
+    if (progress) lastMatchedProgress.current = Math.max(lastMatchedProgress.current, progress.progressMeters);
     const offRoute = progress ? progress.distanceMeters > 65 : true;
-    offRouteSamples.current = offRoute ? offRouteSamples.current + 1 : 0;
+    const isDistinctGpsFix = !lastOffRoutePoint.current || haversineMeters(lastOffRoutePoint.current, point) >= 5;
+    if (isDistinctGpsFix) {
+      lastOffRoutePoint.current = point;
+      offRouteSamples.current = offRoute ? offRouteSamples.current + 1 : 0;
+    }
     const movedSinceRoute = lastRoutePoint.current
       ? haversineMeters(lastRoutePoint.current, point)
       : Number.POSITIVE_INFINITY;
@@ -365,7 +375,9 @@ export default function LiveNavigationScreen(props: Props) {
   const sheetHeight = serviceWork ? height * 0.30 : expanded ? height * 0.55 : height * 0.28;
   const routeProgress = useMemo(() => {
     if (!live || !route?.routePoints || route.routePoints.length < 2) return null;
-    return closestPointOnRoute(live, route.routePoints);
+    const matched = closestPointOnRoute(live, route.routePoints, lastMatchedProgress.current);
+    if (matched) lastMatchedProgress.current = Math.max(lastMatchedProgress.current, matched.progressMeters);
+    return matched;
   }, [live?.latitude, live?.longitude, route]);
 
   useEffect(() => {
