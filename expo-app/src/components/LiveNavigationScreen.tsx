@@ -41,7 +41,7 @@ function Provider3DVehicle({ role }: { role: MamnoonRole }) {
       <Circle cx="27" cy="19" r="7" fill="#F4C6A4"/><Path d="M14 43C15 32 20 28 27 28C34 28 39 32 40 43Z" fill="#F8FAFC"/><Path d="M18 42L23 34L27 39L31 34L36 42" fill="#065F46"/>
     </Svg>
   );
-  const isTruck = role === "naql";
+  const isTruck = role === "naqil";
   return (
     <Svg width={isTruck ? 66 : 58} height={isTruck ? 48 : 52} viewBox={isTruck ? "0 0 66 48" : "0 0 58 52"}>
       <Defs><SvgLinearGradient id={isTruck ? "naql3d" : "captain3d"} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF"/><Stop offset="48%" stopColor="#DCE9E5"/><Stop offset="100%" stopColor="#829A92"/></SvgLinearGradient></Defs>
