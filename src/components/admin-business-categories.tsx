@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ImagePlus, Save, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compression";
 
 type Category = { category_key:string; vertical:"store"|"restaurant"|"grocery"|"hotel"; title:string; image_url:string; is_active:boolean; sort_order:number; tile_width_px:number; tile_height_px:number; auto_scroll_seconds:number };
 const verticalLabel = (v:Category["vertical"]) => v==="restaurant"?"المطاعم":v==="grocery"?"البقالة المستقلة":v==="hotel"?"الفنادق":"المحلات والمتاجر";
@@ -31,13 +32,14 @@ export default function AdminBusinessCategories() {
     setSaving(null);
     setMessage(error?"تعذر الحفظ: "+error.message:"تم حفظ إعدادات الفئة.");
   };
-  const create=async()=>{const title=newTitle.trim();const key=(newKey.trim()||("category-"+Date.now())).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,48);if(title.length<2||!key||!newFile){setMessage("اكتب اسم الفئة واختر صورتها.");return;}if(!newFile.type.startsWith("image/")||newFile.size>8*1024*1024){setMessage("الصورة يجب أن تكون أقل من 8 ميغابايت.");return;}setCreating(true);const path="business-categories/"+key+"/"+Date.now()+"-"+newFile.name.replace(/[^a-zA-Z0-9._-]/g,"-");const up=await supabase.storage.from("app-visuals").upload(path,newFile,{upsert:false,contentType:newFile.type});if(up.error){setMessage(up.error.message);setCreating(false);return;}const image_url=supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;const {error}=await(supabase as any).from("partner_catalog_categories").insert({category_key:key,vertical:newVertical,title,image_url,is_active:true,sort_order:Math.max(0,...items.filter(x=>x.vertical===newVertical).map(x=>x.sort_order))+10,tile_width_px:72,tile_height_px:72,auto_scroll_seconds:5});setCreating(false);if(error){setMessage(error.message);return;}setNewTitle("");setNewKey("");setNewFile(null);setMessage("تمت إضافة الفئة وصورتها.");await load();};
+  const create=async()=>{const title=newTitle.trim();const key=(newKey.trim()||("category-"+Date.now())).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,48);if(title.length<2||!key||!newFile){setMessage("اكتب اسم الفئة واختر صورتها.");return;}if(!newFile.type.startsWith("image/")||newFile.size>8*1024*1024){setMessage("الصورة يجب أن تكون أقل من 8 ميغابايت.");return;}setCreating(true);const optimizedFile=await compressImage(newFile);const path="business-categories/"+key+"/"+Date.now()+"-"+optimizedFile.name.replace(/[^a-zA-Z0-9._-]/g,"-");const up=await supabase.storage.from("app-visuals").upload(path,optimizedFile,{upsert:false,contentType:optimizedFile.type});if(up.error){setMessage(up.error.message);setCreating(false);return;}const image_url=supabase.storage.from("app-visuals").getPublicUrl(path).data.publicUrl;const {error}=await(supabase as any).from("partner_catalog_categories").insert({category_key:key,vertical:newVertical,title,image_url,is_active:true,sort_order:Math.max(0,...items.filter(x=>x.vertical===newVertical).map(x=>x.sort_order))+10,tile_width_px:72,tile_height_px:72,auto_scroll_seconds:5});setCreating(false);if(error){setMessage(error.message);return;}setNewTitle("");setNewKey("");setNewFile(null);setMessage("تمت إضافة الفئة وصورتها.");await load();};
   const upload=async(item:Category,file?:File)=>{
     if(!file)return;
     if(!file.type.startsWith("image/")||file.size>8*1024*1024){setMessage("اختار صورة أقل من 8 ميغابايت.");return;}
     setSaving(item.category_key);
-    const path="business-categories/"+item.category_key+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-    const {error}=await supabase.storage.from("app-visuals").upload(path,file,{upsert:true,contentType:file.type});
+    const optimizedFile=await compressImage(file);
+    const path="business-categories/"+item.category_key+"/"+Date.now()+"-"+optimizedFile.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+    const {error}=await supabase.storage.from("app-visuals").upload(path,optimizedFile,{upsert:true,contentType:optimizedFile.type});
     if(error)setMessage("فشل رفع الصورة: "+error.message);
     else {const {data}=supabase.storage.from("app-visuals").getPublicUrl(path);patch(item.category_key,{image_url:data.publicUrl});setMessage("ترفعَت الصورة؛ اضغط حفظ حتى تعتمد.");}
     setSaving(null);

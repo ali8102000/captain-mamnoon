@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compression";
 import { Plus, Trash2, RefreshCw, Package } from "lucide-react";
 
 type PartnerType="hotel"|"restaurant"|"store"|"mall";
@@ -34,9 +35,10 @@ export function PartnerCatalogManager({profileId,partnerType,businessVertical="s
   setSaving(true);setError("");
   let imageUrls:string[]=[];
   if(imageFile){
-   const safe=imageFile.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+   const optimizedImage=await compressImage(imageFile);
+   const safe=optimizedImage.name.replace(/[^a-zA-Z0-9._-]/g,"-");
    const storagePath=profileId+"/"+Date.now()+"-"+safe;
-   const uploaded=await supabase.storage.from("partner-catalog").upload(storagePath,imageFile,{upsert:false,contentType:imageFile.type});
+   const uploaded=await supabase.storage.from("partner-catalog").upload(storagePath,optimizedImage,{upsert:false,contentType:optimizedImage.type});
    if(uploaded.error){setSaving(false);setError("تعذر رفع الصورة: "+uploaded.error.message);return;}
    imageUrls=[supabase.storage.from("partner-catalog").getPublicUrl(storagePath).data.publicUrl];
   }
