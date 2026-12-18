@@ -36,7 +36,8 @@ export default function LiveNavigationScreen(props: Props) {
   const { width, height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
   const providerMode = props.role !== "customer";
-  const [route, setRoute] = useState<RouteResult | null>(null);\n  const [followMode, setFollowMode] = useState(providerMode);
+  const [route, setRoute] = useState<RouteResult | null>(null);
+  const [followMode, setFollowMode] = useState(providerMode);
   const [phase, setPhase] = useState<"to_pickup" | "to_destination" | "service_work" | "to_workshop" | "completed">(props.initialPhase ?? "to_pickup");
   const [live, setLive] = useState<LatLng | null>(null);
   const [heading, setHeading] = useState(0);
@@ -96,7 +97,6 @@ export default function LiveNavigationScreen(props: Props) {
         updated_by: authData.user?.id,
         updated_at: new Date().toISOString(),
       }, { onConflict: "request_id" });
-    }
     }
     } finally {
       routeRequestInFlight.current = false;
