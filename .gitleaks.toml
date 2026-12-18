@@ -1,0 +1,11 @@
+# Gitleaks allowlist for intentionally public Supabase client credentials.
+# These values are publishable client configuration, not service-role secrets.
+[[allowlists]]
+description = "Public Supabase publishable keys"
+paths = [
+  '''config/public-backend\.json''',
+  '''privacy-site/delete-account\.html''',
+]
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_]+''',
+]
