@@ -4,8 +4,9 @@ import {
   StyleSheet, Text, View, useWindowDimensions,
 } from "react-native";
 import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { supabase } from "@/lib/supabase";
-import { haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
+import { closestPointOnRoute, haversineMeters, LatLng, RouteResult, routeFromProxy } from "@/lib/live-navigation";
 
 export type MamnoonRole = "customer" | "captain" | "naqil" | "usta";
 type Props = {
@@ -32,11 +33,69 @@ const ROLE_TITLE: Record<MamnoonRole, string> = {
 };
 const TASK_NAME = "MAMNOON_LIVE_TRIP_LOCATION_V1";
 
+function Provider3DVehicle({ role }: { role: MamnoonRole }) {
+  if (role === "usta") return (
+    <Svg width={54} height={64} viewBox="0 0 54 64">
+      <Defs><SvgLinearGradient id="usta3d" x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#6EE7B7"/><Stop offset="100%" stopColor="#047857"/></SvgLinearGradient></Defs>
+      <Ellipse cx="27" cy="59" rx="17" ry="4" fill="#0F172A" opacity={0.22}/><Circle cx="27" cy="27" r="22" fill="url(#usta3d)" stroke="#FFFFFF" strokeWidth={3}/>
+      <Circle cx="27" cy="19" r="7" fill="#F4C6A4"/><Path d="M14 43C15 32 20 28 27 28C34 28 39 32 40 43Z" fill="#F8FAFC"/><Path d="M18 42L23 34L27 39L31 34L36 42" fill="#065F46"/>
+    </Svg>
+  );
+  const isTruck = role === "naqil";
+  return (
+    <Svg width={isTruck ? 66 : 58} height={isTruck ? 48 : 52} viewBox={isTruck ? "0 0 66 48" : "0 0 58 52"}>
+      <Defs><SvgLinearGradient id={isTruck ? "naql3d" : "captain3d"} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF"/><Stop offset="48%" stopColor="#DCE9E5"/><Stop offset="100%" stopColor="#829A92"/></SvgLinearGradient></Defs>
+      <Ellipse cx={isTruck ? 33 : 29} cy="43" rx={isTruck ? 27 : 23} ry="4" fill="#0F172A" opacity={0.24}/>
+      {isTruck ? <><Rect x="5" y="7" width="42" height="30" rx="5" fill="url(#naql3d)" stroke="#526A66" strokeWidth={1.4}/><Path d="M47 15H57L63 24V36H47Z" fill="#0F766E" stroke="#365B55" strokeWidth={1.2}/><Path d="M50 17H56L60 24H50Z" fill="#BDE9E5"/><Circle cx="17" cy="37" r="5" fill="#263238" stroke="#E2E8F0" strokeWidth={1.5}/><Circle cx="53" cy="37" r="5" fill="#263238" stroke="#E2E8F0" strokeWidth={1.5}/></> : <><Path d="M17 4Q29 -1 41 4L48 15L49 35Q29 43 9 35L10 15Z" fill="url(#captain3d)" stroke="#526A66" strokeWidth={1.4}/><Path d="M17 8Q29 3 41 8L44 17H14Z" fill="#315D64" stroke="#FFFFFF" strokeWidth={1}/><Path d="M13 20H45L44 32Q29 38 14 32Z" fill="#D8E7E3" stroke="#829A95" strokeWidth={1}/><Path d="M16 21H42L40 29H18Z" fill="#42666A"/><Circle cx="15" cy="35" r="4" fill="#263238" stroke="#E2E8F0" strokeWidth={1}/><Circle cx="43" cy="35" r="4" fill="#263238" stroke="#E2E8F0" strokeWidth={1}/></>}
+    </Svg>
+  );
+}
+function Customer3DMapPin() {
+  return (
+    <Svg width={62} height={82} viewBox="0 0 72 96">
+      <Defs>
+        <SvgLinearGradient id="mamnoonPinOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#38D99B" />
+          <Stop offset="48%" stopColor="#079568" />
+          <Stop offset="100%" stopColor="#034B38" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonPinInner" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#FFFFFF" />
+          <Stop offset="100%" stopColor="#B7F5D8" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonFace" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#FFD6B0" />
+          <Stop offset="100%" stopColor="#D98B61" />
+        </SvgLinearGradient>
+        <SvgLinearGradient id="mamnoonJacket" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#16A879" />
+          <Stop offset="100%" stopColor="#064E3B" />
+        </SvgLinearGradient>
+      </Defs>
+      <Ellipse cx="36" cy="88" rx="15" ry="4" fill="#062F24" opacity={0.22} />
+      <Path d="M36 94C28 82 5 58 5 34C5 16.9 18.9 3 36 3S67 16.9 67 34C67 58 44 82 36 94Z" fill="url(#mamnoonPinOuter)" stroke="#E7FFF4" strokeWidth={2.2} />
+      <Path d="M36 78C29 68 13 51 13 34C13 21.3 23.3 11 36 11S59 21.3 59 34C59 51 43 68 36 78Z" fill="url(#mamnoonPinInner)" stroke="#6CE8B4" strokeWidth={1.5} />
+      <Path d="M16 55C17 48 22 43 29 42H43C50 43 55 48 56 55L51 66H21Z" fill="url(#mamnoonJacket)" />
+      <Path d="M29 39H43V49C43 53 39.9 56 36 56S29 53 29 49Z" fill="#C77B55" />
+      <Ellipse cx="36" cy="30" rx="15" ry="18" fill="url(#mamnoonFace)" />
+      <Path d="M21 29C19 15 28 9 38 10C49 10 54 18 51 30C48 24 44 22 39 21C33 24 27 24 21 29Z" fill="#35231D" />
+      <Path d="M22 29C22 20 26 15 31 13C27 20 29 24 27 29Z" fill="#503126" />
+      <Circle cx="30.5" cy="31" r="1.7" fill="#3A251F" />
+      <Circle cx="42" cy="31" r="1.7" fill="#3A251F" />
+      <Path d="M30 39C33.5 42 39 42 42.5 38.5" fill="none" stroke="#8C4938" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M28 26C30 24.5 32 24.5 34 25.5M39 25.5C41 24.5 43 24.5 45 26" fill="none" stroke="#503126" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M31 49L36 56L41 49" fill="#F8FAFC" opacity={0.92} />
+      <Path d="M17 31C17 18 25 7 36 7" fill="none" stroke="#FFFFFF" strokeWidth={2} opacity={0.55} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export default function LiveNavigationScreen(props: Props) {
   const { width, height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
   const providerMode = props.role !== "customer";
   const [route, setRoute] = useState<RouteResult | null>(null);
+  const [followMode, setFollowMode] = useState(providerMode);
   const [phase, setPhase] = useState<"to_pickup" | "to_destination" | "service_work" | "to_workshop" | "completed">(props.initialPhase ?? "to_pickup");
   const [live, setLive] = useState<LatLng | null>(null);
   const [heading, setHeading] = useState(0);
@@ -47,8 +106,13 @@ export default function LiveNavigationScreen(props: Props) {
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const routeRequestInFlight = useRef(false);
   const lastRoutePoint = useRef<LatLng | null>(null);
   const lastRouteAt = useRef(0);
+  const lastCameraAt = useRef(0);
+  const offRouteSamples = useRef(0);
+  const lastOffRoutePoint = useRef<LatLng | null>(null);
+  const lastMatchedProgress = useRef(0);
   const lastBroadcastAt = useRef(0);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -60,6 +124,9 @@ export default function LiveNavigationScreen(props: Props) {
   }, [phase, props.destination, props.pickup]);
 
   const fetchRoadRoute = useCallback(async (from: LatLng, to: LatLng) => {
+    if (routeRequestInFlight.current) return;
+    routeRequestInFlight.current = true;
+    try {
     const { data, error: invokeError } = await supabase.functions.invoke("maps-proxy", {
       body: {
         action: "route",
@@ -72,6 +139,9 @@ export default function LiveNavigationScreen(props: Props) {
     const parsed = routeFromProxy(data);
     if (parsed.routePoints.length < 2) throw new Error("لم يصل مسار صالح من خدمة الخرائط");
     setRoute(parsed);
+    lastMatchedProgress.current = 0;
+    offRouteSamples.current = 0;
+    lastOffRoutePoint.current = null;
     setEta(Math.ceil(parsed.durationMin));
     setDistance(Math.round(parsed.distanceKm * 1000));
     lastRoutePoint.current = from;
@@ -92,6 +162,9 @@ export default function LiveNavigationScreen(props: Props) {
         updated_by: authData.user?.id,
         updated_at: new Date().toISOString(),
       }, { onConflict: "request_id" });
+    }
+    } finally {
+      routeRequestInFlight.current = false;
     }
   }, [phase, props.requestId, providerMode]);
 
@@ -204,13 +277,27 @@ export default function LiveNavigationScreen(props: Props) {
       });
     }
 
-    const drift = lastRoutePoint.current ? haversineMeters(lastRoutePoint.current, point) : 9999;
-    if (drift > 50 || now - lastRouteAt.current >= 30000) {
+    const points = route?.routePoints ?? [];
+    const progress = closestPointOnRoute(point, points, lastMatchedProgress.current);
+    if (progress) lastMatchedProgress.current = Math.max(lastMatchedProgress.current, progress.progressMeters);
+    const offRoute = progress ? progress.distanceMeters > 65 : true;
+    const isDistinctGpsFix = !lastOffRoutePoint.current || haversineMeters(lastOffRoutePoint.current, point) >= 5;
+    if (isDistinctGpsFix) {
+      lastOffRoutePoint.current = point;
+      offRouteSamples.current = offRoute ? offRouteSamples.current + 1 : 0;
+    }
+    const movedSinceRoute = lastRoutePoint.current
+      ? haversineMeters(lastRoutePoint.current, point)
+      : Number.POSITIVE_INFINITY;
+    const needsInitialRoute = points.length < 2;
+    const confirmedDeviation = offRouteSamples.current >= 2 && now - lastRouteAt.current >= 25000;
+    const trafficRefreshDue = movedSinceRoute >= 250 && now - lastRouteAt.current >= 90000;
+    if (needsInitialRoute || confirmedDeviation || trafficRefreshDue) {
       void fetchRoadRoute(point, target).catch((e) => console.warn("[mamnoon-navigation] reroute", e));
     }
   }, [
     providerMode, phase, props.liveLocation?.latitude, props.liveLocation?.longitude,
-    props.liveHeading, target, fetchRoadRoute, eta, distance, street, maneuver,
+    props.liveHeading, target, fetchRoadRoute, route,
   ]);
 
   // مزامنة معلومات الانعطاف مع أول خطوة متبقية.
@@ -245,8 +332,24 @@ export default function LiveNavigationScreen(props: Props) {
 
   const recenter = () => {
     if (!live || !cameraRef.current) return;
-    cameraRef.current?.setStop({ center: [live.longitude, live.latitude], bearing: providerMode ? heading : 0, pitch: providerMode ? 55 : 0, zoom: providerMode ? 17.5 : 15, duration: 650 });
+    setFollowMode(true);
+    lastCameraAt.current = Date.now();
+    cameraRef.current?.setStop({ center: [live.longitude, live.latitude], bearing: providerMode ? heading : 0, pitch: providerMode ? 52 : 32, zoom: providerMode ? 17.2 : 16, duration: 850 });
   };
+
+  useEffect(() => {
+    if (!followMode || !live || !cameraRef.current) return;
+    const now = Date.now();
+    if (now - lastCameraAt.current < 900) return;
+    lastCameraAt.current = now;
+    cameraRef.current.setStop({
+      center: [live.longitude, live.latitude],
+      bearing: providerMode ? heading : 0,
+      pitch: providerMode ? 52 : 32,
+      zoom: providerMode ? 17.2 : 16,
+      duration: 850,
+    });
+  }, [followMode, live?.latitude, live?.longitude, heading, providerMode]);
 
   const fitRoute = () => {
     if (route?.routePoints && route.routePoints.length > 1) {
@@ -270,6 +373,52 @@ export default function LiveNavigationScreen(props: Props) {
   const icon = ROLE_ICON[props.role];
   const serviceWork = props.role === "usta" && phase === "service_work";
   const sheetHeight = serviceWork ? height * 0.30 : expanded ? height * 0.55 : height * 0.28;
+  const routeProgress = useMemo(() => {
+    if (!live || !route?.routePoints || route.routePoints.length < 2) return null;
+    const matched = closestPointOnRoute(live, route.routePoints, lastMatchedProgress.current);
+    if (matched) lastMatchedProgress.current = Math.max(lastMatchedProgress.current, matched.progressMeters);
+    return matched;
+  }, [live?.latitude, live?.longitude, route]);
+
+  useEffect(() => {
+    if (!route || !routeProgress) return;
+    const totalMeters = Math.max(1, route.distanceKm * 1000);
+    const remainingMeters = Math.max(0, totalMeters - routeProgress.progressMeters);
+    setDistance(Math.round(remainingMeters));
+    setEta(Math.ceil(route.durationMin * Math.min(1, remainingMeters / totalMeters)));
+
+    if (route.routeSteps.length) {
+      let covered = 0;
+      let activeIndex = route.routeSteps.length - 1;
+      for (let index = 0; index < route.routeSteps.length; index += 1) {
+        const stepEnd = covered + Math.max(0, route.routeSteps[index].distanceMeters);
+        if (routeProgress.progressMeters <= stepEnd + 20) {
+          activeIndex = index;
+          break;
+        }
+        covered = stepEnd;
+      }
+      setManeuver(route.routeSteps[activeIndex]?.instruction || "تابع السير");
+    }
+  }, [route, routeProgress]);
+
+  const progressGeoJson = useMemo(() => {
+    if (!route?.routePoints || !routeProgress) return { type: "FeatureCollection" as const, features: [] };
+    const travelled = [
+      ...route.routePoints.slice(0, routeProgress.segmentIndex + 1),
+      routeProgress.point,
+    ];
+    if (travelled.length < 2) return { type: "FeatureCollection" as const, features: [] };
+    return {
+      type: "FeatureCollection" as const,
+      features: [{
+        type: "Feature" as const,
+        properties: {},
+        geometry: { type: "LineString" as const, coordinates: travelled.map((point) => [point.longitude, point.latitude]) },
+      }],
+    };
+  }, [route, routeProgress]);
+
   const routeGeoJson = useMemo(() => ({
     type: "FeatureCollection" as const,
     features: route?.routePoints && route.routePoints.length > 1 ? [{
@@ -278,7 +427,7 @@ export default function LiveNavigationScreen(props: Props) {
     }] : [],
   }), [route]);
 
-  useEffect(() => { if (route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded]);
+  useEffect(() => { if (!providerMode && !followMode && route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded, providerMode, followMode]);
 
   const openWaze = () => {
     const coords = `${target.latitude},${target.longitude}`;
@@ -288,17 +437,18 @@ export default function LiveNavigationScreen(props: Props) {
 
   return (
     <View style={styles.root}>
-      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://tiles.openfreemap.org/styles/liberty" attribution logo compass compassPosition={{ top: 115, right: 18 }}>
+      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
+        {progressGeoJson.features.length > 0 && (<GeoJSONSource id="mamnoon-route-completed" data={progressGeoJson as any}><Layer id="mamnoon-route-completed-line" type="line" style={{ lineColor: "#8AA69B", lineWidth: 5, lineCap: "round", lineJoin: "round" }} /></GeoJSONSource>)}
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
-            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#172554", lineWidth: 9, lineCap: "round", lineJoin: "round" }} />
-            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#3978F6", lineWidth: 5, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#16865D", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
           </GeoJSONSource>
         )}
-        <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><View style={styles.pin}><Text>🟢</Text></View></Marker>
+        <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><Customer3DMapPin /></Marker>
         <Marker lngLat={[props.destination.longitude, props.destination.latitude]} anchor="bottom"><View style={styles.pin}><Text>🏁</Text></View></Marker>
-        {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={styles.vehicle}><Text style={{ fontSize: 27 }}>{icon}</Text></View></Marker>}
+        {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={[styles.vehicle, { transform: [{ rotate: String(heading) + "deg" }] }]}><Provider3DVehicle role={props.role} /></View></Marker>}
       </Map>
 
       <View style={styles.topPill}>
@@ -308,7 +458,7 @@ export default function LiveNavigationScreen(props: Props) {
       <Pressable style={styles.backButton} onPress={() => Linking.openURL("mamnoon://")}>
         <Text style={styles.buttonText}>‹</Text>
       </Pressable>
-      <Pressable style={styles.recenter} onPress={recenter}><Text style={styles.buttonText}>◎</Text></Pressable>
+      <Pressable style={[styles.recenter, { bottom: sheetHeight + 16 }]} onPress={recenter}><Text style={styles.buttonText}>{followMode ? "◎" : "⌖"}</Text></Pressable>
 
       <Animated.View
         {...panResponder.panHandlers}
