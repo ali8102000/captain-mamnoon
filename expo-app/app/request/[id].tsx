@@ -18,6 +18,7 @@ import {
 import MapView, { Marker, Polyline, type MapViewHandle } from "@/components/mamnoon-map";
 import { LinearGradient } from "expo-linear-gradient";
 import { SvgUri } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Path as SvgPath } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
