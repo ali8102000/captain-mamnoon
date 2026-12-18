@@ -197,3 +197,4 @@ jobs:
           path: expo-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
+# Audit build trigger: 2026-12-18 customer AAB completed; run companion app audit.
