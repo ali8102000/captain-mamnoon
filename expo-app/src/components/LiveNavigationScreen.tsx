@@ -408,7 +408,7 @@ export default function LiveNavigationScreen(props: Props) {
 
   return (
     <View style={styles.root}>
-      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://tiles.openfreemap.org/styles/liberty" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
+      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
