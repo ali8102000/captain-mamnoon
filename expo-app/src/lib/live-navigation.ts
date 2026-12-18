@@ -100,7 +100,7 @@ export type RouteProgress = {
 
 // Finds the closest point on a road polyline in local metric coordinates.
 // Returns both cross-track distance and distance travelled along the route.
-export function closestPointOnRoute(point: LatLng, routePoints: LatLng[]): RouteProgress | null {
+export function closestPointOnRoute(point: LatLng, routePoints: LatLng[], previousProgressMeters?: number): RouteProgress | null {
   if (routePoints.length < 2) return null;
   const earthRadius = 6371000;
   const toRad = (value: number) => value * Math.PI / 180;
@@ -129,12 +129,14 @@ export function closestPointOnRoute(point: LatLng, routePoints: LatLng[]): Route
     const crossTrack = Math.hypot(projectedX, projectedY);
     const length = segmentLength(start, end);
 
-    if (!best || crossTrack < best.distanceMeters) {
+    const candidateProgress = travelled + length * fraction;
+    const regressesTooFar = previousProgressMeters != null && candidateProgress < previousProgressMeters - 40;
+    if (!regressesTooFar && (!best || crossTrack < best.distanceMeters)) {
       best = {
         segmentIndex: index,
         segmentFraction: fraction,
         distanceMeters: crossTrack,
-        progressMeters: travelled + length * fraction,
+        progressMeters: candidateProgress,
         point: {
           latitude: start.latitude + (end.latitude - start.latitude) * fraction,
           longitude: start.longitude + (end.longitude - start.longitude) * fraction,
