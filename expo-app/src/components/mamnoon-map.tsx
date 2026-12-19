@@ -3,6 +3,7 @@ import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type V
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
 import TREASURE_MAP_STYLE from "../map-styles/treasure-map-style";
+import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry";
 import {
   Camera,
   GeoJSONSource,
@@ -93,9 +94,6 @@ const paperOverlayStyles = StyleSheet.create({
   compassNorth: { color: "#6E4D27", fontSize: 8, lineHeight: 10, fontWeight: "900", marginTop: -2 },
 });
 
-const MAGNIFIER_SCALE = 3;
-const MAGNIFIER_ZOOM_DELTA = Math.log2(MAGNIFIER_SCALE);
-
 type TreasureMagnifierProps = {
   initialCenter: MamnoonCoordinate;
   zoom: number;
@@ -133,17 +131,14 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
 
   useEffect(() => {
     if (!enabled || bounds.width <= 0 || bounds.height <= 0) return;
-    scheduleCoordinateLookup({
-      x: positionRef.current.x + size / 2,
-      y: positionRef.current.y + size / 2,
-    });
+    scheduleCoordinateLookup(getMagnifierSamplePoint(positionRef.current, size));
   }, [initialCenter.latitude, initialCenter.longitude, zoom, enabled, bounds.width, bounds.height, scheduleCoordinateLookup]);
 
   useEffect(() => {
     if (!enabled) return;
     magnifierCamera.current?.easeTo({
       center: [center.longitude, center.latitude],
-      zoom: Math.min(20, zoom + MAGNIFIER_ZOOM_DELTA),
+      zoom: getTreasureMagnifierZoom(zoom),
       duration: 65,
     });
   }, [center.latitude, center.longitude, enabled, zoom]);
@@ -160,13 +155,14 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
     onMoveShouldSetPanResponderCapture: () => true,
     onPanResponderGrant: () => { dragOrigin.current = positionRef.current; },
     onPanResponderMove: (_event, gesture) => {
-      const maxX = Math.max(0, bounds.width - dragArea);
-      const maxY = Math.max(0, bounds.height - dragArea);
-      const x = Math.max(0, Math.min(maxX, dragOrigin.current.x + gesture.dx));
-      const y = Math.max(0, Math.min(maxY, dragOrigin.current.y + gesture.dy));
-      positionRef.current = { x, y };
-      setPosition({ x, y });
-      scheduleCoordinateLookup({ x: x + size / 2, y: y + size / 2 });
+      const nextPosition = clampMagnifierOrigin(
+        { x: dragOrigin.current.x + gesture.dx, y: dragOrigin.current.y + gesture.dy },
+        bounds,
+        dragArea,
+      );
+      positionRef.current = nextPosition;
+      setPosition(nextPosition);
+      scheduleCoordinateLookup(getMagnifierSamplePoint(nextPosition, size));
     },
     onPanResponderTerminationRequest: () => false,
   }), [bounds.height, bounds.width, scheduleCoordinateLookup]);
@@ -180,7 +176,11 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
         setBounds({ width, height });
         setPosition((current) => {
           if (current.x !== 24 || current.y !== 180) return current;
-          const next = { x: Math.max(0, (width - dragArea) / 2), y: Math.max(0, (height - dragArea) / 2) };
+          const next = clampMagnifierOrigin(
+            { x: (width - dragArea) / 2, y: (height - dragArea) / 2 },
+            { width, height },
+            dragArea,
+          );
           positionRef.current = next;
           return next;
         });
@@ -220,7 +220,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
                 ref={magnifierCamera}
                 initialViewState={{
                   center: [initialCenter.longitude, initialCenter.latitude],
-                  zoom: Math.min(20, zoom + MAGNIFIER_ZOOM_DELTA),
+                  zoom: getTreasureMagnifierZoom(zoom),
                   bearing: 0,
                   pitch: 0,
                 }}
