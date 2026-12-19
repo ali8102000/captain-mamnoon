@@ -329,6 +329,40 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     latitude: 33.3152, longitude: 44.3661, latitudeDelta: 0.08, longitudeDelta: 0.08,
   };
   const [mapCenter, setMapCenter] = useState({ latitude: start.latitude, longitude: start.longitude });
+  const pendingViewportRef = useRef<{ zoom: number; center: MamnoonCoordinate; userInteraction: boolean } | null>(null);
+  const viewportFrameRef = useRef<number | null>(null);
+  const lastLensViewportUpdateRef = useRef(0);
+  const userGestureActiveRef = useRef(false);
+
+  const handleViewportIsChanging = useCallback((event: any) => {
+    const state = event.nativeEvent;
+    pendingViewportRef.current = {
+      zoom: state.zoom,
+      center: { latitude: state.center[1], longitude: state.center[0] },
+      userInteraction: Boolean(state.userInteraction),
+    };
+    if (state.userInteraction && !userGestureActiveRef.current) {
+      userGestureActiveRef.current = true;
+      onPanDrag?.();
+    }
+    if (!viewportFrameRef.current) {
+      viewportFrameRef.current = requestAnimationFrame(() => {
+        viewportFrameRef.current = null;
+        const now = Date.now();
+        if (now - lastLensViewportUpdateRef.current < 48) return;
+        lastLensViewportUpdateRef.current = now;
+        const latest = pendingViewportRef.current;
+        if (!latest) return;
+        setMapZoom(latest.zoom);
+        setMapCenter(latest.center);
+      });
+    }
+  }, [onPanDrag]);
+
+  useEffect(() => () => {
+    if (viewportFrameRef.current != null) cancelAnimationFrame(viewportFrameRef.current);
+  }, []);
+
 
   useImperativeHandle(forwardedRef, () => ({
     animateToRegion(next, duration = 500) {
@@ -394,11 +428,12 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       touchZoom={zoomEnabled}
       doubleTapZoom={zoomEnabled}
       touchRotate={false}
+      onRegionIsChanging={handleViewportIsChanging}
       onRegionDidChange={(event) => {
         const state = event.nativeEvent;
         setMapZoom(state.zoom);
         setMapCenter({ latitude: state.center[1], longitude: state.center[0] });
-        if (state.userInteraction) onPanDrag?.();
+        userGestureActiveRef.current = false;
         if (onRegionChangeComplete) {
           const longitudeDelta = 360 / Math.pow(2, state.zoom);
           onRegionChangeComplete({
