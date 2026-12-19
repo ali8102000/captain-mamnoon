@@ -47,6 +47,7 @@ type MapViewProps = {
   onPanDrag?: () => void;
   onRegionChangeComplete?: (region: MamnoonRegion, details?: { isGesture?: boolean }) => void;
   testID?: string;
+  enableTreasureMagnifier?: boolean;
   [key: string]: any;
 };
 
@@ -91,6 +92,9 @@ const paperOverlayStyles = StyleSheet.create({
   compassRose: { color: "#6E4D27", fontSize: 28, lineHeight: 30, fontWeight: "600" },
   compassNorth: { color: "#6E4D27", fontSize: 8, lineHeight: 10, fontWeight: "900", marginTop: -2 },
 });
+
+const MAGNIFIER_SCALE = 3;
+const MAGNIFIER_ZOOM_DELTA = Math.log2(MAGNIFIER_SCALE);
 
 type TreasureMagnifierProps = {
   initialCenter: MamnoonCoordinate;
@@ -139,7 +143,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
     if (!enabled) return;
     magnifierCamera.current?.easeTo({
       center: [center.longitude, center.latitude],
-      zoom: Math.min(20, zoom + 2.5),
+      zoom: Math.min(20, zoom + MAGNIFIER_ZOOM_DELTA),
       duration: 65,
     });
   }, [center.latitude, center.longitude, enabled, zoom]);
@@ -216,7 +220,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
                 ref={magnifierCamera}
                 initialViewState={{
                   center: [initialCenter.longitude, initialCenter.latitude],
-                  zoom: Math.min(20, zoom + 2.25),
+                  zoom: Math.min(20, zoom + MAGNIFIER_ZOOM_DELTA),
                   bearing: 0,
                   pitch: 0,
                 }}
@@ -224,7 +228,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
             </NativeMap>
           </View>
           <View pointerEvents="none" style={magnifierStyles.glassHighlight} />
-          <View pointerEvents="none" style={magnifierStyles.lensScale}><Text style={magnifierStyles.lensScaleText}>2.5×</Text></View>
+          <View pointerEvents="none" style={magnifierStyles.lensScale}><Text style={magnifierStyles.lensScaleText}>3×</Text></View>
           </View>
         </View>
       )}
@@ -313,6 +317,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     onPanDrag,
     onRegionChangeComplete,
     testID,
+    enableTreasureMagnifier = false,
   },
   forwardedRef,
 ) {
@@ -422,14 +427,14 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       {children}
     </NativeMap>
     <TreasurePaperOverlay />
-    <TreasureMagnifier
+    {enableTreasureMagnifier && <TreasureMagnifier
       initialCenter={mapCenter}
       zoom={mapZoom}
       onCoordinateAtPoint={async (point) => {
         const result = await mapRef.current?.unproject([point.x, point.y]);
         return result ? { latitude: result[1], longitude: result[0] } : undefined;
       }}
-    />
+    />}
     </View>
   );
 });
@@ -450,7 +455,7 @@ type MarkerProps = {
   [key: string]: any;
 };
 
-function MarkerBase({ coordinate, anchor, pinColor = "#2563EB", rotation = 0, animated = true, children }: MarkerProps) {
+function MarkerBase({ coordinate, anchor, pinColor = "#176B4A", rotation = 0, animated = true, children }: MarkerProps) {
   const [displayCoordinate, setDisplayCoordinate] = useState(coordinate);
   const currentCoordinate = useRef(coordinate);
   const frameRef = useRef<number | null>(null);
@@ -511,7 +516,7 @@ type PolylineProps = {
   [key: string]: any;
 };
 
-export function Polyline({ coordinates, strokeColor = "#2563EB", strokeWidth = 5, lineCap = "round", lineJoin = "round" }: PolylineProps) {
+export function Polyline({ coordinates, strokeColor = "#176B4A", strokeWidth = 5, lineCap = "round", lineJoin = "round" }: PolylineProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const data = useMemo(() => ({
     type: "FeatureCollection" as const,
@@ -546,7 +551,7 @@ type CircleProps = {
   [key: string]: any;
 };
 
-export function Circle({ center, radius, fillColor = "#2563EB22", strokeColor = "#2563EB", strokeWidth = 2 }: CircleProps) {
+export function Circle({ center, radius, fillColor = "#176B4A22", strokeColor = "#2563EB", strokeWidth = 2 }: CircleProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const data = useMemo(() => {
     const points: number[][] = [];
