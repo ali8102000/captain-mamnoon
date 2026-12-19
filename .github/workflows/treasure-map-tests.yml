@@ -1,0 +1,39 @@
+name: Treasure map geometry tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "expo-app/src/components/mamnoon-map.tsx"
+      - "expo-app/src/lib/treasure-map-geometry.ts"
+      - "src/lib/treasure-map-geometry.test.ts"
+      - ".github/workflows/treasure-map-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "expo-app/src/components/mamnoon-map.tsx"
+      - "expo-app/src/lib/treasure-map-geometry.ts"
+      - "src/lib/treasure-map-geometry.test.ts"
+      - ".github/workflows/treasure-map-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Install root locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Expo app locked dependencies
+        run: |
+          npm install --global yarn@1.22.22
+          cd expo-app
+          yarn install --frozen-lockfile
+      - name: Test zoom and lens coordinate geometry
+        run: bun run test -- src/lib/treasure-map-geometry.test.ts

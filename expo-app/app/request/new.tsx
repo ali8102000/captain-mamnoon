@@ -1361,6 +1361,7 @@ export default function NewRequest() {
       <View style={styles.taxiScreen}>
         <ActiveRequestConfirmModal request={activeRequestPreview} visible={activeRequestPromptVisible} choice={activeRequestChoice} busy={busy} onChoice={setActiveRequestChoice} onConfirm={() => void confirmActiveRequestChoice()} onClose={() => setActiveRequestPromptVisible(false)} />
         <MapView
+            enableTreasureMagnifier
           ref={mapRef}
           style={StyleSheet.absoluteFillObject}
           provider={PROVIDER_GOOGLE}
@@ -1961,6 +1962,7 @@ export default function NewRequest() {
       >
         <View style={styles.expandedMapScreen}>
           <MapView
+            enableTreasureMagnifier
             ref={mapRef}
             style={StyleSheet.absoluteFillObject}
             provider={PROVIDER_GOOGLE}
