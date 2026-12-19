@@ -15,6 +15,7 @@ export type RouteResult = {
   routeSource?: string;
   routePoints: LatLng[];
   routeSteps: RouteStep[];
+  trafficSegments?: { startIndex: number; endIndex: number; speed: string }[];
 };
 
 export function decodeGooglePolyline(encoded: string): LatLng[] {
@@ -86,6 +87,17 @@ export function routeFromProxy(payload: any): RouteResult {
     routeSource: payload?.routeSource,
     routePoints,
     routeSteps,
+    trafficSegments: Array.isArray(payload?.trafficSegments)
+      ? payload.trafficSegments.filter((segment: any) =>
+          Number.isInteger(Number(segment.startIndex)) &&
+          Number.isInteger(Number(segment.endIndex)) &&
+          Number(segment.endIndex) > Number(segment.startIndex),
+        ).map((segment: any) => ({
+          startIndex: Number(segment.startIndex),
+          endIndex: Number(segment.endIndex),
+          speed: String(segment.speed ?? "NORMAL"),
+        }))
+      : [],
   };
 }
 
