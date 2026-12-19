@@ -36,7 +36,7 @@ import { HomeCampaignPopups } from "@/components/home-campaign-popups";
 import { ProviderMissions } from "@/components/provider-missions";
 import MapView, { PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ProviderLocationMarker } from "@/components/provider-location-marker";
+import { ProviderLocationMarker, ProviderRoleIllustration } from "@/components/provider-location-marker";
 import { PowerStatusSwitch } from "@/components/power-status-switch";
 
 const HOME_GRID_GAP = 12;
@@ -1376,7 +1376,7 @@ function ProviderHome({
         >
           {profile?.avatar_url
             ? <ExpoImage source={{ uri: profile.avatar_url }} style={providerMapStyles.avatar} contentFit="cover" />
-            : <View style={providerMapStyles.avatarFallback}><Text style={{ fontSize: 21 }}>{roleConfig.emoji}</Text></View>}
+            : <View style={providerMapStyles.avatarFallback}><ProviderRoleIllustration role={role === "driver" ? "captain" : role === "large_driver" ? "carrier" : "usta"} size={46} /></View>}
           <View style={providerMapStyles.requestCount}>
             <Text style={providerMapStyles.requestCountNumber}>{walletBlocked ? 0 : incoming.length}</Text>
           </View>
