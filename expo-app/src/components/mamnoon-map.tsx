@@ -1,5 +1,8 @@
-import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
+import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
+import TREASURE_MAP_STYLE from "../map-styles/treasure-map-style";
 import {
   Camera,
   GeoJSONSource,
@@ -42,11 +45,52 @@ type MapViewProps = {
   rotateEnabled?: boolean;
   onMapReady?: () => void;
   onPanDrag?: () => void;
-  onRegionChangeComplete?: (region: MamnoonRegion) => void;
+  onRegionChangeComplete?: (region: MamnoonRegion, details?: { isGesture?: boolean }) => void;
   testID?: string;
   [key: string]: any;
 };
 
+
+
+function TreasurePaperOverlay() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg style={StyleSheet.absoluteFillObject} viewBox="0 0 400 800" preserveAspectRatio="none">
+        <Rect x="0" y="0" width="400" height="800" fill="#B78C4D" fillOpacity={0.055} />
+        <Path d="M14 34 l16 1 m46 21 l9 -2 m38 61 l22 1 m-99 88 l15 -2 m178 -159 l17 1 m41 73 l11 -2 m-132 184 l14 1 m-52 64 l18 -2 m112 48 l13 2 m-185 91 l18 -2 m214 44 l15 2 m-104 83 l14 -2 m-65 42 l10 1 m142 52 l16 -2 M24 744 l13 1 m198 -18 l15 -2 m90 -114 l12 1 m-201 -43 l17 2"
+          stroke="#70512D" strokeOpacity={0.14} strokeWidth={0.8} fill="none" />
+        <Path d="M28 125 l6 1 m172 52 l4 -1 m-111 273 l7 1 m182 -101 l6 -1 m-207 238 l8 1 m165 116 l7 -1"
+          stroke="#FFF1D0" strokeOpacity={0.24} strokeWidth={1.1} fill="none" />
+        <SvgCircle cx="52" cy="268" r="1.2" fill="#785A34" fillOpacity={0.18} />
+        <SvgCircle cx="346" cy="186" r="1.5" fill="#785A34" fillOpacity={0.14} />
+        <SvgCircle cx="272" cy="536" r="1.1" fill="#785A34" fillOpacity={0.18} />
+        <SvgCircle cx="93" cy="672" r="1.5" fill="#785A34" fillOpacity={0.13} />
+      </Svg>
+      <LinearGradient colors={["rgba(89,54,21,0.20)", "rgba(89,54,21,0.03)", "transparent"]} locations={[0,0.42,1]} style={paperOverlayStyles.topEdge} />
+      <LinearGradient colors={["transparent", "rgba(89,54,21,0.04)", "rgba(89,54,21,0.22)"]} locations={[0,0.48,1]} style={paperOverlayStyles.bottomEdge} />
+      <LinearGradient colors={["rgba(89,54,21,0.18)", "transparent"]} style={paperOverlayStyles.leftEdge} />
+      <LinearGradient colors={["transparent", "rgba(89,54,21,0.18)"]} style={paperOverlayStyles.rightEdge} />
+      <View style={paperOverlayStyles.outerFrame} />
+      <View style={paperOverlayStyles.innerFrame} />
+      <View style={paperOverlayStyles.compassBadge}>
+        <Text style={paperOverlayStyles.compassRose}>✥</Text>
+        <Text style={paperOverlayStyles.compassNorth}>N</Text>
+      </View>
+    </View>
+  );
+}
+
+const paperOverlayStyles = StyleSheet.create({
+  topEdge: { position: "absolute", top: 0, left: 0, right: 0, height: 30 },
+  bottomEdge: { position: "absolute", bottom: 0, left: 0, right: 0, height: 34 },
+  leftEdge: { position: "absolute", top: 0, bottom: 0, left: 0, width: 18 },
+  rightEdge: { position: "absolute", top: 0, bottom: 0, right: 0, width: 18 },
+  outerFrame: { ...StyleSheet.absoluteFillObject, borderWidth: 2, borderColor: "rgba(113,78,37,0.52)" },
+  innerFrame: { position: "absolute", top: 5, right: 5, bottom: 5, left: 5, borderWidth: 1, borderColor: "rgba(173,133,73,0.46)" },
+  compassBadge: { position: "absolute", top: 16, left: 17, width: 35, height: 43, alignItems: "center", justifyContent: "center" },
+  compassRose: { color: "#6E4D27", fontSize: 28, lineHeight: 30, fontWeight: "600" },
+  compassNorth: { color: "#6E4D27", fontSize: 8, lineHeight: 10, fontWeight: "900", marginTop: -2 },
+});
 
 type TreasureMagnifierProps = {
   initialCenter: MamnoonCoordinate;
@@ -63,21 +107,47 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
   const magnifierCamera = useRef<CameraRef>(null);
   const dragOrigin = useRef(position);
   const size = 156;
+  const dragArea = 224;
+  const lookupSequence = useRef(0);
+  const lookupFrame = useRef<number | null>(null);
+  const pendingPoint = useRef({ x: 0, y: 0 });
   const pointLookup = useRef(onCoordinateAtPoint);
   pointLookup.current = onCoordinateAtPoint;
 
+  const scheduleCoordinateLookup = useCallback((point: { x: number; y: number }) => {
+    pendingPoint.current = point;
+    lookupSequence.current += 1;
+    if (lookupFrame.current != null) return;
+    lookupFrame.current = requestAnimationFrame(() => {
+      lookupFrame.current = null;
+      const sequence = lookupSequence.current;
+      void pointLookup.current(pendingPoint.current).then((coordinate) => {
+        if (sequence === lookupSequence.current && coordinate) setCenter(coordinate);
+      }).catch(() => undefined);
+    });
+  }, []);
+
   useEffect(() => {
-    setCenter(initialCenter);
-  }, [initialCenter.latitude, initialCenter.longitude]);
+    if (!enabled || bounds.width <= 0 || bounds.height <= 0) return;
+    scheduleCoordinateLookup({
+      x: positionRef.current.x + size / 2,
+      y: positionRef.current.y + size / 2,
+    });
+  }, [initialCenter.latitude, initialCenter.longitude, zoom, enabled, bounds.width, bounds.height, scheduleCoordinateLookup]);
 
   useEffect(() => {
     if (!enabled) return;
     magnifierCamera.current?.easeTo({
       center: [center.longitude, center.latitude],
-      zoom: Math.min(20, zoom + 2.25),
-      duration: 100,
+      zoom: Math.min(20, zoom + 2.5),
+      duration: 65,
     });
   }, [center.latitude, center.longitude, enabled, zoom]);
+
+  useEffect(() => () => {
+    lookupSequence.current += 1;
+    if (lookupFrame.current != null) cancelAnimationFrame(lookupFrame.current);
+  }, []);
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -85,18 +155,17 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
     onMoveShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponderCapture: () => true,
     onPanResponderGrant: () => { dragOrigin.current = positionRef.current; },
-    onPanResponderMove: async (_event, gesture) => {
-      const maxX = Math.max(0, bounds.width - size);
-      const maxY = Math.max(0, bounds.height - size);
+    onPanResponderMove: (_event, gesture) => {
+      const maxX = Math.max(0, bounds.width - dragArea);
+      const maxY = Math.max(0, bounds.height - dragArea);
       const x = Math.max(0, Math.min(maxX, dragOrigin.current.x + gesture.dx));
       const y = Math.max(0, Math.min(maxY, dragOrigin.current.y + gesture.dy));
       positionRef.current = { x, y };
       setPosition({ x, y });
-      const coordinate = await pointLookup.current({ x: x + size / 2, y: y + size / 2 });
-      if (coordinate) setCenter(coordinate);
+      scheduleCoordinateLookup({ x: x + size / 2, y: y + size / 2 });
     },
     onPanResponderTerminationRequest: () => false,
-  }), [bounds.height, bounds.width]);
+  }), [bounds.height, bounds.width, scheduleCoordinateLookup]);
 
   return (
     <View
@@ -107,7 +176,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
         setBounds({ width, height });
         setPosition((current) => {
           if (current.x !== 24 || current.y !== 180) return current;
-          const next = { x: Math.max(0, (width - size) / 2), y: Math.max(0, (height - size) / 2) };
+          const next = { x: Math.max(0, (width - dragArea) / 2), y: Math.max(0, (height - dragArea) / 2) };
           positionRef.current = next;
           return next;
         });
@@ -124,14 +193,17 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
       {enabled && (
         <View
           {...panResponder.panHandlers}
-          style={[magnifierStyles.brassFrame, { left: position.x, top: position.y }]}
+          style={[magnifierStyles.dragArea, { left: position.x, top: position.y }]}
           testID="treasure-map-magnifier"
         >
+          <View pointerEvents="none" style={magnifierStyles.handleNeck} />
+          <View pointerEvents="none" style={magnifierStyles.handleGrip} />
+          <View style={magnifierStyles.brassFrame}>
           <View style={magnifierStyles.glass}>
             <NativeMap
               style={StyleSheet.absoluteFillObject}
               androidView="texture"
-              mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+              mapStyle={TREASURE_MAP_STYLE as any}
               attribution={false}
               logo={false}
               compass={false}
@@ -152,6 +224,8 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: Treasur
             </NativeMap>
           </View>
           <View pointerEvents="none" style={magnifierStyles.glassHighlight} />
+          <View pointerEvents="none" style={magnifierStyles.lensScale}><Text style={magnifierStyles.lensScaleText}>2.5×</Text></View>
+          </View>
         </View>
       )}
     </View>
@@ -173,11 +247,14 @@ const magnifierStyles = StyleSheet.create({
     elevation: 5,
   },
   toggleText: { color: "#FFF7E8", fontWeight: "700", fontSize: 13 },
+  dragArea: { position: "absolute", width: 224, height: 224, zIndex: 25 },
   brassFrame: {
     position: "absolute",
+    left: 0,
+    top: 0,
     width: 156,
     height: 156,
-    zIndex: 25,
+    zIndex: 26,
     borderRadius: 78,
     padding: 9,
     backgroundColor: "#8A642E",
@@ -207,6 +284,18 @@ const magnifierStyles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.24)",
     transform: [{ rotate: "-32deg" }],
   },
+  handleNeck: {
+    position: "absolute", left: 123, top: 125, width: 20, height: 80,
+    borderRadius: 10, backgroundColor: "#5B3E20", borderWidth: 2, borderColor: "#D2B06B",
+    transform: [{ rotate: "-42deg" }], elevation: 8,
+  },
+  handleGrip: {
+    position: "absolute", left: 142, top: 188, width: 24, height: 27,
+    borderRadius: 9, backgroundColor: "#79532C", borderWidth: 2, borderColor: "#C59B56",
+    transform: [{ rotate: "-42deg" }], elevation: 9,
+  },
+  lensScale: { position: "absolute", right: 13, bottom: 11, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: "rgba(53,35,16,0.72)" },
+  lensScaleText: { color: "#F5E8C8", fontSize: 9, fontWeight: "800" },
 });
 
 const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
@@ -289,7 +378,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       ref={mapRef}
       testID={testID}
       style={StyleSheet.absoluteFillObject}
-      mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+      mapStyle={TREASURE_MAP_STYLE as any}
       androidView="texture"
       contentInset={mapPadding}
       attribution
@@ -312,7 +401,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
             longitude: state.center[0],
             latitudeDelta: longitudeDelta,
             longitudeDelta,
-          });
+          }, { isGesture: Boolean(state.userInteraction) });
         }
       }}
       onDidFinishLoadingMap={() => {
@@ -332,6 +421,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       {showsUserLocation && <NativeUserLocation />}
       {children}
     </NativeMap>
+    <TreasurePaperOverlay />
     <TreasureMagnifier
       initialCenter={mapCenter}
       zoom={mapZoom}
