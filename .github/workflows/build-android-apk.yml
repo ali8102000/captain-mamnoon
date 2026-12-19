@@ -213,7 +213,8 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/apk-signature.txt"
-          grep -F "$EXPECTED_UPLOAD_CERT_SHA256" "$RUNNER_TEMP/apk-signature.txt" >/dev/null || { echo "::error::Signed APK fingerprint does not match official certificate"; exit 1; }
+          EXPECTED_CERT_NORMALIZED="$(printf '%s' "$EXPECTED_UPLOAD_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          grep -iF "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT_NORMALIZED" "$RUNNER_TEMP/apk-signature.txt" >/dev/null || { echo "::error::Signed APK fingerprint does not match official certificate"; exit 1; }
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
           mkdir -p app/build/outputs/apk/verified
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
