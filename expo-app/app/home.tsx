@@ -1376,7 +1376,7 @@ function ProviderHome({
         >
           {profile?.avatar_url
             ? <ExpoImage source={{ uri: profile.avatar_url }} style={providerMapStyles.avatar} contentFit="cover" />
-            : <View style={providerMapStyles.avatarFallback}><ProviderRoleIllustration role={role === "driver" ? "captain" : role === "large_driver" ? "carrier" : "usta"} vehicleType={role === "large_driver" ? providerVehicleType : null} size={46} /></View>}
+            : <View style={providerMapStyles.avatarFallback}><ProviderRoleIllustration role={role === "driver" ? "captain" : role === "large_driver" ? "carrier" : "usta"} size={46} /></View>}
           <View style={providerMapStyles.requestCount}>
             <Text style={providerMapStyles.requestCountNumber}>{walletBlocked ? 0 : incoming.length}</Text>
           </View>
