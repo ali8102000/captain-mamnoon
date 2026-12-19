@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import {
   View,
@@ -50,9 +51,20 @@ import service_gardener from "../../assets/services/gardener.jpg";
 import service_internet_install from "../../assets/services/internet_install.jpg";
 import service_phone_repair from "../../assets/services/phone_repair.jpg";
 import service_security_cameras from "../../assets/services/security_cameras.jpg";
-import { palette, radius } from "@/styles/theme";
+import { palette as basePalette, radius } from "@/styles/theme";
 import { callMamnoonMapsApi } from "@/lib/maps-api";
 import { callMamnoonPhone } from "@/lib/contact-actions";
+
+const palette = new Proxy(basePalette, {
+  get(target, property, receiver) {
+    const dark = basePalette.canvas === "#040A14";
+    const colors = dark
+      ? { brand: "#45C99B", brandDeep: "#1B9A72", brandGlow: "#63D8B0", brandSoft: "#123B30", gold: "#D6AF62", goldSoft: "#3A301E" }
+      : { brand: "#087A5B", brandDeep: "#065B45", brandGlow: "#35B58A", brandSoft: "#E6F5EF", gold: "#B9852D", goldSoft: "#FBF3E3" };
+    if (Object.prototype.hasOwnProperty.call(colors, property)) return colors[property as keyof typeof colors];
+    return Reflect.get(target, property, receiver);
+  },
+}) as typeof basePalette;
 
 let liveLocationChannelSequence = 0;
 
@@ -261,6 +273,7 @@ function DestinationMarker({ coordinate }: { coordinate: Coordinates }) {
 
 export default function RequestDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
   const { user, roles, activeRole } = useAuth();
   const [request, setRequest] = useState<RequestRecord | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
@@ -1889,7 +1902,7 @@ export default function RequestDetail() {
         {(!acceptedMapMode || trackingSheetExpanded) && (
         <ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap]}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, { bottom: acceptedMapMode ? Math.max(insets.bottom, 12) : undefined }]}
           contentContainerStyle={styles.requestScrollContent}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
@@ -2424,7 +2437,7 @@ export default function RequestDetail() {
         </ScrollView>
         )}
         {acceptedMapMode && !trackingSheetExpanded && (
-          <View style={styles.collapsedTrackingSheet} {...trackingSheetPanResponder.panHandlers}>
+          <View style={[styles.collapsedTrackingSheet, { bottom: Math.max(insets.bottom, 12) }]} {...trackingSheetPanResponder.panHandlers}>
             <TouchableOpacity activeOpacity={0.9} onPress={() => setTrackingSheetExpanded(true)} style={styles.collapsedSheetTouch} accessibilityRole="button" accessibilityLabel="فتح تفاصيل التتبع">
               <View style={styles.sheetHandleBar} />
               <View style={styles.collapsedSheetRow}>
