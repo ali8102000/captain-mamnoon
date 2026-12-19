@@ -1757,8 +1757,8 @@ export default function NewRequest() {
                     padding: Number(uiVisuals.request_primary_cta?.card_padding_px) || undefined,
                     transform: [{ scale: Math.max(.6, Math.min(1.6, Number(uiVisuals.request_primary_cta?.element_scale) || 1)) }],
                     borderWidth: 2,
-                    borderColor: "#F4C95D",
-                    shadowColor: "#9A6B13",
+                    borderColor: "#0F9D72",
+                    shadowColor: "#0B6B52",
                     shadowOpacity: 0.22,
                     shadowRadius: 8,
                     shadowOffset: { width: 0, height: 3 },
@@ -2102,7 +2102,7 @@ export default function NewRequest() {
             </View>
           )}
           {isTaxi && (
-                  <View style={{ marginTop: 18, marginBottom: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#F59E0B80", backgroundColor: palette.goldSoft }}>
+                  <View style={{ marginTop: 18, marginBottom: 8, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#FCD9A8", backgroundColor: palette.goldSoft }}>
                     <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", marginBottom: 9 }}>🎁 عندك كوبون خصم؟</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                       <TextInput
@@ -2116,7 +2116,7 @@ export default function NewRequest() {
                       <TouchableOpacity
                         disabled={couponLoading}
                         onPress={previewCoupon}
-                        style={{ paddingHorizontal: 16, paddingVertical: 13, borderRadius: 12, backgroundColor: "#F59E0B", opacity: couponLoading ? 0.6 : 1 }}
+                        style={{ paddingHorizontal: 16, paddingVertical: 13, borderRadius: 12, backgroundColor: "#D97706", opacity: couponLoading ? 0.6 : 1 }}
                       >
                         {couponLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: "#FFFFFF", fontWeight: "900", fontSize: 13 }}>تحقق</Text>}
                       </TouchableOpacity>
@@ -2235,7 +2235,7 @@ export default function NewRequest() {
               <View style={styles.largeVehiclePriceHighlight}>
                 <Text style={styles.largeVehiclePriceLabel}>حدد أجرة الفني بوضوح حتى يشوفها الزبون</Text>
                 <TextInput
-                  style={[styles.input, { borderColor: "#E8B84B", backgroundColor: "#FFFDF5" }]}
+                  style={[styles.input, { borderColor: "#2563EB", backgroundColor: "#EFF6FF" }]}
                   value={customerPrice}
                   onChangeText={(value) => setCustomerPrice(value.replace(/[^0-9]/g, ""))}
                   placeholder="اكتب أجر الفني الواحد بالدينار"
@@ -2378,7 +2378,7 @@ export default function NewRequest() {
         </View>
       )}
       <View style={{ height: 24 }} />
-      <View style={{ borderWidth: 2, borderColor: "#F4C95D", borderRadius: 18, padding: 3, backgroundColor: "#FFF9E9", elevation: 4 }}><Button title={ui.sendRequest} onPress={() => void submit()} loading={busy} /></View>
+      <View style={{ borderWidth: 2, borderColor: "#0F9D72", borderRadius: 18, padding: 3, backgroundColor: "#EAF7F1", elevation: 4 }}><Button title={ui.sendRequest} onPress={() => void submit()} loading={busy} /></View>
       <GovernoratePickerModal visible={governoratePickerVisible} selectedKey={activeGovernorateKey} onClose={() => setGovernoratePickerVisible(false)} onSelect={(key) => { chooseGovernorate(key); setGovernoratePickerVisible(false); }} />
     </ScrollView>
   );
@@ -2467,8 +2467,8 @@ const styles = StyleSheet.create({
   taxiTripTypeText: { color: palette.ink, fontSize: 11, fontFamily: "Tajawal_800ExtraBold", fontWeight: "800" },
   taxiTripTypeTextActive: { color: palette.white },
   taxiSuccessText: { color: palette.success, fontSize: 11, fontFamily: "Tajawal_900Black", fontWeight: "900", textAlign: "right" },
-  taxiCouponPanel: { padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: "#F59E0B80", backgroundColor: palette.goldSoft, gap: 8 },
-  taxiCouponButton: { minHeight: 46, paddingHorizontal: 15, borderRadius: radius.md, backgroundColor: "#F59E0B", alignItems: "center", justifyContent: "center" },
+  taxiCouponPanel: { padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: "#FCD9A8", backgroundColor: palette.goldSoft, gap: 8 },
+  taxiCouponButton: { minHeight: 46, paddingHorizontal: 15, borderRadius: radius.md, backgroundColor: "#D97706", alignItems: "center", justifyContent: "center" },
   taxiCouponButtonText: { color: "#FFFFFF", fontSize: 12, fontFamily: "Tajawal_900Black", fontWeight: "900" },
   taxiCouponResult: { padding: 10, borderRadius: radius.md, backgroundColor: palette.surface, gap: 4 },
   taxiCouponText: { color: palette.ink, fontSize: 11, textAlign: "right" },
@@ -2553,8 +2553,8 @@ const styles = StyleSheet.create({
   extraTimeScale: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   extraTimeValue: { color: palette.ink, fontSize: 12, fontWeight: "900" },
   goldLockedText: { color: palette.gold, fontSize: 12, fontWeight: "800", marginTop: 10 },
-  largeVehiclePriceHighlight: { borderWidth: 2, borderColor: "#E8B84B", backgroundColor: "#FFF9E9", borderRadius: 14, padding: 9, gap: 6 },
-  largeVehiclePriceLabel: { color: "#8A5A00", fontSize: 10, fontWeight: "900", textAlign: "right" },
+  largeVehiclePriceHighlight: { borderWidth: 2, borderColor: "#2563EB", backgroundColor: "#EAF7F1", borderRadius: 14, padding: 9, gap: 6 },
+  largeVehiclePriceLabel: { color: "#1D4ED8", fontSize: 10, fontWeight: "900", textAlign: "right" },
   priceBox: { backgroundColor: palette.brandSoft, borderRadius: radius.lg, padding: 18, alignItems: "center", marginTop: 20, borderWidth: 1, borderColor: palette.line },
   priceLabel: { fontSize: 13, color: palette.muted, fontWeight: "700" },
   priceValue: { fontSize: 25, fontWeight: "900", color: palette.brand, marginTop: 4 },
