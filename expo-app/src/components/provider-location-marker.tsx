@@ -78,7 +78,7 @@ const CARRIER_VARIANT_SVGS: Partial<Record<LargeVehicleMarkerType, string>> = {
   kia_cargo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="truck" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset=".55" stop-color="#cbd8e0"/><stop offset="1" stop-color="#8294a1"/></linearGradient><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8f3ff"/><stop offset="1" stop-color="#354e62"/></linearGradient></defs><ellipse cx="80" cy="140" rx="56" ry="8" fill="#17345b" opacity=".2"/><ellipse cx="80" cy="137" rx="48" ry="9" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M38 42h69v58H38Z" fill="url(#truck)" stroke="#526b7b" stroke-width="3"/><path d="M107 63h16l11 17v20h-27Z" fill="#dce6ec" stroke="#526b7b" stroke-width="3"/><path d="M111 68h10l7 12h-17Z" fill="url(#cab)" stroke="#526b7b" stroke-width="2"/><path d="M43 48h58v45H43Z" fill="#eef4f7" stroke="#9aabb7"/><path d="M45 96h88" stroke="#fff" stroke-width="3"/><rect x="67" y="101" width="24" height="7" rx="2" fill="#fff" stroke="#758592"/><circle cx="55" cy="109" r="9" fill="#202a35"/><circle cx="115" cy="109" r="9" fill="#202a35"/><circle cx="55" cy="109" r="3.5" fill="#c6d1da"/><circle cx="115" cy="109" r="3.5" fill="#c6d1da"/></svg>`
 };
 
-function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleType?: LargeVehicleMarkerType | null }) {
+export function ProviderRoleIllustration({ role, vehicleType, size = 82 }: { role: ProviderMarkerRole; vehicleType?: LargeVehicleMarkerType | null; size?: number }) {
   const resolvedRole = role === "carrier"
     ? "carrier"
     : role;
@@ -96,7 +96,11 @@ function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleTyp
           : vehicleType === "kia_passenger"
             ? "سيارة ركاب"
             : "شاحنة نقل";
-  return <SvgXml xml={xml} width={82} height={82} accessible accessibilityLabel={accessibilityLabel} />;
+  return <SvgXml xml={xml} width={size} height={size} accessible accessibilityLabel={accessibilityLabel} />;
+}
+
+function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleType?: LargeVehicleMarkerType | null }) {
+  return <ProviderRoleIllustration role={role} vehicleType={vehicleType} />;
 }
 
 /** Smoothly interpolated provider marker with a distinct icon for each work category. */
