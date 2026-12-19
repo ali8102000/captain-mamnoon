@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import {
   Camera,
   GeoJSONSource,
@@ -47,6 +47,168 @@ type MapViewProps = {
   [key: string]: any;
 };
 
+
+type TreasureMagnifierProps = {
+  initialCenter: MamnoonCoordinate;
+  zoom: number;
+  onCoordinateAtPoint: (point: { x: number; y: number }) => Promise<MamnoonCoordinate | undefined>;
+};
+
+function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint }: TreasureMagnifierProps) {
+  const [enabled, setEnabled] = useState(false);
+  const [bounds, setBounds] = useState({ width: 0, height: 0 });
+  const [position, setPosition] = useState({ x: 24, y: 180 });
+  const [center, setCenter] = useState(initialCenter);
+  const positionRef = useRef(position);
+  const magnifierCamera = useRef<CameraRef>(null);
+  const dragOrigin = useRef(position);
+  const size = 156;
+  const pointLookup = useRef(onCoordinateAtPoint);
+  pointLookup.current = onCoordinateAtPoint;
+
+  useEffect(() => {
+    setCenter(initialCenter);
+  }, [initialCenter.latitude, initialCenter.longitude]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    magnifierCamera.current?.easeTo({
+      center: [center.longitude, center.latitude],
+      zoom: Math.min(20, zoom + 2.25),
+      duration: 100,
+    });
+  }, [center.latitude, center.longitude, enabled, zoom]);
+
+  const panResponder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponderCapture: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponderCapture: () => true,
+    onPanResponderGrant: () => { dragOrigin.current = positionRef.current; },
+    onPanResponderMove: async (_event, gesture) => {
+      const maxX = Math.max(0, bounds.width - size);
+      const maxY = Math.max(0, bounds.height - size);
+      const x = Math.max(0, Math.min(maxX, dragOrigin.current.x + gesture.dx));
+      const y = Math.max(0, Math.min(maxY, dragOrigin.current.y + gesture.dy));
+      positionRef.current = { x, y };
+      setPosition({ x, y });
+      const coordinate = await pointLookup.current({ x: x + size / 2, y: y + size / 2 });
+      if (coordinate) setCenter(coordinate);
+    },
+    onPanResponderTerminationRequest: () => false,
+  }), [bounds.height, bounds.width]);
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={StyleSheet.absoluteFill}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setBounds({ width, height });
+        setPosition((current) => {
+          if (current.x !== 24 || current.y !== 180) return current;
+          const next = { x: Math.max(0, (width - size) / 2), y: Math.max(0, (height - size) / 2) };
+          positionRef.current = next;
+          return next;
+        });
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={enabled ? "إخفاء المكبرة" : "تشغيل المكبرة"}
+        onPress={() => setEnabled((value) => !value)}
+        style={magnifierStyles.toggle}
+      >
+        <Text style={magnifierStyles.toggleText}>{enabled ? "إخفاء العدسة" : "عدسة الكنز"}</Text>
+      </Pressable>
+      {enabled && (
+        <View
+          {...panResponder.panHandlers}
+          style={[magnifierStyles.brassFrame, { left: position.x, top: position.y }]}
+          testID="treasure-map-magnifier"
+        >
+          <View style={magnifierStyles.glass}>
+            <NativeMap
+              style={StyleSheet.absoluteFillObject}
+              androidView="texture"
+              mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+              attribution={false}
+              logo={false}
+              compass={false}
+              dragPan={false}
+              touchZoom={false}
+              doubleTapZoom={false}
+              touchRotate={false}
+            >
+              <Camera
+                ref={magnifierCamera}
+                initialViewState={{
+                  center: [initialCenter.longitude, initialCenter.latitude],
+                  zoom: Math.min(20, zoom + 2.25),
+                  bearing: 0,
+                  pitch: 0,
+                }}
+              />
+            </NativeMap>
+          </View>
+          <View pointerEvents="none" style={magnifierStyles.glassHighlight} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const magnifierStyles = StyleSheet.create({
+  toggle: {
+    position: "absolute",
+    top: 18,
+    right: 18,
+    zIndex: 30,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
+    backgroundColor: "#073F32",
+    borderWidth: 1,
+    borderColor: "#C49A52",
+    elevation: 5,
+  },
+  toggleText: { color: "#FFF7E8", fontWeight: "700", fontSize: 13 },
+  brassFrame: {
+    position: "absolute",
+    width: 156,
+    height: 156,
+    zIndex: 25,
+    borderRadius: 78,
+    padding: 9,
+    backgroundColor: "#8A642E",
+    borderWidth: 3,
+    borderColor: "#D6B36D",
+    shadowColor: "#241506",
+    shadowOpacity: 0.48,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 12,
+  },
+  glass: {
+    flex: 1,
+    overflow: "hidden",
+    borderRadius: 64,
+    borderWidth: 2,
+    borderColor: "#E9D6A8",
+    backgroundColor: "#E9D6A8",
+  },
+  glassHighlight: {
+    position: "absolute",
+    left: 20,
+    top: 16,
+    width: 42,
+    height: 10,
+    borderRadius: 8,
+    backgroundColor: "rgba(255,255,255,0.24)",
+    transform: [{ rotate: "-32deg" }],
+  },
+});
+
 const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
   {
     children,
@@ -68,9 +230,11 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
   const mapRef = useRef<MapRef>(null);
   const cameraRef = useRef<CameraRef>(null);
   const readyRef = useRef(false);
+  const [mapZoom, setMapZoom] = useState(zoomFromDelta((initialRegion ?? region)?.longitudeDelta ?? 0.08));
   const start = initialRegion ?? region ?? {
     latitude: 33.3152, longitude: 44.3661, latitudeDelta: 0.08, longitudeDelta: 0.08,
   };
+  const [mapCenter, setMapCenter] = useState({ latitude: start.latitude, longitude: start.longitude });
 
   useImperativeHandle(forwardedRef, () => ({
     animateToRegion(next, duration = 500) {
@@ -120,11 +284,12 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
   }, [region?.latitude, region?.longitude, region?.longitudeDelta]);
 
   return (
+    <View style={style ?? StyleSheet.absoluteFillObject}>
     <NativeMap
       ref={mapRef}
       testID={testID}
-      style={style ?? StyleSheet.absoluteFillObject}
-      mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+      style={StyleSheet.absoluteFillObject}
+      mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
       androidView="texture"
       contentInset={mapPadding}
       attribution
@@ -137,6 +302,8 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       touchRotate={false}
       onRegionDidChange={(event) => {
         const state = event.nativeEvent;
+        setMapZoom(state.zoom);
+        setMapCenter({ latitude: state.center[1], longitude: state.center[0] });
         if (state.userInteraction) onPanDrag?.();
         if (onRegionChangeComplete) {
           const longitudeDelta = 360 / Math.pow(2, state.zoom);
@@ -165,6 +332,15 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       {showsUserLocation && <NativeUserLocation />}
       {children}
     </NativeMap>
+    <TreasureMagnifier
+      initialCenter={mapCenter}
+      zoom={mapZoom}
+      onCoordinateAtPoint={async (point) => {
+        const result = await mapRef.current?.unproject([point.x, point.y]);
+        return result ? { latitude: result[1], longitude: result[0] } : undefined;
+      }}
+    />
+    </View>
   );
 });
 
