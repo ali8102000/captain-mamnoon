@@ -113,6 +113,7 @@ export default function AdminLiveMapScreen() {
         <Text style={s.section}>الخريطة</Text>
         {mapRegion ? <View style={s.mapFrame}>
           <MapView
+            enableTreasureMagnifier
             provider={PROVIDER_GOOGLE}
             style={StyleSheet.absoluteFill}
             initialRegion={mapRegion}
