@@ -437,13 +437,13 @@ export default function LiveNavigationScreen(props: Props) {
 
   return (
     <View style={styles.root}>
-      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
+      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
-        {progressGeoJson.features.length > 0 && (<GeoJSONSource id="mamnoon-route-completed" data={progressGeoJson as any}><Layer id="mamnoon-route-completed-line" type="line" style={{ lineColor: "#8AA69B", lineWidth: 5, lineCap: "round", lineJoin: "round" }} /></GeoJSONSource>)}
+        {progressGeoJson.features.length > 0 && (<GeoJSONSource id="mamnoon-route-completed" data={progressGeoJson as any}><Layer id="mamnoon-route-completed-line" type="line" style={{ lineColor: "#8CA9A0", lineWidth: 5, lineCap: "round", lineJoin: "round" }} /></GeoJSONSource>)}
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
             <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
-            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#16865D", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#07845F", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
           </GeoJSONSource>
         )}
         <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><Customer3DMapPin /></Marker>
