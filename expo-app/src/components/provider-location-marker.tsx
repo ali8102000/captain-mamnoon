@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Image, StyleSheet, Text, View } from "react-native";
+import { providerMarkerImage } from "@/lib/provider-marker-assets";
 import { Marker } from "@/components/mamnoon-map";
 
 export type ProviderMarkerRole = "captain" | "usta" | "carrier" | "partner";
@@ -47,27 +48,24 @@ function shortestTurn(from: number, to: number) {
 }
 
 function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleType?: LargeVehicleMarkerType | null }) {
-  // Use recognizable symbols rather than hand-drawn vehicle illustrations.
-  const symbol = role === "captain"
-    ? "🚕"
-    : role === "usta"
-      ? "🛠️"
-      : role === "partner"
-        ? "🏪"
-        : vehicleType === "bus"
-          ? "🚌"
-          : vehicleType === "kia_passenger"
-            ? "🚐"
-            : "🚚";
-  return (
-    <Text
-      accessible
-      accessibilityLabel={role === "carrier" ? (vehicleType === "bus" ? "باص" : vehicleType === "kia_passenger" ? "سيارة ركاب" : "شاحنة حمل") : role === "usta" ? "فني خدمات" : role === "captain" ? "سيارة أجرة" : "شريك"}
-      style={styles.symbol}
-    >
-      {symbol}
-    </Text>
-  );
+  const image = providerMarkerImage(role, vehicleType);
+  const accessibilityLabel = role === "carrier"
+    ? vehicleType === "bus" ? "باص" : vehicleType === "kia_passenger" ? "كيّة ركاب" : "كيّة حمل"
+    : role === "usta" ? "فني خدمات" : role === "captain" ? "سيارة أجرة" : "شريك";
+
+  if (image) {
+    return (
+      <Image
+        accessible
+        accessibilityLabel={accessibilityLabel}
+        source={image}
+        resizeMode="contain"
+        style={role === "usta" ? styles.technicianImage : styles.vehicleImage}
+      />
+    );
+  }
+
+  return <Text accessible accessibilityLabel={accessibilityLabel} style={styles.symbol}>🏪</Text>;
 }
 
 /** Smoothly interpolated provider marker with a distinct icon for each work category. */
@@ -140,9 +138,9 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
 
 const styles = StyleSheet.create({
   marker: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: "#FFFFFF",
     borderWidth: 3,
     alignItems: "center",
@@ -154,6 +152,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
   },
   glyphWrap: { alignItems: "center", justifyContent: "center" },
+  technicianImage: { width: 46, height: 62 },
+  vehicleImage: { width: 62, height: 44 },
   symbol: { fontSize: 27, lineHeight: 34, textAlign: "center" },
   directionNose: {
     position: "absolute",
