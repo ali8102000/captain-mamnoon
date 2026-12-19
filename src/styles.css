@@ -81,9 +81,9 @@
   --muted: oklch(0.935 0.008 250);
   --muted-foreground: oklch(0.43 0.025 255);
 
-  /* Friendly warm amber/gold */
-  --accent: oklch(0.78 0.15 80);
-  --accent-foreground: oklch(0.15 0.03 80);
+  /* Calm cyan-teal accent */
+  --accent: oklch(0.68 0.14 190);
+  --accent-foreground: oklch(0.14 0.03 190);
 
   --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
@@ -127,8 +127,8 @@
   --muted: oklch(0.27 0.028 255);
   --muted-foreground: oklch(0.80 0.012 250);
 
-  --accent: oklch(0.78 0.15 80);
-  --accent-foreground: oklch(0.1 0.02 250);
+  --accent: oklch(0.74 0.14 190);
+  --accent-foreground: oklch(0.1 0.03 190);
 
   --destructive: oklch(0.66 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
@@ -153,6 +153,38 @@
 }
 
 @layer base {
+  .input-base {
+    width: 100%;
+    min-height: 3.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.9rem;
+    background: color-mix(in oklab, var(--surface) 94%, transparent);
+    padding: 0.75rem 1rem;
+    color: var(--color-foreground);
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+  .input-base::placeholder { color: var(--color-muted-foreground); }
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    border-radius: 0.9rem;
+    border-color: var(--color-border);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+  .input-base:focus {
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+
   * {
     border-color: var(--color-border);
   }
@@ -247,7 +279,7 @@
 }
 
 @utility gold-text {
-  background: linear-gradient(135deg, #d4af37 0%, #f9e29c 50%, #b8860b 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #22d3ee 50%, #0f766e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

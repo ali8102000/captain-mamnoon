@@ -99,7 +99,7 @@ const VEHICLE_CATS: {
     key: "luxury",
     label: "ممنون فاخر",
     emoji: "🏎️",
-    gradient: "from-amber-400 to-orange-500",
+    gradient: "from-cyan-500 to-sky-600",
     eta: "5-8 د",
     desc: "أحدث الموديلات وراحة استثنائية",
     img: luxuryCar,
@@ -108,7 +108,7 @@ const VEHICLE_CATS: {
     key: "large",
     label: "سيارة كبيرة",
     emoji: "🚚",
-    gradient: "from-orange-500 to-amber-600",
+    gradient: "from-sky-600 to-cyan-700",
     eta: "حسب المسار",
     desc: "كيا حمل أو كيا ركاب",
   },
@@ -395,11 +395,11 @@ function NewRequest() {
   useEffect(() => { setCouponPreview(null); setCouponError(""); }, [serverTaxiFare, urgencyEnabled]);
 
   const couponPanel = (
-    <div className="rounded-2xl border border-amber-300/60 bg-amber-50/70 p-3 space-y-2" dir="rtl">
+    <div className="rounded-2xl border border-cyan-300/60 bg-cyan-50/70 p-3 space-y-2" dir="rtl">
       <div className="font-black text-sm text-foreground">🎁 عندك كوبون خصم؟</div>
       <div className="flex gap-2">
-        <input value={couponCode} onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponPreview(null); setCouponError(""); }} placeholder="اكتب رمز الكوبون" className="min-w-0 flex-1 rounded-xl border border-amber-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 px-3 py-2.5 text-sm font-bold outline-none" />
-        <button type="button" disabled={couponLoading} onClick={previewCoupon} className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-black text-white disabled:opacity-50">{couponLoading ? "..." : "تحقق"}</button>
+        <input value={couponCode} onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponPreview(null); setCouponError(""); }} placeholder="اكتب رمز الكوبون" className="min-w-0 flex-1 rounded-xl border border-cyan-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 px-3 py-2.5 text-sm font-bold outline-none" />
+        <button type="button" disabled={couponLoading} onClick={previewCoupon} className="rounded-xl bg-cyan-600 px-4 py-2 text-sm font-black text-white disabled:opacity-50">{couponLoading ? "..." : "تحقق"}</button>
       </div>
       {couponError && <p className="text-xs font-bold text-red-600">{couponError}</p>}
       {couponPreview && <div className="rounded-xl bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 p-3 text-sm space-y-1">
@@ -839,7 +839,7 @@ function NewRequest() {
         : "kia_driver";
     return (
       <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm grid place-items-center p-5" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="active-request-title">
-        <div className="w-full max-w-md rounded-3xl border border-amber-400/70 bg-background p-5 shadow-2xl space-y-4">
+        <div className="w-full max-w-md rounded-3xl border border-cyan-500/70 bg-background p-5 shadow-2xl space-y-4">
           <h2 id="active-request-title" className="text-lg font-black text-right">عندك طلب سابق نشط</h2>
           <div className="flex items-center gap-3">
             <img src={serviceIcon(imageSlug)} alt="" className="w-24 h-20 rounded-xl object-cover bg-muted" />
@@ -1026,7 +1026,7 @@ function NewRequest() {
               className="h-11 w-11 rounded-2xl bg-white/95 dark:bg-black/95 dark:text-slate-100 dark:border-slate-700 backdrop-blur-md shadow-lg border border-border/40 grid place-items-center btn-press text-foreground shrink-0"
               aria-label="رجوع"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-xl border border-amber-400/40 bg-gradient-to-br from-primary/10 to-amber-400/20 shadow-inner"><ArrowRight className="h-5 w-5 stroke-[2.8] text-primary" /></span>
+              <span className="grid h-8 w-8 place-items-center rounded-xl border border-cyan-500/40 bg-gradient-to-br from-primary/10 to-cyan-500/20 shadow-inner"><ArrowRight className="h-5 w-5 stroke-[2.8] text-primary" /></span>
             </button>
             <button
               type="button"
@@ -1088,7 +1088,7 @@ function NewRequest() {
                   <div className="font-black text-sm text-foreground">اختر نوع الكيا</div>
                   <div className="grid grid-cols-2 gap-2">
                     {([{ key: "kia_cargo", label: "كيا حمل" }, { key: "kia_passenger", label: "كيا ركاب" }, { key: "bus", label: "باص", image: "https://xcode.shamayah.co.ke/assets/login-bus-CChLKdVW.png" }] as const).map((item) => (
-                      <button key={item.key} type="button" onClick={() => setVehicleType(item.key)} className={`rounded-2xl border p-2.5 font-black flex flex-col items-center gap-1 ${vehicleType === item.key ? "border-orange-500 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 ring-2 ring-orange-300" : "border-orange-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700/70 dark:bg-black/70 dark:text-slate-100 dark:border-slate-700"}`} style={{ transform: `scale(${Math.max(.6,Math.min(1.6,Number(uiVisuals[item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"]?.element_scale)||1))})` }}>
+                      <button key={item.key} type="button" onClick={() => setVehicleType(item.key)} className={`rounded-2xl border p-2.5 font-black flex flex-col items-center gap-1 ${vehicleType === item.key ? "border-sky-600 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 ring-2 ring-sky-300" : "border-sky-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700/70 dark:bg-black/70 dark:text-slate-100 dark:border-slate-700"}`} style={{ transform: `scale(${Math.max(.6,Math.min(1.6,Number(uiVisuals[item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"]?.element_scale)||1))})` }}>
                         {(() => { const key = item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"; const visual = uiVisuals[key]; return visual?.icon_name ? <span className="text-3xl">{visual.icon_name}</span> : visual?.image_url ? <img src={visual.image_url} alt={item.label} style={{ width: Number(visual.width_px) || undefined, height: Number(visual.height_px) || undefined, objectFit: visual.image_fit === "cover" ? "cover" : "contain", borderRadius: Number(visual.image_border_radius_px) || 0, aspectRatio: visual.image_shape === "landscape" ? "4 / 3" : visual.image_shape === "portrait" ? "3 / 4" : "1 / 1" }} className="w-full h-16" /> : <span className="text-4xl">{item.key === "kia_cargo" ? "🚚" : item.key === "kia_passenger" ? "🚐" : "🚌"}</span>; })()}
                         <span>{uiVisuals[item.key === "kia_cargo" ? "vehicle_kia_cargo" : item.key === "kia_passenger" ? "vehicle_kia_passenger" : "vehicle_bus"]?.title || item.label}</span>
                       </button>
@@ -1129,7 +1129,7 @@ function NewRequest() {
                   <span className="text-xs font-black text-foreground">أماكني المفضلة</span>
                   {favoritePlacesLoading && <span className="text-[10px] text-muted-foreground">جارٍ التحميل...</span>}
                 </div>
-                {favoritePlaces.length > 0 ? <div className="flex gap-2 overflow-x-auto pb-1">{favoritePlaces.map((place) => <div key={place.id} className="flex shrink-0 items-center rounded-xl border border-amber-300/70 bg-amber-50/80 dark:bg-amber-950/30"><button type="button" onClick={() => chooseFavoritePlace(place)} className="px-3 py-2 text-xs font-black text-foreground">📍 {place.label}</button><button type="button" onClick={() => deleteFavoritePlace(place.id)} aria-label={"حذف " + place.label} className="px-2 text-xs text-red-600">×</button></div>)}</div> : <p className="text-[11px] text-muted-foreground">احفظ بيتك أو عملك حتى تختاره بضغطة واحدة.</p>}
+                {favoritePlaces.length > 0 ? <div className="flex gap-2 overflow-x-auto pb-1">{favoritePlaces.map((place) => <div key={place.id} className="flex shrink-0 items-center rounded-xl border border-cyan-300/70 bg-cyan-50/80 dark:bg-cyan-950/30"><button type="button" onClick={() => chooseFavoritePlace(place)} className="px-3 py-2 text-xs font-black text-foreground">📍 {place.label}</button><button type="button" onClick={() => deleteFavoritePlace(place.id)} aria-label={"حذف " + place.label} className="px-2 text-xs text-red-600">×</button></div>)}</div> : <p className="text-[11px] text-muted-foreground">احفظ بيتك أو عملك حتى تختاره بضغطة واحدة.</p>}
                 {destCoords && !showFavoriteNameInput && <button type="button" onClick={() => setShowFavoriteNameInput(true)} className="w-full rounded-xl border border-dashed border-primary/50 py-2 text-xs font-black text-primary">＋ حفظ هذه الوجهة بالمفضلة</button>}
                 {showFavoriteNameInput && <div className="flex gap-2"><input value={favoriteName} onChange={(e) => setFavoriteName(e.target.value)} maxLength={60} placeholder="مثلاً: البيت أو العمل" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm" /><button type="button" onClick={saveFavoritePlace} className="rounded-xl bg-primary px-3 py-2 text-xs font-black text-primary-foreground">حفظ</button><button type="button" onClick={() => { setShowFavoriteNameInput(false); setFavoriteName(""); }} className="rounded-xl border px-3 py-2 text-xs">إلغاء</button></div>}
               </div>
@@ -1154,7 +1154,7 @@ function NewRequest() {
               {interCity && (
                 <div className="space-y-2">
                   {!destinationGovernorateKey && (
-                    <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                    <p className="rounded-xl border border-cyan-300 bg-cyan-50 px-3 py-2 text-xs font-bold text-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-200">
                       أنت خارج محافظتك، اختر المحافظة المراد التوجه إليها حتى نعرض أماكنها فقط
                     </p>
                   )}
@@ -1214,20 +1214,20 @@ function NewRequest() {
               </div>
             )}
             {vehicle === "large" ? (
-              <div className="rounded-2xl border border-orange-200 bg-orange-50 p-3 space-y-2">
+              <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3 space-y-2">
                 <div className="font-black text-sm text-foreground">طلب سيارة كبيرة</div>
                 <div className="text-xs text-muted-foreground">ما نحسب السعر بالمسافة؛ اكتب السعر اللي تقترحه أو اتركه حتى توصلك عروض أصحاب السيارات</div>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {[15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000].map((amount) => (
-                    <button key={amount} type="button" onClick={() => setCustomerPrice(String(amount))} className={`rounded-xl border px-2 py-2 text-xs font-black transition ${customerPrice === String(amount) ? "border-orange-500 bg-orange-100 text-orange-800 dark:bg-orange-950/80 dark:text-orange-200 dark:border-orange-700 ring-1 ring-orange-300" : "border-orange-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 text-slate-700"}`}>
+                    <button key={amount} type="button" onClick={() => setCustomerPrice(String(amount))} className={`rounded-xl border px-2 py-2 text-xs font-black transition ${customerPrice === String(amount) ? "border-sky-600 bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-200 dark:border-sky-700 ring-1 ring-sky-300" : "border-sky-200 bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 text-slate-700"}`}>
                       {(amount / 1000).toLocaleString("en")} ألف
                     </button>
                   ))}
                 </div>
-                <div className="rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 shadow-sm dark:border-amber-700 dark:bg-amber-950/30"><p className="mb-1.5 text-right text-[11px] font-black text-amber-800 dark:text-amber-200">اكتب السعر المقترح حتى ينتبه له أصحاب السيارات</p><input inputMode="numeric" value={customerPrice} onChange={(e) => setCustomerPrice(e.target.value.replace(/[^0-9]/g, ""))} placeholder="اكتب السعر بالدينار هنا" className="w-full rounded-lg border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-amber-300 dark:border-amber-700 dark:bg-black dark:text-slate-100" /></div>
-                <label className="flex items-center justify-between gap-3 rounded-xl border border-orange-300/60 bg-white/70 dark:bg-black/40 p-3">
+                <div className="rounded-xl border-2 border-cyan-500 bg-cyan-50 p-2.5 shadow-sm dark:border-cyan-700 dark:bg-cyan-950/30"><p className="mb-1.5 text-right text-[11px] font-black text-cyan-800 dark:text-cyan-200">اكتب السعر المقترح حتى ينتبه له أصحاب السيارات</p><input inputMode="numeric" value={customerPrice} onChange={(e) => setCustomerPrice(e.target.value.replace(/[^0-9]/g, ""))} placeholder="اكتب السعر بالدينار هنا" className="w-full rounded-lg border border-cyan-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-cyan-300 dark:border-cyan-700 dark:bg-black dark:text-slate-100" /></div>
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-sky-300/60 bg-white/70 dark:bg-black/40 p-3">
                   <span className="text-right"><span className="block text-sm font-black">⚡ وضع الاستعجال</span><span className="block text-[11px] text-muted-foreground">يظهر طلب السيارة للمزودين كطلب مستعجل</span></span>
-                  <input type="checkbox" checked={urgencyEnabled} onChange={(e) => setUrgencyEnabled(e.target.checked)} className="h-5 w-5 accent-orange-500" />
+                  <input type="checkbox" checked={urgencyEnabled} onChange={(e) => setUrgencyEnabled(e.target.checked)} className="h-5 w-5 accent-sky-600" />
                 </label>
               </div>
             ) : (
@@ -1259,7 +1259,7 @@ function NewRequest() {
             )}
             {vehicle !== "large" && <div className="text-[11px] text-muted-foreground">خيار الاستعجال يظهر بعد إرسال الطلب أثناء البحث عن أقرب سائق.</div>}
             {vehicle !== "large" && (
-              <div className="rounded-2xl border border-amber-300/50 bg-card p-3 space-y-3">
+              <div className="rounded-2xl border border-cyan-300/50 bg-card p-3 space-y-3">
                 <button type="button" onClick={() => setTripOptionsExpanded((value) => !value)} className="w-full flex items-center justify-between text-sm font-black">
                   <span>خيارات الرحلة الاختيارية</span>
                   <span className="text-primary text-xs">{tripOptionsExpanded ? "إخفاء ▲" : "إظهار ▼"}</span>
@@ -1296,22 +1296,22 @@ function NewRequest() {
               </div>
             )}
             {vehicle === "large" && vehicleType === "kia_cargo" && (
-              <div className="rounded-2xl border border-orange-200 bg-orange-50/70 p-3 space-y-2" dir="rtl">
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3 space-y-2" dir="rtl">
                 <div className="text-sm font-black">كمية الحمولة أو وصفها <span className="text-xs font-medium text-muted-foreground">(اختياري — كيا حمل فقط)</span></div>
-                <input value={cargoLoadDescription} onChange={(e) => setCargoLoadDescription(e.target.value.slice(0, 300))} placeholder="مثلاً: 500 طابوقة أو حمولة نصف طن" className="w-full bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-medium outline-none" />
+                <input value={cargoLoadDescription} onChange={(e) => setCargoLoadDescription(e.target.value.slice(0, 300))} placeholder="مثلاً: 500 طابوقة أو حمولة نصف طن" className="w-full bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 border border-sky-200 rounded-xl px-4 py-3 text-sm font-medium outline-none" />
               </div>
             )}
             {requestAttachmentPanel}
             {couponPanel}
 
             {vehicle === "large" && (
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات إضافية (اختياري) — اكتب الوجهة أو أي تفاصيل تريدها" rows={2} className="w-full resize-none bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-medium outline-none" />
+              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات إضافية (اختياري) — اكتب الوجهة أو أي تفاصيل تريدها" rows={2} className="w-full resize-none bg-white dark:bg-black dark:text-slate-100 dark:border-slate-700 border border-sky-200 rounded-xl px-4 py-3 text-sm font-medium outline-none" />
             )}
             <button
               type="button"
               disabled={busy || !pickupCoords || (vehicle !== "large" && (!destCoords || routeKm === null || !!routeError))}
               onClick={() => void submit()}
-              className={`w-full py-4 rounded-2xl border-2 ring-2 font-black text-base shadow-xl btn-press disabled:opacity-50 flex items-center justify-center gap-2 ${vehicle === "large" ? "border-blue-300 ring-blue-500/20 bg-blue-600 text-white hover:bg-blue-700" : "border-amber-300 ring-amber-500/20 bg-primary text-primary-foreground"}`}
+              className={`w-full py-4 rounded-2xl border-2 ring-2 font-black text-base shadow-xl btn-press disabled:opacity-50 flex items-center justify-center gap-2 ${vehicle === "large" ? "border-blue-300 ring-blue-500/20 bg-blue-600 text-white hover:bg-blue-700" : "border-cyan-300 ring-cyan-600/20 bg-primary text-primary-foreground"}`}
               style={{
                 backgroundColor: vehicle === "large" ? "#1677F2" : uiVisuals.request_primary_cta?.background_color || undefined,
                 color: uiVisuals.request_primary_cta?.title_color || undefined,
@@ -1391,9 +1391,9 @@ function NewRequest() {
 
       {level === "khabir" && selectedService && EXPERT_ONLY_SERVICE_SLUGS.has(selectedService.slug) ? (
         <>
-          <div className="mb-3 rounded-2xl border border-amber-300/60 bg-amber-50/80 dark:bg-amber-950/20 p-3 text-right">
-            <div className="font-black text-sm text-amber-800 dark:text-amber-300">مميزات اختيار الخبير</div>
-            <p className="mt-1 text-xs leading-6 text-amber-900/80 dark:text-amber-200/80">خبرة تخصصية أعلى، تشخيص أدق، تنفيذ الأعمال المعقدة، وإمكانية طلب خبير منفرد أو خبير مع فريق عمال حسب حجم العمل.</p>
+          <div className="mb-3 rounded-2xl border border-cyan-300/60 bg-cyan-50/80 dark:bg-cyan-950/20 p-3 text-right">
+            <div className="font-black text-sm text-cyan-800 dark:text-cyan-300">مميزات اختيار الخبير</div>
+            <p className="mt-1 text-xs leading-6 text-cyan-900/80 dark:text-cyan-200/80">خبرة تخصصية أعلى، تشخيص أدق، تنفيذ الأعمال المعقدة، وإمكانية طلب خبير منفرد أو خبير مع فريق عمال حسب حجم العمل.</p>
           </div>
           <div className="mb-2 text-sm font-bold text-muted-foreground">الخبير يحتاج عمال؟</div>
           <div className="grid grid-cols-2 gap-3 mb-5">
@@ -1537,7 +1537,7 @@ function NewRequest() {
         )}
         {pricingMode !== "negotiable" && (
           <>
-            <div className="rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 shadow-sm dark:border-amber-700 dark:bg-amber-950/30"><p className="mb-1.5 text-right text-[11px] font-black text-amber-800 dark:text-amber-200">حدد أجرة الفني بوضوح حتى يشوفها الزبون</p><input inputMode="numeric" value={customerPrice} onChange={(e) => setCustomerPrice(e.target.value.replace(/[^0-9]/g, ""))} placeholder={pricingMode === "hourly" ? "الأجر لكل ساعة ولكل فني" : "اكتب أجرة كل فني بالدينار"} className="w-full rounded-lg border border-amber-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none focus:ring-2 focus:ring-amber-300 dark:border-amber-700 dark:bg-black dark:text-slate-100" /></div>
+            <div className="rounded-xl border-2 border-cyan-500 bg-cyan-50 p-2.5 shadow-sm dark:border-cyan-700 dark:bg-cyan-950/30"><p className="mb-1.5 text-right text-[11px] font-black text-cyan-800 dark:text-cyan-200">حدد أجرة الفني بوضوح حتى يشوفها الزبون</p><input inputMode="numeric" value={customerPrice} onChange={(e) => setCustomerPrice(e.target.value.replace(/[^0-9]/g, ""))} placeholder={pricingMode === "hourly" ? "الأجر لكل ساعة ولكل فني" : "اكتب أجرة كل فني بالدينار"} className="w-full rounded-lg border border-cyan-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none focus:ring-2 focus:ring-cyan-300 dark:border-cyan-700 dark:bg-black dark:text-slate-100" /></div>
             <div className="flex flex-wrap gap-2">
               {[15000, 25000, 30000, 50000].map((v) => (
                 <button
@@ -1558,9 +1558,9 @@ function NewRequest() {
             <div className="text-[11px] text-muted-foreground">اختر الأجر للفرد، ويُحسب الإجمالي تلقائياً حسب عدد الفنيين ومستواهم.</div>
           </>
         )}
-        <label className="flex items-center justify-between gap-3 rounded-xl border border-amber-300/50 bg-amber-50/60 dark:bg-amber-950/20 p-3">
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-cyan-300/50 bg-cyan-50/60 dark:bg-cyan-950/20 p-3">
           <span className="text-right"><span className="block text-sm font-black text-foreground">⚡ وضع الاستعجال</span><span className="block text-[11px] text-muted-foreground">يظهر طلبك للمزودين كطلب مستعجل أثناء البحث</span></span>
-          <input type="checkbox" checked={urgencyEnabled} onChange={(e) => setUrgencyEnabled(e.target.checked)} className="h-5 w-5 accent-amber-500" />
+          <input type="checkbox" checked={urgencyEnabled} onChange={(e) => setUrgencyEnabled(e.target.checked)} className="h-5 w-5 accent-cyan-600" />
         </label>
       </div>
 
@@ -1584,7 +1584,7 @@ function NewRequest() {
         <button
           disabled={busy}
           onClick={() => void submit()}
-          className="w-full max-w-md mx-auto py-4 rounded-2xl border-2 border-amber-300 ring-2 ring-amber-500/20 bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-bold btn-press glow-primary disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full max-w-md mx-auto py-4 rounded-2xl border-2 border-cyan-300 ring-2 ring-cyan-600/20 bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-bold btn-press glow-primary disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {busy && <Loader2 className="h-5 w-5 animate-spin" />}
           إرسال الطلب
