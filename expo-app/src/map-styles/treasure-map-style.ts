@@ -11,7 +11,8 @@ const MAMNOON_TREASURE_MAP_STYLE = {
     },
     "openmaptiles": {
       "type": "vector",
-      "url": "https://tiles.openfreemap.org/planet"
+      "url": "https://tiles.openfreemap.org/planet",
+      "attribution": "© OpenFreeMap · © OpenStreetMap contributors"
     }
   },
   "sprite": "https://tiles.openfreemap.org/sprites/ofm_f384/ofm",
