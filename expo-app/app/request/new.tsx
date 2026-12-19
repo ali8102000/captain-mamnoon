@@ -1458,7 +1458,13 @@ export default function NewRequest() {
           </View>
           </View>
           <View style={styles.taxiSearchRow}>
-            <TextInput testID="mamnoon-place-search" style={styles.taxiSearchInput} value={placeQuery} onChangeText={(value) => { placeSelectionRef.current += 1; setPlaceQuery(value); }} placeholder={activeGovernorate ? "ابحث داخل " + activeGovernorate.name + "..." : "اختر المحافظة أولاً"} placeholderTextColor={palette.muted} editable={!!activeGovernorateKey} returnKeyType="search" />
+            <View style={styles.taxiSearchIcon} accessibilityLabel="بحث عن موقع">
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Circle cx={10.8} cy={10.8} r={6.8} stroke={palette.brand} strokeWidth={2.2} fill="none" />
+                <Path d="m16 16 5 5" stroke={palette.brand} strokeWidth={2.2} strokeLinecap="round" />
+              </Svg>
+            </View>
+            <TextInput testID="mamnoon-place-search" accessibilityLabel="ابحث عن موقع" style={styles.taxiSearchInput} value={placeQuery} onChangeText={(value) => { placeSelectionRef.current += 1; setPlaceQuery(value); }} placeholder={activeGovernorate ? "ابحث داخل " + activeGovernorate.name + "..." : "اختر المحافظة أولاً"} placeholderTextColor={palette.muted} editable={!!activeGovernorateKey} returnKeyType="search" />
           </View>
           {searchingPlaces && <ActivityIndicator style={{ marginTop: 6 }} color={palette.brand} />}
           {!!placeSearchError && <Text style={styles.taxiErrorText}>{placeSearchError}</Text>}
@@ -2408,7 +2414,8 @@ const styles = StyleSheet.create({
   taxiSheetContent: { paddingBottom: 18, gap: 10 },
   taxiSheetTitle: { color: palette.ink, fontSize: 18, fontFamily: "Tajawal_900Black", fontWeight: "900", textAlign: "right" },
   taxiSelectedAddress: { color: palette.muted, fontSize: 12, fontFamily: "Tajawal_700Bold", fontWeight: "700", lineHeight: 18, textAlign: "right" },
-  taxiSearchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  taxiSearchRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  taxiSearchIcon: { width: 42, height: 42, borderRadius: radius.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.brandSoft, alignItems: "center", justifyContent: "center" },
   taxiLocateButton: { minHeight: 48, minWidth: 70, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center" },
   taxiLocateText: { color: palette.brandDeep, fontSize: 12, fontFamily: "Tajawal_900Black", fontWeight: "900" },
   taxiSearchInput: { flex: 1, minHeight: 42, borderWidth: 1, borderColor: palette.line, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 8, color: palette.ink, backgroundColor: palette.canvas, fontSize: 12, fontFamily: "Tajawal_700Bold", fontWeight: "700", textAlign: "right" },

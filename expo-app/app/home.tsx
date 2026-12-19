@@ -1202,7 +1202,7 @@ function ProviderHome({
   const googleMapsConfigured = Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY) || Constants.expoConfig?.extra?.googleMapsConfigured === true;
   const insets = useSafeAreaInsets();
   const topOffset = Math.max(insets.top, 28);
-  const bottomOffset = Math.max(insets.bottom, 24);
+  const bottomOffset = Math.max(insets.bottom, 32);
   const mapRef = useRef<MapViewHandle | null>(null);
   const [mapReady, setMapReady] = useState(!googleMapsConfigured);
   const [followUser, setFollowUser] = useState(true);
@@ -1431,7 +1431,7 @@ function ProviderHome({
         </View>
       )}
 
-      <View style={[providerMapStyles.bottomBar, { bottom: Math.max(insets.bottom, 24) + 8 }]}>
+      <View style={[providerMapStyles.bottomBar, { bottom: Math.max(insets.bottom, 32) + 12 }]}>
         <TouchableOpacity onPress={() => router.push("/support-chat")} style={providerMapStyles.footerAction} accessibilityRole="button">
           <Text style={providerMapStyles.footerActionText}>مساعدة</Text>
         </TouchableOpacity>
