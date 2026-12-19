@@ -4,7 +4,7 @@ import {
   getMagnifierSamplePoint,
   getTreasureMagnifierZoom,
   TREASURE_MAGNIFIER_SCALE,
-} from "../../expo-app/src/lib/treasure-map-geometry.js.js";
+} from "./treasure-map-geometry.js";
 
 describe("treasure map magnifier geometry", () => {
   it("uses a real three-times camera zoom delta", () => {
