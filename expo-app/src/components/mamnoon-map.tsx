@@ -124,7 +124,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       ref={mapRef}
       testID={testID}
       style={style ?? StyleSheet.absoluteFillObject}
-      mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+      mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
       androidView="texture"
       contentInset={mapPadding}
       attribution
