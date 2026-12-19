@@ -427,6 +427,19 @@ export default function LiveNavigationScreen(props: Props) {
     }] : [],
   }), [route]);
 
+  const trafficGeoJson = useMemo(() => ({
+    type: "FeatureCollection" as const,
+    features: (route?.trafficSegments ?? []).flatMap((segment) => {
+      const points = route?.routePoints?.slice(segment.startIndex, segment.endIndex + 1) ?? [];
+      if (points.length < 2) return [];
+      return [{
+        type: "Feature" as const,
+        properties: { speed: segment.speed },
+        geometry: { type: "LineString" as const, coordinates: points.map((point) => [point.longitude, point.latitude]) },
+      }];
+    }),
+  }), [route]);
+
   useEffect(() => { if (!providerMode && !followMode && route?.routePoints && route.routePoints.length > 1) fitRoute(); }, [route, expanded, providerMode, followMode]);
 
   const openWaze = () => {
@@ -445,6 +458,14 @@ export default function LiveNavigationScreen(props: Props) {
             <Layer id="mamnoon-route-halo" type="line" style={{ lineColor: "#064E3B", lineWidth: 16, lineOpacity: 0.16, lineCap: "round", lineJoin: "round" }} />
             <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
             <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#07966B", lineWidth: 6.5, lineCap: "round", lineJoin: "round" }} />
+          </GeoJSONSource>
+        )}
+        {trafficGeoJson.features.length > 0 && (
+          <GeoJSONSource id="mamnoon-route-traffic" data={trafficGeoJson as any}>
+            <Layer id="mamnoon-route-traffic-line" type="line" style={{
+              lineColor: ["match", ["get", "speed"], "SLOW", "#F59E0B", "TRAFFIC_JAM", "#DC2626", "NORMAL", "#16A34A", "UNKNOWN", "#64748B", "#16A34A"],
+              lineWidth: 7.5, lineOpacity: 0.96, lineCap: "round", lineJoin: "round",
+            }} />
           </GeoJSONSource>
         )}
         <Marker lngLat={[props.pickup.longitude, props.pickup.latitude]} anchor="bottom"><Customer3DMapPin /></Marker>
