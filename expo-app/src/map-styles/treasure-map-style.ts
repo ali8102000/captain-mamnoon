@@ -4201,33 +4201,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "symbol-placement": "line",
         "symbol-spacing": 350,
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            " ",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4262,33 +4255,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4337,33 +4323,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "symbol-placement": "line",
         "symbol-spacing": 350,
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            " ",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4430,33 +4409,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         ],
         "text-anchor": "top",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4535,33 +4507,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         ],
         "text-anchor": "top",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4640,33 +4605,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         ],
         "text-anchor": "top",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4716,33 +4674,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 0.7,
         "text-anchor": "left",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4779,33 +4730,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       "layout": {
         "symbol-placement": "line",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            " ",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4870,33 +4814,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       "layout": {
         "symbol-placement": "line",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            " ",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -4947,33 +4884,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       "layout": {
         "symbol-placement": "line",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            " ",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5262,33 +5192,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 1,
         "text-anchor": "top",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5335,33 +5258,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5420,33 +5336,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 0.2,
         "text-anchor": "bottom",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5504,33 +5413,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 0.2,
         "text-anchor": "bottom",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5576,33 +5478,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5672,33 +5567,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 0.4,
         "text-anchor": "bottom",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5773,33 +5661,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "icon-size": 0.5,
         "text-anchor": "bottom",
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5862,33 +5743,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -5943,33 +5817,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
@@ -6024,33 +5891,26 @@ const MAMNOON_TREASURE_MAP_STYLE = {
       ],
       "layout": {
         "text-field": [
-          "case",
+          "coalesce",
           [
-            "has",
+            "get",
             "name:nonlatin"
           ],
           [
-            "concat",
-            [
-              "get",
-              "name:latin"
-            ],
-            "\n",
-            [
-              "get",
-              "name:nonlatin"
-            ]
+            "get",
+            "name:ar"
           ],
           [
-            "coalesce",
-            [
-              "get",
-              "name_en"
-            ],
-            [
-              "get",
-              "name"
-            ]
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
           ]
         ],
         "text-font": [
