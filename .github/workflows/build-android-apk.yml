@@ -186,48 +186,53 @@ jobs:
           exit 1
         shell: bash
 
-      - name: Sign APK with Android APK Signature Scheme v2/v3
+      - name: Sign captain APK with official upload key
         working-directory: expo-app/android
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
+          EXPECTED_UPLOAD_CERT_SHA256: "90:EA:22:B2:F6:24:0F:B4:1F:D6:8B:6F:CB:8F:68:C6:2D:9D:61:51:38:0D:53:69:64:DD:85:12:0F:A9:83:32"
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
-          test -n "$APK"
-          test -s "$APK"
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/mamnoon-debug.keystore" \
-            -storepass android -keypass android \
-            -alias mamnoon-debug -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Mamnoon Debug,O=Mamnoon,C=IQ"
+          test -n "$APK" && test -s "$APK"
+          test -n "$KEYSTORE_B64" || { echo "::error::Official signing keystore secret is missing"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Official keystore password secret is missing"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Official key alias secret is missing"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Official key password secret is missing"; exit 1; }
+          KEYSTORE="$RUNNER_TEMP/mamnoon-official-upload.jks"
+          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -v -keystore "$KEYSTORE" -storetype JKS -storepass "$STORE_PASSWORD" > "$RUNNER_TEMP/key-info.txt"
+          grep -F "Alias name: $KEY_ALIAS" "$RUNNER_TEMP/key-info.txt" >/dev/null
+          grep -F "SHA256: $EXPECTED_UPLOAD_CERT_SHA256" "$RUNNER_TEMP/key-info.txt" >/dev/null || { echo "::error::Official keystore certificate fingerprint mismatch"; exit 1; }
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$RUNNER_TEMP/mamnoon-debug.keystore" \
-            --ks-key-alias mamnoon-debug \
-            --ks-pass pass:android --key-pass pass:android \
-            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/apk-signature.txt"
+          grep -F "$EXPECTED_UPLOAD_CERT_SHA256" "$RUNNER_TEMP/apk-signature.txt" >/dev/null || { echo "::error::Signed APK fingerprint does not match official certificate"; exit 1; }
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
           mkdir -p app/build/outputs/apk/verified
-          cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/app-release-standalone.apk
-
+          cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
+          echo "Official signing verified: $EXPECTED_UPLOAD_CERT_SHA256"
       - name: Publish direct APK download (GitHub Release)
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-${{ github.run_number }}-${{ github.run_attempt }}
-          name: Android APK ${{ github.run_number }}
+          tag_name: captain-official-apk-${{ github.run_number }}-${{ github.run_attempt }}
+          name: Mamnoon captain Official APK ${{ github.run_number }}
           prerelease: true
           draft: false
-          files: expo-app/android/app/build/outputs/apk/verified/app-release-standalone.apk
+          files: expo-app/android/app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: captain-mamnoon-standalone-release-apk
-          path: expo-app/android/app/build/outputs/apk/verified/app-release-standalone.apk
+          path: expo-app/android/app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
           if-no-files-found: error
           retention-days: 14
 # Rebuild latest captain APK from main after integration batch (2026-11-30)
