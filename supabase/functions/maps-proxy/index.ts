@@ -164,15 +164,32 @@ async function route(from:Point,to:Point,admin:any,includeGeometry=false) {
       url.searchParams.set("overview",includeGeometry?"full":"false");
       url.searchParams.set("geometries","geojson");
       url.searchParams.set("alternatives","false");
-      url.searchParams.set("steps","false");
+      url.searchParams.set("steps",includeGeometry?"true":"false");
       const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(5000)});
       if(!response.ok) throw new Error("OSRM HTTP "+response.status);
       const result=await response.json() as any;
       const routes=(result.routes??[]).filter((r:any)=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0);
       if(result.code!=="Ok"||!routes.length) throw new Error("OSRM returned no valid driving route");
       const selected=routes.reduce((a:any,b:any)=>b.distance<a.distance?b:a);
+      const routePoints=includeGeometry&&Array.isArray(selected.geometry?.coordinates)
+        ?selected.geometry.coordinates.map((p:number[])=>({lat:Number(p[1]),lng:Number(p[0])})).filter((p:Point)=>validPoint(p)):[];
+      const maneuverLabel=(step:any)=>{
+        const type=String(step.maneuver?.type??"");
+        const modifier=String(step.maneuver?.modifier??"");
+        if(type==="arrive") return "وصلت إلى وجهتك";
+        if(type==="depart") return "ابدأ السير";
+        if(type==="roundabout"||type==="rotary") return "ادخل الدوّار";
+        const direction:Record<string,string>={left:"يسار",right:"يمين","slight left":"يسار قليلاً","slight right":"يمين قليلاً","sharp left":"يسار حاد","sharp right":"يمين حاد","uturn":"استدر للخلف",straight:"تابع مستقيماً"};
+        const action=type==="merge"?"اندمج":type==="on ramp"?"اسلك المنحدر":type==="off ramp"?"اخرج من المنحدر":type==="fork"?"اتبع التفرع":"انعطف";
+        return modifier?action+" "+(direction[modifier]??modifier):action;
+      };
+      const routeSteps=includeGeometry?(selected.legs??[]).flatMap((leg:any)=>(leg.steps??[]).filter((step:any)=>step.maneuver).map((step:any)=>({
+        instruction:step.name?maneuverLabel(step)+" باتجاه "+String(step.name):maneuverLabel(step),
+        distanceMeters:Number(step.distance??0),durationSeconds:Number(step.duration??0),
+        maneuver:String(step.maneuver?.type??"")
+      }))):[];
       routed={distanceKm:selected.distance/1000,durationMin:selected.duration/60,routeSource:"osrm",
-        ...(includeGeometry&&Array.isArray(selected.geometry?.coordinates)?{routePoints:selected.geometry.coordinates.map((p:number[])=>({lat:Number(p[1]),lng:Number(p[0])})).filter((p:Point)=>validPoint(p))}:{})};
+        ...(includeGeometry?{routePoints,routeSteps}:{})};
       if(includeGeometry&&(routed.routePoints?.length??0)<2) routed=null;
     } catch(error) {
       console.warn("[route] configured OSRM unavailable; trying Google Routes",error instanceof Error?error.message:"unknown");
