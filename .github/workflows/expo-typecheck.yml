@@ -39,5 +39,7 @@ jobs:
             echo '::error::Legacy react-native-maps imports remain in the Expo app.'
             exit 1
           fi
+      - name: Request screen safe-area and emerald regression checks
+        run: node scripts/check-request-safe-area.mjs
       - name: TypeScript validation
         run: yarn tsc --noEmit
