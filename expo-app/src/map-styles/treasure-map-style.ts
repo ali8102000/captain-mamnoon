@@ -513,7 +513,7 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         ]
       ],
       "paint": {
-        "line-color": "#f0ede9",
+        "line-color": "#dfcfaa",
         "line-width": [
           "interpolate",
           [
@@ -4035,7 +4035,7 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         ]
       ],
       "paint": {
-        "line-color": "hsl(0,0%,70%)",
+        "line-color": "#a89168",
         "line-dasharray": [
           1,
           1
@@ -4100,7 +4100,7 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "line-join": "round"
       },
       "paint": {
-        "line-color": "hsl(248,1%,41%)",
+        "line-color": "#65553d",
         "line-opacity": [
           "interpolate",
           [
@@ -4755,7 +4755,7 @@ const MAMNOON_TREASURE_MAP_STYLE = {
         "text-size": 12
       },
       "paint": {
-        "text-color": "#2e5a80",
+        "text-color": "#607a70",
         "text-halo-blur": 0.5,
         "text-halo-color": "#f0dfb8",
         "text-halo-width": 1
