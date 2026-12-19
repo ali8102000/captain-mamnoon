@@ -1914,7 +1914,6 @@ export default function NewRequest() {
       <View style={[styles.mapContainer, { height: Math.min(window.width - 32, 340) }]}>
         {!serviceMapExpanded && (
           <MapView
-            enableTreasureMagnifier
             ref={mapRef}
             style={styles.map}
             provider={PROVIDER_GOOGLE}
