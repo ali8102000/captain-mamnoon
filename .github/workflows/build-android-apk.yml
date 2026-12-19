@@ -186,33 +186,53 @@ jobs:
           exit 1
         shell: bash
 
-      - name: Sign APK with Android APK Signature Scheme v2/v3
+      - name: Sign APK with the verified Google Play upload key
         working-directory: expo-app/android
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED_UPLOAD_CERT_SHA256: "90:EA:22:B2:F6:24:0F:B4:1F:D6:8B:6F:CB:8F:68:C6:2D:9D:61:51:38:0D:53:69:64:DD:85:12:0F:A9:83:32"
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
-          test -n "$APK"
-          test -s "$APK"
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/mamnoon-debug.keystore" \
-            -storepass android -keypass android \
-            -alias mamnoon-debug -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Mamnoon Debug,O=Mamnoon,C=IQ"
+          test -n "$APK" && test -s "$APK"
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required GitHub Actions secret $name; refusing to create a debug-signed release."
+              exit 1
+            fi
+          done
+          KEYSTORE="$RUNNER_TEMP/mamnoon-upload-key.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -v -keystore "$KEYSTORE" -storetype JKS -storepass "$ANDROID_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/upload-key-info.txt"
+          grep -F "Alias name: mamnoon-captain-upload" "$RUNNER_TEMP/upload-key-info.txt" >/dev/null
+          KEYTOOL_FP="$(awk -F': ' '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/upload-key-info.txt" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED_FP="$(printf '%s' "$EXPECTED_UPLOAD_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [ -z "$KEYTOOL_FP" ] || [ "$KEYTOOL_FP" != "$EXPECTED_FP" ]; then
+            echo "::error::Upload JKS certificate fingerprint does not match the Google Play-approved certificate."
+            exit 1
+          fi
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" sign \
-            --ks "$RUNNER_TEMP/mamnoon-debug.keystore" \
-            --ks-key-alias mamnoon-debug \
-            --ks-pass pass:android --key-pass pass:android \
+            --ks "$KEYSTORE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" --key-pass "pass:$ANDROID_KEY_PASSWORD" \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/apk-signature.txt"
+          APK_FP="$(awk -F': ' '/certificate SHA-256 digest:/{print $2; exit}' "$RUNNER_TEMP/apk-signature.txt" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [ "$APK_FP" != "$EXPECTED_FP" ]; then
+            echo "::error::Signed APK certificate fingerprint differs from the approved upload certificate."
+            exit 1
+          fi
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
           mkdir -p app/build/outputs/apk/verified
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/app-release-standalone.apk
-
+          echo "Verified Google Play upload-key signature for ali8102000/captain-mamnoon."
       - name: Publish direct APK download (GitHub Release)
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
