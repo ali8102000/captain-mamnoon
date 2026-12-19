@@ -3,7 +3,7 @@ import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type V
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
 import TREASURE_MAP_STYLE from "../map-styles/treasure-map-style";
-import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry";
+import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry.js";
 import {
   Camera,
   GeoJSONSource,
