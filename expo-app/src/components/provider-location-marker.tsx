@@ -72,12 +72,18 @@ const ROLE_MARKER_SVGS: Record<ProviderMarkerRole, string> = {
   partner: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><ellipse cx="80" cy="135" rx="42" ry="10" fill="#7c3aed" opacity=".15"/><path d="M80 18c-25 0-43 18-43 42 0 31 43 76 43 76s43-45 43-76c0-24-18-42-43-42Z" fill="#7c3aed" stroke="#fff" stroke-width="5"/><circle cx="80" cy="60" r="18" fill="#fff"/><path d="M66 61h28v18H66Zm-4-4 18-12 18 12" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/></svg>`,
 };
 
+
+const CARRIER_VARIANT_SVGS: Partial<Record<LargeVehicleMarkerType, string>> = {
+  bus: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="busBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fefefe"/><stop offset=".6" stop-color="#d9e4eb"/><stop offset="1" stop-color="#8498a7"/></linearGradient><linearGradient id="busGlass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9f4ff"/><stop offset="1" stop-color="#35536b"/></linearGradient></defs><ellipse cx="80" cy="139" rx="57" ry="9" fill="#17345b" opacity=".2"/><ellipse cx="80" cy="137" rx="48" ry="9" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M39 48q0-15 14-15h54q14 0 14 15v55q0 9-10 10H49q-10-1-10-10Z" fill="url(#busBody)" stroke="#526b7b" stroke-width="3"/><rect x="48" y="41" width="64" height="34" rx="5" fill="url(#busGlass)" stroke="#526b7b" stroke-width="2"/><path d="M69 42v32m22-32v32" stroke="#b9d1dd" stroke-width="2"/><path d="M44 82h72v15H44Z" fill="#e7edf1"/><rect x="68" y="85" width="24" height="8" rx="2" fill="#fff" stroke="#758592"/><path d="M42 99h8v10h-8m68-10h8v10h-8" fill="#c52d2d"/><circle cx="55" cy="111" r="8" fill="#202a35"/><circle cx="105" cy="111" r="8" fill="#202a35"/><circle cx="55" cy="111" r="3" fill="#c6d1da"/><circle cx="105" cy="111" r="3" fill="#c6d1da"/></svg>`,
+  kia_cargo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="truck" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset=".55" stop-color="#cbd8e0"/><stop offset="1" stop-color="#8294a1"/></linearGradient><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8f3ff"/><stop offset="1" stop-color="#354e62"/></linearGradient></defs><ellipse cx="80" cy="140" rx="56" ry="8" fill="#17345b" opacity=".2"/><ellipse cx="80" cy="137" rx="48" ry="9" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M38 42h69v58H38Z" fill="url(#truck)" stroke="#526b7b" stroke-width="3"/><path d="M107 63h16l11 17v20h-27Z" fill="#dce6ec" stroke="#526b7b" stroke-width="3"/><path d="M111 68h10l7 12h-17Z" fill="url(#cab)" stroke="#526b7b" stroke-width="2"/><path d="M43 48h58v45H43Z" fill="#eef4f7" stroke="#9aabb7"/><path d="M45 96h88" stroke="#fff" stroke-width="3"/><rect x="67" y="101" width="24" height="7" rx="2" fill="#fff" stroke="#758592"/><circle cx="55" cy="109" r="9" fill="#202a35"/><circle cx="115" cy="109" r="9" fill="#202a35"/><circle cx="55" cy="109" r="3.5" fill="#c6d1da"/><circle cx="115" cy="109" r="3.5" fill="#c6d1da"/></svg>`
+};
+
 function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleType?: LargeVehicleMarkerType | null }) {
   const resolvedRole = role === "carrier"
     ? "carrier"
     : role;
-  const xml = resolvedRole === "carrier" && vehicleType === "bus"
-    ? ROLE_MARKER_SVGS.carrier.replace(/<svg/, '<svg')
+  const xml = resolvedRole === "carrier"
+    ? (vehicleType && CARRIER_VARIANT_SVGS[vehicleType]) || ROLE_MARKER_SVGS.carrier
     : ROLE_MARKER_SVGS[resolvedRole];
   return <SvgXml xml={xml} width={82} height={82} />;
 }
