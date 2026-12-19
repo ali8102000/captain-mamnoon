@@ -1,9 +1,9 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Defs, Path, Pattern, Rect } from "react-native-svg";
 import TREASURE_MAP_STYLE from "../map-styles/treasure-map-style";
-import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry.js";
+import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../../../src/lib/treasure-map-geometry.js";
 import {
   Camera,
   GeoJSONSource,
@@ -57,13 +57,28 @@ type MapViewProps = {
 function TreasurePaperOverlay() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Image source={require("../assets/parchment-grain-tile.png")} resizeMode="repeat" style={paperOverlayStyles.grainTile} />
       <Svg style={StyleSheet.absoluteFillObject} viewBox="0 0 400 800" preserveAspectRatio="none">
+        <Defs>
+          <Pattern id="parchmentFibers" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+            <Path d="M4 9 q7 -2 13 0 M28 5 q5 1 9 -1 M51 14 q6 -3 12 -1 M12 32 q8 1 14 -1 M39 28 q5 -2 10 0 M4 55 q7 -2 13 1 M31 49 q8 2 14 -1 M55 62 q4 -2 9 -1"
+              stroke="#745532" strokeOpacity={0.15} strokeWidth={0.55} fill="none" />
+            <Path d="M7 20 q2 3 4 0 M24 17 l4 -1 M47 40 q3 2 6 0 M17 65 l5 -1 M63 24 q-2 3 0 5 M36 7 l2 3 M5 43 q2 -2 4 -1"
+              stroke="#FFF0CC" strokeOpacity={0.24} strokeWidth={0.8} fill="none" />
+            <SvgCircle cx="19" cy="12" r="0.8" fill="#67482B" fillOpacity={0.20} />
+            <SvgCircle cx="58" cy="9" r="1.0" fill="#67482B" fillOpacity={0.16} />
+            <SvgCircle cx="33" cy="38" r="0.7" fill="#67482B" fillOpacity={0.18} />
+            <SvgCircle cx="9" cy="62" r="1.1" fill="#67482B" fillOpacity={0.13} />
+            <SvgCircle cx="62" cy="51" r="0.7" fill="#FFF0CC" fillOpacity={0.34} />
+          </Pattern>
+        </Defs>
         <Rect x="0" y="0" width="400" height="800" fill="#B78C4D" fillOpacity={0.055} />
+        <Rect x="0" y="0" width="400" height="800" fill="url(#parchmentFibers)" opacity={0.68} />
         <Path d="M14 34 l16 1 m46 21 l9 -2 m38 61 l22 1 m-99 88 l15 -2 m178 -159 l17 1 m41 73 l11 -2 m-132 184 l14 1 m-52 64 l18 -2 m112 48 l13 2 m-185 91 l18 -2 m214 44 l15 2 m-104 83 l14 -2 m-65 42 l10 1 m142 52 l16 -2 M24 744 l13 1 m198 -18 l15 -2 m90 -114 l12 1 m-201 -43 l17 2"
           stroke="#70512D" strokeOpacity={0.14} strokeWidth={0.8} fill="none" />
         <Path d="M28 125 l6 1 m172 52 l4 -1 m-111 273 l7 1 m182 -101 l6 -1 m-207 238 l8 1 m165 116 l7 -1"
           stroke="#FFF1D0" strokeOpacity={0.24} strokeWidth={1.1} fill="none" />
+        <Path d="M8 76 C16 54 33 45 48 52 C57 57 54 68 47 70 C39 72 34 64 39 59 M392 76 C384 54 367 45 352 52 C343 57 346 68 353 70 C361 72 366 64 361 59 M8 724 C16 746 33 755 48 748 C57 743 54 732 47 730 C39 728 34 736 39 741 M392 724 C384 746 367 755 352 748 C343 743 346 732 353 730 C361 728 366 736 361 741"
+          stroke="#74512C" strokeOpacity={0.33} strokeWidth={1.35} fill="none" />
         <SvgCircle cx="52" cy="268" r="1.2" fill="#785A34" fillOpacity={0.18} />
         <SvgCircle cx="346" cy="186" r="1.5" fill="#785A34" fillOpacity={0.14} />
         <SvgCircle cx="272" cy="536" r="1.1" fill="#785A34" fillOpacity={0.18} />
@@ -84,7 +99,6 @@ function TreasurePaperOverlay() {
 }
 
 const paperOverlayStyles = StyleSheet.create({
-  grainTile: { ...StyleSheet.absoluteFillObject, opacity: 0.9 },
   topEdge: { position: "absolute", top: 0, left: 0, right: 0, height: 30 },
   bottomEdge: { position: "absolute", bottom: 0, left: 0, right: 0, height: 34 },
   leftEdge: { position: "absolute", top: 0, bottom: 0, left: 0, width: 18 },
