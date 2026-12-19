@@ -465,8 +465,8 @@ export function MapPicker({
             className="absolute top-3 left-3 right-3 z-10"
             style={searchTop != null ? { top: searchTop } : undefined}
           >
-            <div className="flex items-center gap-2 bg-white/95 dark:bg-black/95 dark:border dark:border-slate-600 rounded-xl shadow-lg px-2 py-1.5">
-              <Search className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="flex items-center gap-2 rounded-2xl border border-emerald-100/90 bg-white/95 px-2.5 py-2 shadow-[0_12px_36px_rgba(6,78,59,0.12)] backdrop-blur-xl dark:border-emerald-900/70 dark:bg-slate-950/95">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><Search className="h-[18px] w-[18px]" /></span>
               <input
                 ref={inputRef}
                 autoFocus={Boolean(governorateKey)}
@@ -477,7 +477,7 @@ export function MapPicker({
                   setSearchQuery(e.target.value);
                 }}
                 placeholder={placeholder}
-                className="flex-1 bg-transparent outline-none text-xs font-medium min-w-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
+                className="flex-1 bg-transparent outline-none text-sm font-semibold min-w-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
               />
               {searchOpen && (
                 <button
