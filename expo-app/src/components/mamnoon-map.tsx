@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
 import TREASURE_MAP_STYLE from "../map-styles/treasure-map-style";
@@ -57,6 +57,7 @@ type MapViewProps = {
 function TreasurePaperOverlay() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Image source={require("../assets/parchment-grain-tile.png")} resizeMode="repeat" style={paperOverlayStyles.grainTile} />
       <Svg style={StyleSheet.absoluteFillObject} viewBox="0 0 400 800" preserveAspectRatio="none">
         <Rect x="0" y="0" width="400" height="800" fill="#B78C4D" fillOpacity={0.055} />
         <Path d="M14 34 l16 1 m46 21 l9 -2 m38 61 l22 1 m-99 88 l15 -2 m178 -159 l17 1 m41 73 l11 -2 m-132 184 l14 1 m-52 64 l18 -2 m112 48 l13 2 m-185 91 l18 -2 m214 44 l15 2 m-104 83 l14 -2 m-65 42 l10 1 m142 52 l16 -2 M24 744 l13 1 m198 -18 l15 -2 m90 -114 l12 1 m-201 -43 l17 2"
@@ -83,6 +84,7 @@ function TreasurePaperOverlay() {
 }
 
 const paperOverlayStyles = StyleSheet.create({
+  grainTile: { ...StyleSheet.absoluteFillObject, opacity: 0.9 },
   topEdge: { position: "absolute", top: 0, left: 0, right: 0, height: 30 },
   bottomEdge: { position: "absolute", bottom: 0, left: 0, right: 0, height: 34 },
   leftEdge: { position: "absolute", top: 0, bottom: 0, left: 0, width: 18 },
