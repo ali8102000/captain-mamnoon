@@ -85,7 +85,18 @@ function RoleGlyph({ role, vehicleType }: { role: ProviderMarkerRole; vehicleTyp
   const xml = resolvedRole === "carrier"
     ? (vehicleType && CARRIER_VARIANT_SVGS[vehicleType]) || ROLE_MARKER_SVGS.carrier
     : ROLE_MARKER_SVGS[resolvedRole];
-  return <SvgXml xml={xml} width={82} height={82} />;
+  const accessibilityLabel = role === "captain"
+    ? "سيارة أجرة صفراء"
+    : role === "usta"
+      ? "فني خدمات"
+      : role === "partner"
+        ? "موقع الشريك"
+        : vehicleType === "bus"
+          ? "باص نقل"
+          : vehicleType === "kia_passenger"
+            ? "سيارة ركاب"
+            : "شاحنة نقل";
+  return <SvgXml xml={xml} width={82} height={82} accessible accessibilityLabel={accessibilityLabel} />;
 }
 
 /** Smoothly interpolated provider marker with a distinct icon for each work category. */
@@ -135,7 +146,7 @@ export function ProviderLocationMarker({ role, vehicleType, coordinate, heading,
     <Marker
       coordinate={coordinate}
       animated={animated}
-      anchor={{ x: 0.5, y: role === "partner" ? 0.92 : 0.5 }}
+      anchor={{ x: 0.5, y: 0.86 }}
       title={title || ROLE_STYLE[role].title}
       tracksViewChanges
       flat={role !== "partner"}
@@ -185,6 +196,6 @@ const styles = StyleSheet.create({
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
   },
-  partnerMarker: { width: 50, height: 58, borderRadius: 25, borderBottomLeftRadius: 8, transform: [{ rotate: "-45deg" }] },
-  partnerGlyphWrap: { transform: [{ rotate: "45deg" }] },
+  partnerMarker: { width: 86, height: 86, borderRadius: 43 },
+  partnerGlyphWrap: { transform: [{ rotate: "0deg" }] },
 });
