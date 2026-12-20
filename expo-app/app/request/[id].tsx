@@ -338,9 +338,10 @@ export default function RequestDetail() {
     (request.type === "taxi" || request.type === "service")
   );
   const providerLiveLocation = isCustomer ? otherLocation : myLocation;
+  // Keep the provider's request details expanded across realtime status refreshes.
   useEffect(() => {
     setTrackingSheetExpanded(false);
-  }, [request?.id, request?.status]);
+  }, [request?.id]);
   const driverLocationFresh = Boolean(providerLiveLocation?.updatedAt && Number.isFinite(Date.parse(providerLiveLocation.updatedAt)) && freshnessClock - Date.parse(providerLiveLocation.updatedAt) < 25000);
   const currentUserId = user?.id;
   useEffect(() => {
@@ -542,9 +543,16 @@ export default function RequestDetail() {
       setAttachmentUrl(null);
     }
     if (data?.type === "taxi" && data.provider_id) {
-      const { data: vehicle } = await (supabase as any).from("provider_vehicle_public").select("vehicle_make, vehicle_model, vehicle_year, vehicle_color, vehicle_plate").eq("provider_id", data.provider_id).maybeSingle();
-      setVehicleDetails(vehicle ?? null);
-    } else { setVehicleDetails(null); }
+      const { data: vehicle, error: vehicleError } = await (supabase as any)
+        .from("provider_vehicle_public")
+        .select("vehicle_make, vehicle_model, vehicle_year, vehicle_color, vehicle_plate")
+        .eq("provider_id", data.provider_id)
+        .maybeSingle();
+      if (!vehicleError && vehicle) setVehicleDetails(vehicle);
+      else if (vehicleError) console.warn("[driver vehicle] public vehicle details unavailable:", vehicleError.message);
+    } else if (data?.type !== "taxi" || ["completed", "cancelled"].includes(data?.status ?? "")) {
+      setVehicleDetails(null);
+    }
     if (data?.status === "completed" && user?.id && data.provider_id && data.customer_id) {
       const { data: existingRating } = await supabase.from("ratings").select("id").eq("request_id", id).eq("rater_id", user.id).maybeSingle();
       if (existingRating) {
@@ -608,7 +616,7 @@ export default function RequestDetail() {
         : request.customer_id
       : null;
     if (!otherId) {
-      setOtherProfile(null);
+      if (request && ["completed", "cancelled"].includes(request.status)) setOtherProfile(null);
       return;
     }
     let active = true;
@@ -618,7 +626,8 @@ export default function RequestDetail() {
       .eq("id", otherId)
       .maybeSingle()
       .then(({ data, error }) => {
-        if (active) setOtherProfile(error ? null : data);
+        // Preserve the last known customer identity if a transient refresh fails.
+        if (active && !error && data) setOtherProfile(data);
       });
     return () => { active = false; };
   }, [request?.customer_id, request?.provider_id, request?.status, user?.id]);
