@@ -39,5 +39,9 @@ jobs:
             echo '::error::Legacy react-native-maps imports remain in the Expo app.'
             exit 1
           fi
+      - name: Run live road-routing regression checks
+        run: yarn test:live-road-routing
+      - name: Run animated splash regression checks
+        run: yarn test:animated-splash
       - name: TypeScript validation
         run: yarn tsc --noEmit
