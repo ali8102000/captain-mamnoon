@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { useAuth } from "@/lib/auth-context";
 import mamnoonLogo from "../assets/mamnoon-logo.png";
 import startupImage from "../assets/brand/mamnoon-splash.jpg";
+import { AnimatedMamnoonSplash } from "@/components/animated-mamnoon-splash";
 import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 import { useCompanyBranding } from "@/lib/company-branding";
 import { APP_VARIANT } from "@/lib/app-variant";
@@ -41,11 +42,12 @@ export default function Index() {
     return () => logoLoop.stop();
   }, [shouldAnimateBranding, logoScale]);
   const [nextRoute, setNextRoute] = useState<Href | null>(null);
+  const STARTUP_MIN_DURATION_MS = 2300;
 
   // Do not add an artificial splash delay; route as soon as auth is ready.
   useEffect(() => {
     if (loading || !brandingLoaded) return;
-    const timer = setTimeout(() => setSplashFinished(true), splashScreenUrl ? 2200 : 0);
+    const timer = setTimeout(() => setSplashFinished(true), Math.max(STARTUP_MIN_DURATION_MS, splashScreenUrl ? 2200 : 0));
     return () => clearTimeout(timer);
   }, [loading, brandingLoaded, splashScreenUrl]);
 
@@ -89,7 +91,7 @@ export default function Index() {
   }, [loading, brandingLoaded, splashFinished, nextRoute, session?.user.id, roles]);
 
   if (loading || !brandingLoaded || !splashFinished || !nextRoute) {
-    return <View style={styles.splash}><StatusBar hidden /><ImageBackground source={startupImage} style={StyleSheet.absoluteFillObject} resizeMode="cover" /></View>;
+    return <View style={styles.splash}><StatusBar hidden /><AnimatedMamnoonSplash logoSource={mamnoonLogo} /></View>;
   }
 
   return <Redirect href={nextRoute} />;
