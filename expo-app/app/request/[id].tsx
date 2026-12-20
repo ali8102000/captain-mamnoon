@@ -2436,6 +2436,34 @@ export default function RequestDetail() {
                 <Text style={styles.collapsedSheetArrow}>⌃</Text>
               </View>
             </TouchableOpacity>
+            {isProvider && otherProfile && !["completed", "cancelled"].includes(request.status) && (
+              <View style={styles.collapsedCustomerCard}>
+                <View style={styles.collapsedCustomerIdentity}>
+                  <View style={styles.collapsedCustomerAvatar}>
+                    {otherProfile.avatar_url && !avatarLoadFailed
+                      ? <Image source={{ uri: otherProfile.avatar_url }} style={{ width: "100%", height: "100%" }} onError={() => setAvatarLoadFailed(true)} />
+                      : <Text style={{ color: palette.brand, fontSize: 17, fontWeight: "900" }}>{(otherProfile.full_name || "ز")[0]}</Text>}
+                  </View>
+                  <View style={{ flex: 1, alignItems: "flex-end", gap: 3 }}>
+                    <Text style={styles.collapsedCustomerName}>{otherProfile.full_name || "الزبون"}</Text>
+                    <Text style={styles.collapsedCustomerRole}>الزبون صاحب الطلب</Text>
+                    {!!otherProfile.phone && <Text style={styles.collapsedCustomerPhone}>{otherProfile.phone}</Text>}
+                  </View>
+                </View>
+                <View style={styles.collapsedCustomerActions}>
+                  {!!otherProfile.phone && (
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="الاتصال بالزبون" onPress={() => callMamnoonPhone(otherProfile.phone!)} style={styles.collapsedCustomerCall}>
+                      <Text style={styles.collapsedCustomerActionText}>اتصال</Text>
+                    </TouchableOpacity>
+                  )}
+                  {!!chatId && (
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="مراسلة الزبون" onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })} style={styles.collapsedCustomerChat}>
+                      <Text style={styles.collapsedCustomerActionText}>مراسلة الزبون</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            )}
           </View>
         )}
         {showCancelSheet && (
@@ -2547,6 +2575,16 @@ const styles = StyleSheet.create({
   requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "38%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
   collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: 70, backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
   collapsedSheetTouch: { gap: 8 },
+  collapsedCustomerCard: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.line, gap: 9 },
+  collapsedCustomerIdentity: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
+  collapsedCustomerAvatar: { width: 44, height: 44, borderRadius: 22, overflow: "hidden", backgroundColor: palette.surfaceSoft, alignItems: "center", justifyContent: "center" },
+  collapsedCustomerName: { color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "right" },
+  collapsedCustomerRole: { color: palette.muted, fontSize: 11, fontWeight: "700", textAlign: "right" },
+  collapsedCustomerPhone: { color: palette.muted, fontSize: 11, textAlign: "right" },
+  collapsedCustomerActions: { flexDirection: "row-reverse", gap: 8 },
+  collapsedCustomerCall: { flex: 1, minHeight: 40, borderRadius: 13, backgroundColor: "#F1F5F9", alignItems: "center", justifyContent: "center" },
+  collapsedCustomerChat: { flex: 2, minHeight: 40, borderRadius: 13, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" },
+  collapsedCustomerActionText: { color: palette.brand, fontSize: 12, fontWeight: "900" },
   collapsedSheetRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   collapsedSheetTitle: { color: palette.ink, fontSize: 12, fontWeight: "900" },
   collapsedSheetStatus: { color: palette.muted, fontSize: 11, fontWeight: "700", flex: 1, textAlign: "right" },
