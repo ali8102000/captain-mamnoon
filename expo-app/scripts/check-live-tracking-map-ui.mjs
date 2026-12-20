@@ -13,6 +13,10 @@ assert.doesNotMatch(screen, /mamnoonChatGPT\/main\/public\/vehicle-icons/, "trac
 assert.match(screen, /driverEtaMinutes != null/, "customer tracking must display calculated ETA when available");
 assert.match(screen, /Google Routes/, "customer tracking must identify Google route traffic source");
 assert.match(screen, /roadRoutePoints\.length > 1/, "route line must require actual route geometry");
+assert.match(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id\]\)/, "tracking sheet must only reset when the request changes");
+assert.doesNotMatch(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id,\s*request\?\.status\]/, "status refreshes must not collapse the tracking sheet");
+assert.match(screen, /if \(active && !error && data\) setOtherProfile\(data\)/, "transient profile read failures must preserve the last known identity");
+assert.match(screen, /if \(!vehicleError && vehicle\) setVehicleDetails\(vehicle\)/, "vehicle details must be retained only after a successful public vehicle read");
 assert.match(proxy, /TRAFFIC_AWARE_OPTIMAL/, "route proxy must request traffic-aware Google Routes");
 assert.match(proxy, /TRAFFIC_ON_POLYLINE/, "route proxy must request traffic-aware route geometry");
 
