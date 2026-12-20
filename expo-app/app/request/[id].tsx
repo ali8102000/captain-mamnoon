@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Linking } from "react-native";
+import { Appearance, Linking } from "react-native";
 import {
   View,
   Text,
@@ -57,7 +57,7 @@ import { callMamnoonPhone } from "@/lib/contact-actions";
 
 const palette = new Proxy(basePalette, {
   get(target, property, receiver) {
-    const dark = basePalette.canvas === "#040A14";
+    const dark = Appearance.getColorScheme() === "dark";
     const colors = dark
       ? { brand: "#45C99B", brandDeep: "#1B9A72", brandGlow: "#63D8B0", brandSoft: "#123B30", gold: "#D6AF62", goldSoft: "#3A301E" }
       : { brand: "#087A5B", brandDeep: "#065B45", brandGlow: "#35B58A", brandSoft: "#E6F5EF", gold: "#B9852D", goldSoft: "#FBF3E3" };
