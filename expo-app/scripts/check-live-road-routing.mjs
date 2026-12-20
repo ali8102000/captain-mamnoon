@@ -19,7 +19,7 @@ const checks=[
 
   ["street basemap uses OpenFreeMap and does not consume Google Maps tile credits", mapComponent.includes("https://tiles.openfreemap.org/styles/liberty")],
   ["collapsed customer tracking map displays ETA and route status", screen.includes("وقت الوصول المتوقع") && screen.includes("driverEtaMinutes") && screen.includes("بانتظار موقع الكابتن")],
-  ["vehicle marker is locally rendered with detailed vector artwork", screen.includes("function TaxiCarMarker") && screen.includes("mamnoonCarBody") === false && !screen.includes("mamnoonChatGPT/main/public/vehicle-icons") && !screen.includes("mamnoonChatGPT/main/src/assets/car-luxury.png")],
+  ["vehicle marker is locally rendered with detailed vector artwork", screen.includes("function TaxiCarMarker") && screen.includes("SvgPath") && !screen.includes("mamnoonChatGPT/main/public/vehicle-icons") && !screen.includes("mamnoonChatGPT/main/src/assets/car-luxury.png")],
   ["customer and provider markers use dimensional location-pin geometry", screen.includes("function LocationTargetMarker") && screen.includes("viewBox=\"0 0 108 128\"")],
 ];
 for(const [name,ok] of checks) console.log((ok?"PASS ":"FAIL ")+name);
