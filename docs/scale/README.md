@@ -17,3 +17,11 @@ https://github.com/ali8102000/mamnoon/pull/78
 The manual workflow `Mamnoon provider staging load test` is a low-level read-only API baseline. It requires a separately isolated staging endpoint, refuses the current Mamnoon production project URL, and is not a complete dispatch/GPS simulation or a 100M-user certification.
 
 No staging project is created by this repository change. Do not run the workflow until a staging endpoint is approved and available. No paid Supabase resource is created here.
+
+## Shared database migration ownership
+
+All four Mamnoon apps use the same Supabase production database. Dispatch/acceptance SQL is therefore maintained once in the canonical customer repository migration, not copied or independently applied from each app repository. Track the reviewed migration and its validation in:
+
+https://github.com/ali8102000/mamnoon/pull/78
+
+Provider app changes in this repository remain client-side role isolation and regression coverage. Do not apply duplicate SQL migrations from this repository.
