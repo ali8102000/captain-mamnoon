@@ -1862,6 +1862,14 @@ export default function RequestDetail() {
             <Text style={{ color: "#0B63CE", fontSize: 26, fontWeight: "900" }}>◎</Text>
           </TouchableOpacity>
         )}
+        {acceptedMapMode && isCustomer && request.status === "accepted" && (
+          <View pointerEvents="none" accessibilityLabel={driverEtaMinutes != null ? `الوصول المتوقع خلال ${driverEtaMinutes} دقيقة` : "جارٍ حساب وقت الوصول"}
+            style={{ position: "absolute", top: 178, left: 16, zIndex: 28, minWidth: 154, maxWidth: 230, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: "rgba(12, 29, 48, 0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", elevation: 8, shadowColor: "#000000", shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+            <Text style={{ color: "#A9D2FF", fontSize: 10, fontWeight: "900", textAlign: "right" }}>وقت الوصول المتوقع</Text>
+            <Text style={{ color: "#FFFFFF", fontSize: 19, fontWeight: "900", textAlign: "right", marginTop: 2 }}>{driverEtaMinutes != null ? `${driverEtaMinutes} دقيقة` : driverLocationFresh ? "جارٍ حساب الطريق…" : "بانتظار موقع الكابتن"}</Text>
+            <Text style={{ color: "#B8C6D8", fontSize: 9, fontWeight: "700", textAlign: "right", marginTop: 2 }}>{liveRouteSource === "google_routes_traffic" ? "Google Routes · حركة المرور" : roadRoutePoints.length > 1 ? "مسار الطريق المحسوب" : "بانتظار خط الطريق"}</Text>
+          </View>
+        )}
         <View style={[styles.header, acceptedMapMode && styles.headerOnMap]}>
 
           <TouchableOpacity onPress={() => router.back()}>
