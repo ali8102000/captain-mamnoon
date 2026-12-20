@@ -18,7 +18,7 @@ import {
 import MapView, { Marker, Polyline, type MapViewHandle } from "@/components/mamnoon-map";
 import { LinearGradient } from "expo-linear-gradient";
 import { SvgUri } from "react-native-svg";
-import Svg, { Circle as SvgCircle, Path as SvgPath } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Path as SvgPath, Ellipse as SvgEllipse, Rect as SvgRect } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
@@ -161,53 +161,40 @@ type ChatMessage = {
 };
 
 
-function TaxiCarMarker({ coordinate, heading, imageSource, imageUri }: { coordinate: Coordinates; heading?: number | null; imageSource?: any; imageUri?: string }) {
+function TaxiCarMarker({ coordinate, heading }: { coordinate: Coordinates; heading?: number | null; imageSource?: any; imageUri?: string }) {
   const lastCoordinateRef = useRef(coordinate);
   const rotation = useSharedValue(Number.isFinite(heading) ? Number(heading) : 0);
-
   useEffect(() => {
     const previous = lastCoordinateRef.current;
-    const movedMeters = Math.hypot(
-      (coordinate.latitude - previous.latitude) * 111320,
-      (coordinate.longitude - previous.longitude) * 111320 * Math.cos(coordinate.latitude * Math.PI / 180),
-    );
+    const movedMeters = Math.hypot((coordinate.latitude - previous.latitude) * 111320, (coordinate.longitude - previous.longitude) * 111320 * Math.cos(coordinate.latitude * Math.PI / 180));
     let nextHeading = heading != null && Number.isFinite(heading) ? Number(heading) : null;
     if (nextHeading == null && movedMeters > 1.5) {
-      const p1 = previous.latitude * Math.PI / 180;
-      const p2 = coordinate.latitude * Math.PI / 180;
+      const p1 = previous.latitude * Math.PI / 180, p2 = coordinate.latitude * Math.PI / 180;
       const dl = (coordinate.longitude - previous.longitude) * Math.PI / 180;
-      const y = Math.sin(dl) * Math.cos(p2);
-      const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-      nextHeading = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      nextHeading = (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360;
     }
     lastCoordinateRef.current = coordinate;
     if (nextHeading == null) return;
-    const current = rotation.value;
-    const delta = ((nextHeading - current + 540) % 360) - 180;
-    rotation.value = withTiming(current + delta, {
-      duration: 700,
-      easing: Easing.out(Easing.cubic),
-    });
+    const delta = ((nextHeading - rotation.value + 540) % 360) - 180;
+    rotation.value = withTiming(rotation.value + delta, { duration: 700, easing: Easing.out(Easing.cubic) });
   }, [coordinate.latitude, coordinate.longitude, heading, rotation]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
-
-  return (
-    <Marker
-      coordinate={coordinate}
-      flat
-      anchor={{ x: 0.5, y: 0.5 }}
-      tracksViewChanges
-    >
-      <Animated.View style={[styles.luxuryCarMarker, animatedStyle]}>
-        {imageUri ? <SvgUri uri={imageUri} width={32} height={24} /> : <Image source={imageSource ?? { uri: "https://raw.githubusercontent.com/ali8102000/mamnoonChatGPT/main/src/assets/car-luxury.png" }} style={styles.luxuryCarPhoto} resizeMode="contain" />}
-      </Animated.View>
-    </Marker>
-  );
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: String(rotation.value) + "deg" }] }));
+  return <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
+    <Animated.View style={[{ width: 62, height: 48, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
+      <Svg width={62} height={48} viewBox="0 0 124 96">
+        <SvgEllipse cx="62" cy="82" rx="43" ry="8" fill="#0B1724" opacity={0.25}/>
+        <SvgRect x="20" y="20" width="12" height="54" rx="5" fill="#17212B"/><SvgRect x="92" y="20" width="12" height="54" rx="5" fill="#17212B"/>
+        <SvgPath d="M17 55L25 37Q31 31 42 29L51 13Q54 8 62 8Q70 8 73 13L82 29Q94 31 99 38L107 55L103 72Q62 85 21 72Z" fill="#FBBF24" stroke="#7C4309" strokeWidth="3"/>
+        <SvgPath d="M38 31L48 15Q62 11 76 15L86 31Z" fill="#31566B" stroke="#EAF7FF" strokeWidth="2"/>
+        <SvgPath d="M34 36L90 36L96 54L28 54Z" fill="#F4B52E" stroke="#A85C08" strokeWidth="2"/>
+        <SvgPath d="M31 57L93 57L91 68Q62 77 33 68Z" fill="#C96A08"/>
+        <SvgRect x="53" y="3" width="18" height="8" rx="3" fill="#FFF8E1" stroke="#A16207" strokeWidth="2"/>
+        <SvgEllipse cx="27" cy="72" rx="7" ry="8" fill="#101820" stroke="#A8B3BE" strokeWidth="2"/><SvgEllipse cx="97" cy="72" rx="7" ry="8" fill="#101820" stroke="#A8B3BE" strokeWidth="2"/>
+        <SvgPath d="M24 56L33 56M91 56L100 56" stroke="#FFF7D6" strokeWidth="4" strokeLinecap="round"/>
+      </Svg>
+    </Animated.View>
+  </Marker>;
 }
-
 
 function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordinate: Coordinates; title: string; kind?: "customer" | "provider" }) {
   const isProvider = kind === "provider";
