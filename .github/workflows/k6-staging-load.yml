@@ -1,0 +1,60 @@
+name: Mamnoon provider staging load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Safety scope"
+        type: choice
+        required: true
+        default: staging
+        options:
+          - staging
+      target_url:
+        description: "Isolated staging API base URL (never production)"
+        type: string
+        required: true
+      target_path:
+        description: "Read-only endpoint path, e.g. /health"
+        type: string
+        required: true
+      vus_peak:
+        description: "Peak virtual users (1-500 for this initial test)"
+        type: string
+        required: true
+        default: "50"
+      hold_duration:
+        description: "Peak hold duration, e.g. 3m"
+        type: string
+        required: true
+        default: "3m"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mamnoon-staging-load-test
+  cancel-in-progress: false
+
+jobs:
+  k6-staging:
+    name: Controlled staging API baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run staging-only baseline
+        uses: grafana/run-k6-action@v1
+        env:
+          TARGET_ENV: ${{ inputs.target_env }}
+          TARGET_URL: ${{ inputs.target_url }}
+          TARGET_PATH: ${{ inputs.target_path }}
+          VUS_PEAK: ${{ inputs.vus_peak }}
+          HOLD_DURATION: ${{ inputs.hold_duration }}
+        with:
+          path: tests/load/mamnoon-api.js
