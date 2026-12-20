@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/scale/**"
+      - "tests/load/**"
+      - "expo-app/src/components/incoming-request-modal.tsx"
+      - ".github/workflows/k6-staging-load.yml"
       - "package.json"
       - "bun.lock"
       - "tsconfig.json"
@@ -13,6 +17,10 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/scale/**"
+      - "tests/load/**"
+      - "expo-app/src/components/incoming-request-modal.tsx"
+      - ".github/workflows/k6-staging-load.yml"
       - "package.json"
       - "bun.lock"
       - "tsconfig.json"
@@ -28,6 +36,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Provider role contract tests
+        run: node tests/scale/provider-role-contract.mjs
       - name: TypeScript validation
         run: bun run typecheck
       - name: Unit tests
