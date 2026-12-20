@@ -14,7 +14,8 @@
     "build:ios": "bunx eas-cli@latest env:exec --environment production 'node scripts/validate-production-env.mjs && bunx eas-cli@latest build -p ios --profile production'",
     "test:parity": "node scripts/check-native-route-parity.mjs && node scripts/check-screen-parity.mjs",
     "test:visual-parity": "node scripts/compare-screen-captures.mjs",
-    "test:live-road-routing": "node scripts/check-live-road-routing.mjs"
+    "test:live-road-routing": "node scripts/check-live-road-routing.mjs",
+    "test:animated-splash": "node scripts/check-animated-splash.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/tajawal": "0.4.1",

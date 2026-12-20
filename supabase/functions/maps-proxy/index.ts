@@ -153,12 +153,17 @@ async function route(from:Point,to:Point,admin:any,includeGeometry=false) {
         staticDurationMin:parseFloat(String(selected.staticDuration??selected.duration))/60,
         routeSource:"google_routes_traffic",routePoints:points,routeSteps:steps,trafficSegments:intervals};
     } catch(error) {
-      console.warn("[route] Google traffic-aware route unavailable; falling back to road routing",
+      console.warn("[route] Google traffic-aware route unavailable",
         error instanceof Error?error.message:"unknown");
     }
   }
 
-  if(!routed&&osrmBase) {
+  // Live tracking must never silently switch to a non-Google or traffic-unaware route.
+  if(includeGeometry&&!routed) {
+    throw new Error("تعذّر الحصول على مسار Google Maps مع بيانات الازدحام حالياً. أعد المحاولة لاحقاً.");
+  }
+
+  if(!includeGeometry&&!routed&&osrmBase) {
     try {
       const url=new URL(osrmBase+"/route/v1/driving/"+from.lng+","+from.lat+";"+to.lng+","+to.lat);
       url.searchParams.set("overview",includeGeometry?"full":"false");
