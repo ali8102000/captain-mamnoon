@@ -3,7 +3,7 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = process.cwd();
-const component = readFileSync(join(root, "components/animated-mamnoon-splash.tsx"), "utf8");
+const component = readFileSync(join(root, "src/components/animated-mamnoon-splash.tsx"), "utf8");
 const entry = readFileSync(join(root, "app/index.tsx"), "utf8");
 
 assert.match(component, /Animated\.sequence/);
