@@ -2,7 +2,6 @@ import { Redirect, type Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { useAuth } from "@/lib/auth-context";
-import mamnoonLogo from "../assets/mamnoon-logo.png";
 import startupImage from "../assets/brand/mamnoon-splash.jpg";
 import { AnimatedMamnoonSplash } from "@/components/animated-mamnoon-splash";
 import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
@@ -91,7 +90,7 @@ export default function Index() {
   }, [loading, brandingLoaded, splashFinished, nextRoute, session?.user.id, roles]);
 
   if (loading || !brandingLoaded || !splashFinished || !nextRoute) {
-    return <View style={styles.splash}><StatusBar hidden /><AnimatedMamnoonSplash logoSource={mamnoonLogo} /></View>;
+    return <View style={styles.splash}><StatusBar hidden /><AnimatedMamnoonSplash /></View>;
   }
 
   return <Redirect href={nextRoute} />;
