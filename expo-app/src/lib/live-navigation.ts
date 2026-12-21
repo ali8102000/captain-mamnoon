@@ -1,5 +1,6 @@
 // أدوات الملاحة المشتركة في تطبيقات ممنون الأربعة.
 // لا يحتوي هذا الملف على أي مفتاح Google؛ جميع طلبات الطرق تمر عبر maps-proxy.
+import { parseTrafficSegments, type TrafficSegment } from "./traffic-segments.js";
 
 export type LatLng = { latitude: number; longitude: number };
 export type RouteStep = {
@@ -15,6 +16,7 @@ export type RouteResult = {
   routeSource?: string;
   routePoints: LatLng[];
   routeSteps: RouteStep[];
+  trafficSegments?: TrafficSegment[];
 };
 
 export function decodeGooglePolyline(encoded: string): LatLng[] {
@@ -86,6 +88,7 @@ export function routeFromProxy(payload: any): RouteResult {
     routeSource: payload?.routeSource,
     routePoints,
     routeSteps,
+    trafficSegments: parseTrafficSegments(payload?.trafficSegments, routePoints.length),
   };
 }
 
