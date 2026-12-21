@@ -1367,12 +1367,12 @@ export default function NewRequest() {
           initialRegion={region}
           testID="mamnoon-taxi-map"
           mapPadding={{ top: 158, right: 0, bottom: taxiSheetHeight, left: 0 }}
-          onPanDrag={() =
-          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+          onPanDrag={() => { userPannedMapRef.current = true; }}
           onRegionChangeComplete={handleRegionChangeComplete}
           showsUserLocation
           showsMyLocationButton={false}
           loadingEnabled
+          enableTreasureMagnifier
         >
           {mapMode === "destination" && pickupCoords && (
             <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
@@ -1924,12 +1924,12 @@ export default function NewRequest() {
             style={styles.map}
             provider={PROVIDER_GOOGLE}
             initialRegion={region}
-            onPanDrag={() =
-          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+            onPanDrag={() => { userPannedMapRef.current = true; }}
             onRegionChangeComplete={handleRegionChangeComplete}
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
+            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker
@@ -1973,12 +1973,12 @@ export default function NewRequest() {
             style={StyleSheet.absoluteFillObject}
             provider={PROVIDER_GOOGLE}
             initialRegion={region}
-            onPanDrag={() =
-          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+            onPanDrag={() => { userPannedMapRef.current = true; }}
             onRegionChangeComplete={handleRegionChangeComplete}
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
+            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker
