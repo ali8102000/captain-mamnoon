@@ -1,5 +1,6 @@
 // أدوات الملاحة المشتركة في تطبيقات ممنون الأربعة.
 // لا يحتوي هذا الملف على أي مفتاح Google؛ جميع طلبات الطرق تمر عبر maps-proxy.
+import { parseTrafficSegments, type TrafficSegment } from "./traffic-segments.js";
 
 export type LatLng = { latitude: number; longitude: number };
 export type RouteStep = {
@@ -9,15 +10,13 @@ export type RouteStep = {
   maneuver?: string;
 };
 
-export type TrafficSpeed = "SLOW" | "TRAFFIC_JAM" | "NORMAL" | "UNKNOWN";
-
 export type RouteResult = {
   distanceKm: number;
   durationMin: number;
   routeSource?: string;
   routePoints: LatLng[];
   routeSteps: RouteStep[];
-  trafficSegments?: { startIndex: number; endIndex: number; speed: TrafficSpeed }[];
+  trafficSegments?: TrafficSegment[];
 };
 
 export function decodeGooglePolyline(encoded: string): LatLng[] {
@@ -89,22 +88,7 @@ export function routeFromProxy(payload: any): RouteResult {
     routeSource: payload?.routeSource,
     routePoints,
     routeSteps,
-    trafficSegments: Array.isArray(payload?.trafficSegments)
-      ? payload.trafficSegments.flatMap((segment: any) => {
-          const startIndex = Number(segment?.startIndex);
-          const endIndex = Number(segment?.endIndex);
-          if (!Number.isInteger(startIndex) || !Number.isInteger(endIndex) ||
-              startIndex < 0 || endIndex <= startIndex || endIndex >= routePoints.length) {
-            return [];
-          }
-          const rawSpeed = String(segment?.speed ?? "NORMAL").toUpperCase();
-          const speed: TrafficSpeed =
-            rawSpeed === "SLOW" || rawSpeed === "TRAFFIC_JAM" || rawSpeed === "NORMAL"
-              ? rawSpeed
-              : "UNKNOWN";
-          return [{ startIndex, endIndex, speed }];
-        })
-      : [],
+    trafficSegments: parseTrafficSegments(payload?.trafficSegments, routePoints.length),
   };
 }
 
