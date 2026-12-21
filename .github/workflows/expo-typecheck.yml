@@ -41,6 +41,8 @@ jobs:
           fi
       - name: Run live road-routing regression checks
         run: yarn test:live-road-routing
+      - name: Live traffic overlay regression checks
+        run: node scripts/check-live-traffic-overlay.mjs
       - name: Run animated splash regression checks
         run: yarn test:animated-splash
       - name: Provider home Android safe-area regression checks
