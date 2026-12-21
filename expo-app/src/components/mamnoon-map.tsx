@@ -1,7 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../../../src/lib/treasure-map-geometry.js";
+import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry.js";
 import Svg, { Circle as SvgCircle, Defs, Path, Pattern, Rect } from "react-native-svg";
 import {
   Camera,
