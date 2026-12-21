@@ -1372,6 +1372,7 @@ export default function NewRequest() {
           showsUserLocation
           showsMyLocationButton={false}
           loadingEnabled
+          enableTreasureMagnifier
         >
           {mapMode === "destination" && pickupCoords && (
             <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
@@ -1928,6 +1929,7 @@ export default function NewRequest() {
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
+            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker
@@ -1976,6 +1978,7 @@ export default function NewRequest() {
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
+            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker

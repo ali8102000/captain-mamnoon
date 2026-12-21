@@ -47,5 +47,7 @@ jobs:
         run: yarn test:animated-splash
       - name: Provider home Android safe-area regression checks
         run: node scripts/check-provider-home-safe-area.mjs
+      - name: Live treasure magnifier regression checks
+        run: yarn test:live-treasure-magnifier
       - name: TypeScript validation
         run: yarn tsc --noEmit
