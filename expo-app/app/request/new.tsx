@@ -23,7 +23,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { SvgXml } from "react-native-svg";
 import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
-import { compressPickedImage } from "@/lib/image-compression";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { Image as ExpoImage } from "expo-image";
@@ -37,12 +36,8 @@ import { palette, radius } from "@/styles/theme";
 import { TAXI_VEHICLE_SVGS } from "@/lib/taxi-vehicle-art";
 import { useLanguage } from "@/lib/language-preference";
 
-// Do not mount the native Google map when the build has no Maps key.
-const GOOGLE_MAPS_CONFIGURED = true;
-
 type Coordinates = { latitude: number; longitude: number };
 type VehicleCategory = "economy" | "premium" | "luxury" | "large";
-const LARGE_VEHICLE_CUSTOMER_BUDGETS = [15000, 25000, 35000, 50000, 60000, 75000, 100000, 125000, 150000] as const;
 
 type FavoritePlace = { id: string; label: string; address: string; latitude: number; longitude: number; governorate_key: string | null };
 type CatalogService = { id: string; slug: string; name_ar: string };
@@ -221,8 +216,6 @@ export default function NewRequest() {
   const [favoriteName, setFavoriteName] = useState("");
   const [showFavoriteNameInput, setShowFavoriteNameInput] = useState(false);
   const [destinationConfirmed, setDestinationConfirmed] = useState(false);
-  // Pickup must be explicitly confirmed after the last location change.
-  const [pickupConfirmed, setPickupConfirmed] = useState(false);
   const [pickupGovernorateKey, setPickupGovernorateKey] = useState<string | null>(null);
   const [destinationGovernorateKey, setDestinationGovernorateKey] = useState<string | null>(null);
   const activeGovernorateKey = mapMode === "pickup" ? pickupGovernorateKey : destinationGovernorateKey ?? pickupGovernorateKey;
@@ -326,9 +319,6 @@ export default function NewRequest() {
   const regionChangeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userPannedMapRef = useRef(false);
   const mapRef = useRef<MapViewHandle | null>(null);
-  // GPS can resolve before the native map finishes mounting. Keep the latest
-  // camera target and replay it as soon as MapView reports that it is ready.
-  const regionRef = useRef(IRAQ_REGION);
   const extraTimeTrackWidthRef = useRef(1);
   const extraTimePanResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -379,7 +369,6 @@ export default function NewRequest() {
       setDestinationCoords(null);
       setDestinationGovernorateKey(null);
       setDestinationConfirmed(false);
-      setPickupConfirmed(false);
       setMapMode("pickup");
       setRouteKm(null);
       setServerTaxiFare(null);
@@ -455,15 +444,8 @@ export default function NewRequest() {
   }, [customerPrice, pricingMode, routeKm, tripType, extraMinutes, vehicleCat, selectedService, isTaxi, isLargeVehicle, isIntercity, urgencyEnabled]);
 
   function moveMap(nextRegion: typeof region) {
-    regionRef.current = nextRegion;
     setRegion(nextRegion);
     mapRef.current?.animateToRegion(nextRegion, 520);
-  }
-
-  function handleMapReady() {
-    // Do not leave the customer on the Iraq-wide initial camera if the GPS
-    // animation happened before the native map was ready.
-    mapRef.current?.animateToRegion(regionRef.current, 650);
   }
 
   function handleTaxiBack() {
@@ -477,7 +459,6 @@ export default function NewRequest() {
       }
       destinationBackArmedRef.current = false;
       setDestinationConfirmed(false);
-      setPickupConfirmed(false);
       setMapMode("pickup");
       setPlaceQuery("");
       setPlaceSuggestions([]);
@@ -798,6 +779,7 @@ export default function NewRequest() {
 
   async function locateMe() {
     setLocationLoading(true);
+    const selectedMode = mapMode;
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== "granted") {
@@ -829,21 +811,37 @@ export default function NewRequest() {
       };
       const governorateKey = nearestGovernorateKey(coords);
       setDestinationConfirmed(false);
-      setPickupConfirmed(false);
+      moveMap({ ...coords, latitudeDelta: 0.002, longitudeDelta: 0.002 });
 
-      // Locate-me is pickup-only: centre and zoom the camera on GPS without
-      // changing the selected destination or automatically advancing the flow.
-      moveMap({ ...coords, latitudeDelta: 0.0008, longitudeDelta: 0.0008 });
-      setMapMode("pickup");
-      setPickupCoords(coords);
-      setPickupGovernorateKey(governorateKey);
-      setPickup("موقع محدد على الخريطة");
+      // Save the fresh fix as pickup, then advance taxi users to destination selection.
+      if (selectedMode === "destination") {
+        setDestinationCoords(coords);
+        setDestinationGovernorateKey(governorateKey);
+        setDestination("موقع محدد على الخريطة");
+      } else {
+        setPickupCoords(coords);
+        setPickupGovernorateKey(governorateKey);
+        setPickup("موقع محدد على الخريطة");
+        if (isTaxi && !isLargeVehicle) {
+          setDestinationCoords(null);
+          setDestination("");
+          setDestinationGovernorateKey(governorateKey);
+          setMapMode("destination");
+          setRouteKm(null);
+          setRouteDurationMin(null);
+          setRouteError(null);
+          setServerTaxiFare(null);
+          setServerTaxiFares({});
+        }
+      }
 
       const geocodeRequest = ++reverseGeocodeRequestRef.current;
       void Location.reverseGeocodeAsync(coords).then((parts) => {
         if (geocodeRequest !== reverseGeocodeRequestRef.current) return;
         const address = formatAddress(parts);
-        if (address) setPickup(address);
+        if (!address) return;
+        if (selectedMode === "destination") setDestination(address);
+        else setPickup(address);
       }).catch(() => {});
 
       setPlaceQuery("");
@@ -854,17 +852,6 @@ export default function NewRequest() {
       setLocationLoading(false);
     }
   }
-
-  // Automatically attempt to set the pickup to the device's current GPS
-  // position when the request screen opens. This only selects the pickup point:
-  // it does not confirm it or advance to destination selection. The customer
-  // can still drag the map or choose another point and confirm that location.
-  const autoLocateStartedRef = useRef(false);
-  useEffect(() => {
-    if (autoLocateStartedRef.current) return;
-    autoLocateStartedRef.current = true;
-    void locateMe();
-  }, []);
 
   function handleRegionChangeComplete(nextRegion: typeof region, details?: { isGesture?: boolean }) {
     // Pinch zoom is a map gesture too, but it is not a new location selection.
@@ -889,7 +876,6 @@ export default function NewRequest() {
         setDestinationConfirmed(false);
         const geocodeRequest = ++reverseGeocodeRequestRef.current;
         if (mapMode === "pickup") {
-          setPickupConfirmed(false);
           setPickupCoords(coords);
           setPickupGovernorateKey(null);
           setPickup("موقع محدد على الخريطة");
@@ -923,7 +909,6 @@ export default function NewRequest() {
     setFocusSearchAfterProvince(true);
     moveMap({ latitude: governorate.latitude, longitude: governorate.longitude, latitudeDelta: 0.045, longitudeDelta: 0.045 });
     if (mapMode === "pickup") {
-      setPickupConfirmed(false);
       setPickupCoords(null);
       setPickup("");
     } else {
@@ -959,10 +944,9 @@ export default function NewRequest() {
 
   async function uploadRequestPhoto(requestId: string) {
     if (!requestPhoto || !user) return;
-    const optimized = await compressPickedImage(requestPhoto, { maxDimension: 1600, quality: 0.78 });
-    const mimeType = optimized.mimeType;
-    const extension = optimized.extension;
-    const response = await fetch(optimized.uri);
+    const mimeType = requestPhoto.mimeType ?? "image/jpeg";
+    const extension = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+    const response = await fetch(requestPhoto.uri);
     if (!response.ok) throw new Error("تعذر قراءة الصورة من الجهاز.");
     const fileBuffer = await response.arrayBuffer();
     if (fileBuffer.byteLength > 8 * 1024 * 1024) throw new Error("حجم الصورة أكبر من 8 ميغابايت.");
@@ -1029,7 +1013,6 @@ export default function NewRequest() {
       const coords = { latitude: point.lat, longitude: point.lng };
       setDestinationConfirmed(false);
       if (mapMode === "pickup") {
-        setPickupConfirmed(false);
         setPickupCoords(coords);
         setPickupGovernorateKey(item.governorateKey ?? activeGovernorateKey ?? null);
         setPickup(label);
@@ -1038,10 +1021,8 @@ export default function NewRequest() {
         setDestinationGovernorateKey(item.governorateKey ?? activeGovernorateKey ?? null);
         setDestination(label);
       }
-      // Center the selection pin tightly on the chosen place for both pickup and destination.
-      // The map camera moves to the exact resolved coordinates, not a text-only search result.
-      const selectionZoom = 0.0015;
-      moveMap({ ...coords, latitudeDelta: selectionZoom, longitudeDelta: selectionZoom });
+      const destinationZoom = mapMode === "destination" ? 0.0035 : 0.0045;
+      moveMap({ ...coords, latitudeDelta: destinationZoom, longitudeDelta: destinationZoom });
       setPlaceQuery("");
       setPlaceSuggestions([]);
       setServiceMapExpanded(false);
@@ -1084,7 +1065,6 @@ export default function NewRequest() {
     try {
       const governorateKey = await resolveGovernorate(pickupCoords);
       setPickupGovernorateKey(governorateKey);
-      setPickupConfirmed(true);
       if (isLargeVehicle) {
         destinationBackArmedRef.current = false;
         setDestinationConfirmed(true);
@@ -1103,22 +1083,6 @@ export default function NewRequest() {
       setRouteDurationMin(null);
       setRouteError(null);
     } catch (error) {
-      Alert.alert("الموقع غير صالح", error instanceof Error ? error.message : "اختر موقعاً داخل العراق.");
-    }
-  }
-
-  async function confirmServicePickup() {
-    if (!pickupCoords) {
-      Alert.alert("حدد موقع الانطلاق", "حدد موقعك على الخريطة أو اضغط تحديد موقعي أولاً.");
-      return;
-    }
-    try {
-      const governorateKey = await resolveGovernorate(pickupCoords);
-      setPickupGovernorateKey(governorateKey);
-      setPickupConfirmed(true);
-      Alert.alert("تم تأكيد الموقع", "تم تثبيت موقع الانطلاق. تگدر هسه ترسل طلبك.");
-    } catch (error) {
-      setPickupConfirmed(false);
       Alert.alert("الموقع غير صالح", error instanceof Error ? error.message : "اختر موقعاً داخل العراق.");
     }
   }
@@ -1161,10 +1125,6 @@ export default function NewRequest() {
       Alert.alert("حدد موقع الانطلاق", "اختر موقعك من الخريطة أو استخدم تحديد موقعي.");
       return;
     }
-    if (!pickupConfirmed) {
-      Alert.alert("أكد موقع الانطلاق", "حدد موقعك على الخريطة ثم اضغط «تأكيد موقع الانطلاق» قبل إرسال الطلب.");
-      return;
-    }
     if (isTaxi && isLargeVehicle && !destinationConfirmed) {
       Alert.alert("أكد موقع الانطلاق", "اضغط تأكيد الانطلاق قبل إرسال طلب السيارة الكبيرة.");
       return;
@@ -1189,8 +1149,12 @@ export default function NewRequest() {
     const proposedUnitPrice = customerPrice.trim() ? Number(customerPrice.replace(/[^0-9]/g, "")) : null;
     const servicePriceMultiplier = extraWorkers + 1 + (workerLevel === "khabir" ? 1 : 0);
     const proposedPrice = proposedUnitPrice === null ? null : (isTaxi ? proposedUnitPrice : proposedUnitPrice * servicePriceMultiplier);
-    if (!isTaxi && (pricingMode !== "negotiable" || proposedUnitPrice !== null) && (proposedUnitPrice === null || !Number.isSafeInteger(proposedUnitPrice) || proposedUnitPrice < 250 || proposedUnitPrice % 250 !== 0)) {
-      Alert.alert("الأجر غير صحيح", "اكتب ميزانية صحيحة لا تقل عن 250 ديناراً وتكون من مضاعفات 250، أو اتركها فارغة إذا ما عندك ميزانية محددة.");
+    if (isLargeVehicle && customerPrice.trim() && (proposedPrice === null || !Number.isSafeInteger(proposedPrice) || proposedPrice < 250 || proposedPrice > 50000 || proposedPrice % 250 !== 0)) {
+      Alert.alert("السعر غير صحيح", "السعر المقترح يجب أن يكون من 250 إلى 50000 دينار ومن مضاعفات 250.");
+      return;
+    }
+    if (!isTaxi && pricingMode !== "negotiable" && (proposedUnitPrice === null || !Number.isSafeInteger(proposedUnitPrice) || proposedUnitPrice < 250 || proposedUnitPrice % 250 !== 0)) {
+      Alert.alert("الأجر غير صحيح", "اكتب أجراً صحيحاً لا يقل عن 250 ديناراً ويكون من مضاعفات 250.");
       return;
     }
     const hours = workHours.trim() ? Number(workHours) : null;
@@ -1330,9 +1294,7 @@ export default function NewRequest() {
             workers_count: extraWorkers + 1,
             service_urgency_enabled: urgencyEnabled,
             pricing_mode: pricingMode,
-            // Negotiable requests may still carry an optional customer budget.
-            // Providers use customer_price as the minimum starting point for their offers.
-            customer_price: proposedPrice,
+            customer_price: pricingMode === "negotiable" ? null : proposedPrice,
             work_hours: pricingMode === "hourly" ? hours : null,
             work_description: [workDescription.trim(), selectedService === "build" && brickQuantity.trim() ? "كمية الطابوق: " + brickQuantity.trim() : ""].filter(Boolean).join("\n") || null,
             notes: notes || null,
@@ -1398,46 +1360,38 @@ export default function NewRequest() {
     return (
       <View style={styles.taxiScreen}>
         <ActiveRequestConfirmModal request={activeRequestPreview} visible={activeRequestPromptVisible} choice={activeRequestChoice} busy={busy} onChoice={setActiveRequestChoice} onConfirm={() => void confirmActiveRequestChoice()} onClose={() => setActiveRequestPromptVisible(false)} />
-        {GOOGLE_MAPS_CONFIGURED ? (
-          <MapView
-            ref={mapRef}
-            style={StyleSheet.absoluteFillObject}
-            provider={PROVIDER_GOOGLE}
-            initialRegion={region}
-            onMapReady={handleMapReady}
-            testID="mamnoon-taxi-map"
-            enableTreasureMagnifier
-            mapPadding={{ top: 158, right: 0, bottom: taxiSheetHeight, left: 0 }}
-            onPanDrag={() => { userPannedMapRef.current = true; }}
-            onRegionChangeComplete={handleRegionChangeComplete}
-            showsUserLocation
-            showsMyLocationButton={false}
-            loadingEnabled
-          >
-            {mapMode === "destination" && pickupCoords && (
-              <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
-                <MapCenterPin color="#1687F8" />
-              </Marker>
-            )}
-            {mapMode === "pickup" && nearbyDrivers.map((driver) => (
-              <Marker
-                key={driver.pin_id}
-                coordinate={{ latitude: driver.lat, longitude: driver.lng }}
-                title="سيارة قريبة"
-                anchor={{ x: 0.5, y: 0.5 }}
-                flat
-                rotation={Number.isFinite(driver.heading) ? Number(driver.heading) : 0}
-              >
-                <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🚕</Text></View>
-              </Marker>
-            ))}
-          </MapView>
-        ) : (
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: palette.canvas, alignItems: "center", justifyContent: "center", padding: 24 }]}>
-            <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900", textAlign: "center" }}>الخريطة غير مفعّلة حالياً</Text>
-            <Text style={{ color: palette.muted, fontSize: 12, textAlign: "center", marginTop: 8, lineHeight: 20 }}>فعّل مفتاح Google Maps حتى تظهر الخريطة. تقدر حالياً تحدد موقعك عبر زر «موقعي» وتكمل بيانات الطلب.</Text>
-          </View>
-        )}
+        <MapView
+          ref={mapRef}
+          style={StyleSheet.absoluteFillObject}
+          provider={PROVIDER_GOOGLE}
+          initialRegion={region}
+          testID="mamnoon-taxi-map"
+          mapPadding={{ top: 158, right: 0, bottom: taxiSheetHeight, left: 0 }}
+          onPanDrag={() =
+          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+          onRegionChangeComplete={handleRegionChangeComplete}
+          showsUserLocation
+          showsMyLocationButton={false}
+          loadingEnabled
+        >
+          {mapMode === "destination" && pickupCoords && (
+            <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
+              <MapCenterPin color="#1687F8" />
+            </Marker>
+          )}
+          {mapMode === "pickup" && nearbyDrivers.map((driver) => (
+            <Marker
+              key={driver.pin_id}
+              coordinate={{ latitude: driver.lat, longitude: driver.lng }}
+              title="سيارة قريبة"
+              anchor={{ x: 0.5, y: 0.5 }}
+              flat
+              rotation={Number.isFinite(driver.heading) ? Number(driver.heading) : 0}
+            >
+              <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🚕</Text></View>
+            </Marker>
+          ))}
+        </MapView>
         {(
           <TouchableOpacity
             style={[styles.taxiLocateFloating, { bottom: taxiSheetHeight + 10 }]}
@@ -1677,25 +1631,16 @@ export default function NewRequest() {
 
                 {isLargeVehicle && (
                   <View style={styles.taxiLargeTypePanel}>
-                    <Text style={styles.taxiFieldLabel}>ميزانية الزبون (اختياري)</Text>
+                    {companyBranding.welcomeVisualUrl ? <ExpoImage source={{ uri: companyBranding.welcomeVisualUrl }} style={{ width: "100%", height: 72, marginBottom: 8 }} contentFit="contain" autoplay={companyBranding.welcomeVisualAnimated} /> : null}
+                    <Text style={styles.taxiFieldLabel}>السعر المقترح (اختياري)</Text>
                     <View style={styles.taxiBudgetRow}>
-                      {LARGE_VEHICLE_CUSTOMER_BUDGETS.map((amount) => (
-                        <TouchableOpacity key={amount} style={[styles.taxiBudgetChip, customerPrice === String(amount) && styles.taxiBudgetChipActive]} onPress={() => setCustomerPrice(customerPrice === String(amount) ? "" : String(amount))}>
+                      {[15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000].map((amount) => (
+                        <TouchableOpacity key={amount} style={[styles.taxiBudgetChip, customerPrice === String(amount) && styles.taxiBudgetChipActive]} onPress={() => setCustomerPrice(String(amount))}>
                           <Text style={[styles.taxiBudgetText, customerPrice === String(amount) && styles.taxiBudgetTextActive]}>{(amount / 1000).toLocaleString("en") + " ألف"}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
-                    <View style={{ borderWidth: 2, borderColor: "#16A34A", backgroundColor: "#F0FDF4", borderRadius: 14, padding: 10, marginTop: 8 }}>
-                      <Text style={{ color: "#166534", fontSize: 12, fontFamily: "Tajawal_900Black", fontWeight: "900", textAlign: "right", marginBottom: 6 }}>اكتب ميزانيتك أو اختَر اختصاراً</Text>
-                      <TextInput
-                        value={customerPrice}
-                        onChangeText={(value) => setCustomerPrice(value.replace(/[^0-9]/g, ""))}
-                        placeholder="اكتب المبلغ بالدينار"
-                        placeholderTextColor="#4B7A5A"
-                        keyboardType="numeric"
-                        style={{ minHeight: 48, borderWidth: 1, borderColor: "#16A34A", borderRadius: 10, backgroundColor: "#FFFFFF", color: "#14532D", paddingHorizontal: 12, textAlign: "center", fontSize: 20, fontFamily: "Tajawal_900Black", fontWeight: "900" }}
-                      />
-                    </View>
+                    <View style={styles.largeVehiclePriceHighlight}><Text style={styles.largeVehiclePriceLabel}>اكتب السعر المقترح حتى ينتبه له أصحاب السيارات</Text><TextInput style={styles.taxiSearchInputFull} value={customerPrice} onChangeText={(value) => setCustomerPrice(value.replace(/[^0-9]/g, ""))} placeholder="اكتب السعر بالدينار هنا" placeholderTextColor={palette.muted} keyboardType="numeric" /></View>
                     <Text style={styles.taxiHintText}>ماكو تسعير بالكيلومتر؛ أصحاب السيارات يرسلون عروضهم وتختار الأنسب.</Text>
                     <TouchableOpacity onPress={() => setUrgencyEnabled((value) => !value)} style={{ marginTop: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: urgencyEnabled ? palette.brand : palette.line, backgroundColor: urgencyEnabled ? palette.brandSoft : palette.surface, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                       <View style={{ flex: 1 }}>
@@ -1973,70 +1918,47 @@ export default function NewRequest() {
       )}
 
       <View style={[styles.mapContainer, { height: Math.min(window.width - 32, 340) }]}>
-        {GOOGLE_MAPS_CONFIGURED ? (
-          <>
-            {!serviceMapExpanded && (
-              <MapView
-                ref={mapRef}
-                style={styles.map}
-                enableTreasureMagnifier
-                provider={PROVIDER_GOOGLE}
-                initialRegion={region}
-            onMapReady={handleMapReady}
-                onPanDrag={() => { userPannedMapRef.current = true; }}
-                onRegionChangeComplete={handleRegionChangeComplete}
-                showsUserLocation
-                showsMyLocationButton={false}
-                loadingEnabled
+        {!serviceMapExpanded && (
+          <MapView
+            ref={mapRef}
+            style={styles.map}
+            provider={PROVIDER_GOOGLE}
+            initialRegion={region}
+            onPanDrag={() =
+          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+            onRegionChangeComplete={handleRegionChangeComplete}
+            showsUserLocation
+            showsMyLocationButton={false}
+            loadingEnabled
+          >
+            {nearbyWorkers.map((worker) => (
+              <Marker
+                key={worker.pin_id}
+                coordinate={{ latitude: worker.lat, longitude: worker.lng }}
+                title="فني قريب"
+                anchor={{ x: 0.5, y: 0.5 }}
+                flat
+                rotation={Number.isFinite(worker.heading) ? Number(worker.heading) : 0}
               >
-                {nearbyWorkers.map((worker) => (
-                  <Marker
-                    key={worker.pin_id}
-                    coordinate={{ latitude: worker.lat, longitude: worker.lng }}
-                    title="فني قريب"
-                    anchor={{ x: 0.5, y: 0.5 }}
-                    flat
-                    rotation={Number.isFinite(worker.heading) ? Number(worker.heading) : 0}
-                  >
-                    <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🔧</Text></View>
-                  </Marker>
-                ))}
-              </MapView>
-            )}
-            <View pointerEvents="none" style={styles.mapCenterPin}><MapCenterPin /></View>
-            <Text style={styles.mapHint}>
-              {mapMode === "pickup"
-                ? "حرّك الخريطة حتى تصبح النقطة تحت الدبوس"
-                : "حرّك الخريطة حتى تصبح الوجهة تحت الدبوس"}
-            </Text>
-            {!isTaxi && (
-              <TouchableOpacity
-                onPress={locateMe}
-                disabled={locationLoading}
-                style={styles.mapLocateButton}
-                accessibilityRole="button"
-                accessibilityLabel="تحديد موقعي الحالي على الخريطة"
-              >
-                {locationLoading
-                  ? <ActivityIndicator color={palette.brand} size="small" />
-                  : <Text style={styles.mapLocateButtonText}>◎ موقعي</Text>}
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              onPress={() => setServiceMapExpanded(true)}
-              style={styles.mapExpandButton}
-              accessibilityRole="button"
-              accessibilityLabel="تكبير الخريطة"
-            >
-              <Text style={styles.mapExpandButtonText}>⛶ تكبير</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <View style={[styles.map, { alignItems: "center", justifyContent: "center", padding: 24 }]}>
-            <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "center" }}>الخريطة غير مفعّلة حالياً</Text>
-            <Text style={{ color: palette.muted, fontSize: 12, textAlign: "center", marginTop: 8, lineHeight: 20 }}>تقدر تكمل تفاصيل الطلب، وسيتم تفعيل تحديد الموقع على الخريطة بعد إعداد مفتاح Google Maps.</Text>
-          </View>
+                <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🔧</Text></View>
+              </Marker>
+            ))}
+          </MapView>
         )}
+        <View pointerEvents="none" style={styles.mapCenterPin}><MapCenterPin /></View>
+        <Text style={styles.mapHint}>
+          {mapMode === "pickup"
+            ? "حرّك الخريطة حتى تصبح النقطة تحت الدبوس"
+            : "حرّك الخريطة حتى تصبح الوجهة تحت الدبوس"}
+        </Text>
+        <TouchableOpacity
+          onPress={() => setServiceMapExpanded(true)}
+          style={styles.mapExpandButton}
+          accessibilityRole="button"
+          accessibilityLabel="تكبير الخريطة"
+        >
+          <Text style={styles.mapExpandButtonText}>⛶ تكبير</Text>
+        </TouchableOpacity>
       </View>
 
       <Modal
@@ -2046,39 +1968,31 @@ export default function NewRequest() {
         onRequestClose={() => setServiceMapExpanded(false)}
       >
         <View style={styles.expandedMapScreen}>
-          {GOOGLE_MAPS_CONFIGURED ? (
-            <MapView
-              ref={mapRef}
-              style={StyleSheet.absoluteFillObject}
-              enableTreasureMagnifier
-              provider={PROVIDER_GOOGLE}
-              initialRegion={region}
-            onMapReady={handleMapReady}
-              onPanDrag={() => { userPannedMapRef.current = true; }}
-              onRegionChangeComplete={handleRegionChangeComplete}
-              showsUserLocation
-              showsMyLocationButton={false}
-              loadingEnabled
-            >
-              {nearbyWorkers.map((worker) => (
-                <Marker
-                  key={worker.pin_id}
-                  coordinate={{ latitude: worker.lat, longitude: worker.lng }}
-                  title="فني قريب"
-                  anchor={{ x: 0.5, y: 0.5 }}
-                  flat
-                  rotation={Number.isFinite(worker.heading) ? Number(worker.heading) : 0}
-                >
-                  <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🔧</Text></View>
-                </Marker>
-              ))}
-            </MapView>
-          ) : (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-              <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "center" }}>الخريطة غير مفعّلة حالياً</Text>
-              <Text style={{ color: palette.muted, fontSize: 12, textAlign: "center", marginTop: 8 }}>أغلق هذه النافذة وأكمل الطلب، وسيتم تفعيل الخريطة بعد إعداد المفتاح.</Text>
-            </View>
-          )}
+          <MapView
+            ref={mapRef}
+            style={StyleSheet.absoluteFillObject}
+            provider={PROVIDER_GOOGLE}
+            initialRegion={region}
+            onPanDrag={() =
+          enableTreasureMagnifier> { userPannedMapRef.current = true; }}
+            onRegionChangeComplete={handleRegionChangeComplete}
+            showsUserLocation
+            showsMyLocationButton={false}
+            loadingEnabled
+          >
+            {nearbyWorkers.map((worker) => (
+              <Marker
+                key={worker.pin_id}
+                coordinate={{ latitude: worker.lat, longitude: worker.lng }}
+                title="فني قريب"
+                anchor={{ x: 0.5, y: 0.5 }}
+                flat
+                rotation={Number.isFinite(worker.heading) ? Number(worker.heading) : 0}
+              >
+                <View style={styles.taxiNearbyMarker}><Text style={styles.taxiNearbyMarkerText}>🔧</Text></View>
+              </Marker>
+            ))}
+          </MapView>
           <View pointerEvents="none" style={styles.mapCenterPin}><MapCenterPin /></View>
           <View style={styles.expandedMapSearchWrap}>
             <View style={styles.expandedMapSearchRow}>
@@ -2311,34 +2225,11 @@ export default function NewRequest() {
               </TouchableOpacity>
             ))}
           </View>
-          {pricingMode === "negotiable" ? (
-            <View style={{ marginTop: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: palette.gold, backgroundColor: palette.goldSoft }}>
-              <Text style={styles.label}>ميزانيتك المقترحة (اختياري)</Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 8 }}>
-                {LARGE_VEHICLE_CUSTOMER_BUDGETS.map((amount) => (
-                  <TouchableOpacity key={amount} onPress={() => setCustomerPrice(customerPrice === String(amount) ? "" : String(amount))} style={{ paddingHorizontal: 13, paddingVertical: 10, borderRadius: 12, backgroundColor: customerPrice === String(amount) ? palette.brand : palette.surface, borderWidth: 1, borderColor: customerPrice === String(amount) ? palette.gold : palette.line }}>
-                    <Text style={{ color: customerPrice === String(amount) ? palette.white : palette.ink, fontSize: 12, fontWeight: "900" }}>{(amount / 1000).toLocaleString("ar-IQ")} ألف</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TextInput
-                style={[styles.input, { borderColor: "#0EA5A8", backgroundColor: "#F4FBFB" }]}
-                value={customerPrice}
-                onChangeText={(value) => setCustomerPrice(value.replace(/[^0-9]/g, ""))}
-                placeholder="اكتب ميزانيتك بالدينار أو اتركها فارغة"
-                placeholderTextColor="#94a3b8"
-                keyboardType="numeric"
-              />
-              <Text style={{ color: palette.muted, textAlign: "right", fontSize: 10, marginTop: 5 }}>إذا تحدد ميزانية، يبدأ عرض الفني منها وما يگدر ينزل عنها. وإذا تتركها فارغة، تبقى الأجرة مفتوحة للتفاوض.</Text>
-              {Number(customerPrice) > 0 && (
-                <Text style={{ color: palette.brand, textAlign: "right", fontSize: 18, fontWeight: "900", marginTop: 8 }}>ميزانيتك الإجمالية: {serviceTotalPrice.toLocaleString("ar-IQ")} د.ع</Text>
-              )}
-            </View>
-          ) : (
+          {pricingMode !== "negotiable" && (
             <>
               <Text style={styles.label}>{pricingMode === "hourly" ? "الأجر لكل ساعة لكل فني" : "الأجر لكل فني بالدينار"}</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 8 }}>
-                {LARGE_VEHICLE_CUSTOMER_BUDGETS.map((amount) => (
+                {[15000, 25000, 30000, 50000].map((amount) => (
                   <TouchableOpacity key={amount} onPress={() => setCustomerPrice(String(amount))} style={{ paddingHorizontal: 13, paddingVertical: 10, borderRadius: 12, backgroundColor: customerPrice === String(amount) ? palette.brand : palette.surface, borderWidth: 1, borderColor: customerPrice === String(amount) ? palette.gold : palette.line }}>
                     <Text style={{ color: customerPrice === String(amount) ? palette.white : palette.ink, fontSize: 12, fontWeight: "900" }}>{(amount / 1000).toLocaleString("ar-IQ")} ألف</Text>
                   </TouchableOpacity>
@@ -2481,21 +2372,13 @@ export default function NewRequest() {
       )}
       {routeKm !== null && isTaxi && !isLargeVehicle && (
         <View style={styles.priceBox}>
+          {companyBranding.welcomeVisualUrl ? <ExpoImage source={{ uri: companyBranding.welcomeVisualUrl }} style={{ width: "100%", height: 72, marginBottom: 8 }} contentFit="contain" autoplay={companyBranding.welcomeVisualAnimated} /> : null}
           <Text style={styles.priceLabel}>{ui.actualDistance}</Text>
           <Text style={styles.priceValue}>{routeKm.toFixed(2)} كم</Text>
           <Text style={[styles.priceLabel, { marginTop: 12 }]}>{ui.estimatedPrice}</Text>
           <Text style={styles.priceValue}>{estimatedTaxiFare?.toLocaleString("ar-IQ") ?? "—"} د.ع</Text>
           <Text style={styles.priceNote}>الوقت التقريبي: {Math.max(1, Math.round(routeDurationMin ?? 1))} دقيقة. يُعاد تأكيد المسافة والسعر من الخادم عند إرسال الطلب.</Text>
         </View>
-      )}
-      {!isTaxi && (
-        <TouchableOpacity
-          onPress={() => void confirmServicePickup()}
-          disabled={!pickupCoords || locationLoading || busy}
-          style={{ marginTop: 10, marginBottom: 8, paddingVertical: 15, paddingHorizontal: 16, borderRadius: 15, alignItems: "center", backgroundColor: pickupConfirmed ? "#E8F7EF" : palette.brand, borderWidth: 1, borderColor: pickupConfirmed ? "#1C9B61" : palette.brand, opacity: !pickupCoords || locationLoading ? 0.55 : 1 }}
-        >
-          <Text style={{ color: pickupConfirmed ? "#16784A" : palette.white, fontSize: 14, fontWeight: "900" }}>{pickupConfirmed ? "✓ " + ui.pickupConfirmed : ui.confirmPickup}</Text>
-        </TouchableOpacity>
       )}
       <View style={{ height: 24 }} />
       <View style={{ borderWidth: 2, borderColor: "#38BDF8", borderRadius: 18, padding: 3, backgroundColor: "#E8F7F7", elevation: 4 }}><Button title={ui.sendRequest} onPress={() => void submit()} loading={busy} /></View>
@@ -2632,8 +2515,6 @@ const styles = StyleSheet.create({
   mapContainer: { width: "100%", alignSelf: "center", borderRadius: 22, overflow: "hidden", marginTop: 8, marginHorizontal: 0, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface, elevation: 3 },
   mapExpandButton: { position: "absolute", top: 12, right: 12, minHeight: 38, paddingHorizontal: 13, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.96)", borderWidth: 1, borderColor: palette.gold, alignItems: "center", justifyContent: "center", elevation: 5 },
   mapExpandButtonText: { color: palette.brand, fontSize: 12, fontWeight: "900" },
-  mapLocateButton: { position: "absolute", right: 12, bottom: 48, minHeight: 42, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.gold, justifyContent: "center", alignItems: "center", elevation: 7, zIndex: 10 },
-  mapLocateButtonText: { color: palette.brand, fontWeight: "900", fontSize: 12 },
   expandedMapScreen: { flex: 1, backgroundColor: "#e5edf5" },
   expandedMapSearchWrap: { position: "absolute", top: 52, left: 14, right: 14, zIndex: 20 },
   expandedMapSearchRow: { minHeight: 52, borderRadius: 16, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.gold, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, elevation: 8 },
