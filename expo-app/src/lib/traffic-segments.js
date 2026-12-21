@@ -14,7 +14,7 @@ export function parseTrafficSegments(segments, routePointsLength) {
       !Number.isInteger(endIndex) ||
       startIndex < 0 ||
       endIndex <= startIndex ||
-      endIndex >= routePointsLength
+      endIndex > routePointsLength
     ) {
       return [];
     }
