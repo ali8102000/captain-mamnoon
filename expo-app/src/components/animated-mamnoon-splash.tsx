@@ -77,7 +77,7 @@ export function AnimatedMamnoonSplash() {
             pointerEvents="none"
             style={[
               styles.pen,
-              { opacity: penOpacity, transform: [{ translateX: Animated.multiply(penOffset, 1) }, { rotate: "38deg" }] },
+              { opacity: penOpacity, transform: [{ translateX: penOffset }, { rotate: "38deg" }] },
             ]}
           >
             <View style={styles.penBody} />
