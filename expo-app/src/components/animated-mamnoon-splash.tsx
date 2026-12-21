@@ -1,99 +1,195 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing, Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 
-type AnimatedMamnoonSplashProps = {
-  logoSource: ImageSourcePropType;
-  backgroundColor?: string;
-};
-
-export function AnimatedMamnoonSplash({
-  logoSource,
-  backgroundColor = "#0800FF",
-}: AnimatedMamnoonSplashProps) {
-  const dots = useRef([
-    { x: new Animated.Value(-34), y: new Animated.Value(0), opacity: new Animated.Value(1) },
-    { x: new Animated.Value(0), y: new Animated.Value(-22), opacity: new Animated.Value(1) },
-    { x: new Animated.Value(34), y: new Animated.Value(0), opacity: new Animated.Value(1) },
-  ]).current;
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.72)).current;
-  const glowOpacity = useRef(new Animated.Value(0.35)).current;
+export function AnimatedMamnoonSplash() {
+  const revealWidth = useRef(new Animated.Value(0)).current;
+  const penOffset = useRef(new Animated.Value(0)).current;
+  const underlineWidth = useRef(new Animated.Value(0)).current;
+  const penOpacity = useRef(new Animated.Value(1)).current;
+  const glowOpacity = useRef(new Animated.Value(0.25)).current;
 
   useEffect(() => {
-    const converge = dots.map((dot) => Animated.parallel([
-      Animated.timing(dot.x, { toValue: 0, duration: 620, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(dot.y, { toValue: 0, duration: 620, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-    ]));
-    const revealLogo = Animated.parallel([
-      ...dots.map((dot) => Animated.timing(dot.opacity, { toValue: 0, duration: 260, useNativeDriver: true })),
+    const writing = Animated.parallel([
+      Animated.timing(revealWidth, {
+        toValue: 258,
+        duration: 1850,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: false,
+      }),
+      Animated.timing(penOffset, {
+        toValue: -258,
+        duration: 1850,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: true,
+      }),
       Animated.sequence([
-        Animated.delay(180),
-        Animated.parallel([
-          Animated.timing(logoOpacity, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-          Animated.spring(logoScale, { toValue: 1, speed: 13, bounciness: 5, useNativeDriver: true }),
-        ]),
+        Animated.delay(520),
+        Animated.timing(underlineWidth, {
+          toValue: 232,
+          duration: 1050,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: false,
+        }),
       ]),
     ]);
-    const breathing = Animated.loop(Animated.sequence([
-      Animated.timing(glowOpacity, { toValue: 0.72, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(glowOpacity, { toValue: 0.35, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    const startup = Animated.sequence([
-      Animated.parallel(converge),
-      revealLogo,
-      Animated.delay(120),
+    const finish = Animated.sequence([
+      Animated.delay(1850),
+      Animated.timing(penOpacity, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
     ]);
-    startup.start(({ finished }) => {
-      if (finished) breathing.start();
-    });
+    const glow = Animated.loop(Animated.sequence([
+      Animated.timing(glowOpacity, { toValue: 0.75, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(glowOpacity, { toValue: 0.25, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    ]));
+
+    writing.start();
+    finish.start();
+    glow.start();
+
     return () => {
-      startup.stop();
-      breathing.stop();
-      [...dots.map((dot) => dot.x), ...dots.map((dot) => dot.y), ...dots.map((dot) => dot.opacity), logoOpacity, logoScale, glowOpacity]
-        .forEach((value) => value.stopAnimation());
+      writing.stop();
+      finish.stop();
+      glow.stop();
+      [revealWidth, penOffset, underlineWidth, penOpacity, glowOpacity].forEach((value) => value.stopAnimation());
     };
-  }, [dots, glowOpacity, logoOpacity, logoScale]);
+  }, [glowOpacity, penOffset, penOpacity, revealWidth, underlineWidth]);
 
   return (
-    <View style={[styles.root, { backgroundColor }]}>
+    <View style={styles.root}>
       <View style={styles.brandStage}>
-        <Animated.View pointerEvents="none" style={[styles.glow, { opacity: glowOpacity }]} />
-        <Animated.Image
-          source={logoSource}
-          resizeMode="contain"
-          accessibilityLabel="شعار ممنون"
-          style={[styles.logo, { opacity: logoOpacity, transform: [{ scale: logoScale }] }]}
-        />
-        {dots.map((dot, index) => (
+        <Animated.View pointerEvents="none" style={[styles.halo, { opacity: glowOpacity }]} />
+        <View style={styles.wordCanvas}>
+          <Animated.View style={[styles.revealWindow, { width: revealWidth }]}>
+            <Text
+              accessible
+              accessibilityLabel="ممنون"
+              style={styles.brandName}
+              numberOfLines={1}
+            >
+              ممنون
+            </Text>
+          </Animated.View>
           <Animated.View
-            key={index}
+            pointerEvents="none"
             style={[
-              styles.dot,
-              {
-                opacity: dot.opacity,
-                transform: [{ translateX: dot.x }, { translateY: dot.y }],
-              },
+              styles.pen,
+              { opacity: penOpacity, transform: [{ translateX: Animated.multiply(penOffset, 1) }, { rotate: "38deg" }] },
             ]}
-          />
-        ))}
+          >
+            <View style={styles.penBody} />
+            <View style={styles.penBand} />
+            <View style={styles.penNib} />
+          </Animated.View>
+          <Animated.View style={[styles.goldStroke, { width: underlineWidth }]} />
+        </View>
       </View>
-      <Text style={styles.brandName}>ممنون</Text>
-      <Text style={styles.brandLatin}>MAMNOON</Text>
       <View style={styles.loadingTrack}>
-        <Animated.View style={[styles.loadingGlow, { opacity: glowOpacity }]} />
+        <View style={styles.loadingLine} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  brandStage: { width: 190, height: 190, alignItems: "center", justifyContent: "center" },
-  glow: { position: "absolute", width: 150, height: 150, borderRadius: 75, backgroundColor: "#00E58A" },
-  logo: { width: 164, height: 164, position: "absolute" },
-  dot: { position: "absolute", width: 13, height: 13, borderRadius: 7, backgroundColor: "#FFFFFF", shadowColor: "#FFFFFF", shadowOpacity: 0.9, shadowRadius: 12, elevation: 8 },
-  brandName: { color: "#FFFFFF", fontSize: 30, fontWeight: "900", marginTop: 14, letterSpacing: 0.2 },
-  brandLatin: { color: "rgba(255,255,255,0.88)", fontSize: 13, fontWeight: "800", letterSpacing: 4, marginTop: 3 },
-  loadingTrack: { width: 74, height: 3, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)", marginTop: 38, overflow: "hidden" },
-  loadingGlow: { width: 74, height: 3, borderRadius: 2, backgroundColor: "#FFFFFF" },
+  root: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    backgroundColor: "#0800FF",
+  },
+  brandStage: { width: "100%", alignItems: "center", justifyContent: "center" },
+  halo: {
+    position: "absolute",
+    width: 260,
+    height: 130,
+    borderRadius: 100,
+    backgroundColor: "#D4AF37",
+    shadowColor: "#FFD76A",
+    shadowOpacity: 0.8,
+    shadowRadius: 34,
+  },
+  wordCanvas: { width: 270, height: 126, justifyContent: "center", position: "relative" },
+  revealWindow: {
+    position: "absolute",
+    right: 0,
+    top: 5,
+    height: 88,
+    overflow: "hidden",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  brandName: {
+    width: 270,
+    color: "#FFFFFF",
+    fontFamily: "Tajawal_900Black",
+    fontSize: 76,
+    lineHeight: 92,
+    fontWeight: "900",
+    textAlign: "right",
+    includeFontPadding: false,
+    textShadowColor: "rgba(255,255,255,0.35)",
+    textShadowRadius: 12,
+  },
+  pen: {
+    position: "absolute",
+    zIndex: 3,
+    right: -8,
+    top: 2,
+    width: 18,
+    height: 66,
+    alignItems: "center",
+  },
+  penBody: {
+    width: 10,
+    height: 43,
+    borderRadius: 5,
+    backgroundColor: "#101827",
+    borderWidth: 1,
+    borderColor: "#E8C45A",
+  },
+  penBand: {
+    position: "absolute",
+    top: 10,
+    width: 13,
+    height: 4,
+    backgroundColor: "#F3C64E",
+    borderRadius: 2,
+  },
+  penNib: {
+    width: 0,
+    height: 0,
+    marginTop: -1,
+    borderLeftWidth: 7,
+    borderRightWidth: 7,
+    borderTopWidth: 20,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderTopColor: "#E7B83D",
+  },
+  goldStroke: {
+    position: "absolute",
+    right: 15,
+    top: 101,
+    height: 4,
+    borderRadius: 3,
+    backgroundColor: "#F6C84B",
+    shadowColor: "#FFD76A",
+    shadowOpacity: 0.9,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  loadingTrack: {
+    width: 160,
+    height: 4,
+    borderRadius: 3,
+    marginTop: 44,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    overflow: "hidden",
+  },
+  loadingLine: { width: "100%", height: 4, borderRadius: 3, backgroundColor: "#FFFFFF" },
 });
