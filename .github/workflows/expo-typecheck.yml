@@ -43,5 +43,7 @@ jobs:
         run: yarn test:live-road-routing
       - name: Run animated splash regression checks
         run: yarn test:animated-splash
+      - name: Provider home Android safe-area regression checks
+        run: node scripts/check-provider-home-safe-area.mjs
       - name: TypeScript validation
         run: yarn tsc --noEmit
