@@ -1409,7 +1409,7 @@ export default function RequestDetail() {
   function openTripChangePicker(kind: "destination" | "second_destination") {
     if (!request) return;
     setTripChangePickerKind(kind);
-    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : request.type === "service" ? "موقع عمل إضافي" : "محطة إضافية");
+    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : request.type === "service" ? "موقع عمل إضافي" : request.vehicle_category === "large" ? "نقطة تحميل أو تنزيل إضافية" : "محطة إضافية");
     const lat = Number(request.dest_lat ?? request.pickup_lat);
     const lng = Number(request.dest_lng ?? request.pickup_lng);
     setTripChangePickedPoint(Number.isFinite(lat) && Number.isFinite(lng) ? { latitude: lat, longitude: lng } : null);
@@ -2944,6 +2944,20 @@ export default function RequestDetail() {
               ) : (
                 <>
                   <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "900", textAlign: "right" }}>{request.vehicle_category === "large" ? "خيارات التحميل والتنزيل" : "خيارات الرحلة"}</Text>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); openTripChangePicker("destination"); }} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
+                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                      <Text style={{ color: palette.muted, fontSize: 23 }}>📍</Text>
+                      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: "800" }}>تغيير الوجهة</Text>
+                    </View>
+                    <Text style={{ color: palette.muted, fontSize: 22 }}>‹</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); openTripChangePicker("second_destination"); }} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
+                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                      <Text style={{ color: palette.muted, fontSize: 23 }}>➕</Text>
+                      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: "800" }}>{request.vehicle_category === "large" ? "إضافة نقطة تحميل أو تنزيل" : "الوجهة الثانية"}</Text>
+                    </View>
+                    <Text style={{ color: palette.muted, fontSize: 22 }}>‹</Text>
+                  </TouchableOpacity>
                   {request.vehicle_category !== "large" && (
                     <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: tripOptionsDraftRoundTrip }} onPress={() => setTripOptionsDraftRoundTrip((value) => !value)} style={{ minHeight: 72, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 12 }}>
                       <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
