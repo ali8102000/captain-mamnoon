@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const map = readFileSync(new URL("../src/components/mamnoon-map.tsx", import.meta.url), "utf8");
 const screen = readFileSync(new URL("../app/request/[id].tsx", import.meta.url), "utf8");
+const chatScreen = readFileSync(new URL("../app/request/chat/[id].tsx", import.meta.url), "utf8");
 const gpsFilter = readFileSync(new URL("../src/lib/live-location-filter.ts", import.meta.url), "utf8");
 const proxy = readFileSync(new URL("../../supabase/functions/maps-proxy/index.ts", import.meta.url), "utf8");
 
@@ -59,4 +60,7 @@ assert.match(screen, /usta-technician-3d\.png/, "field-service tracking must use
 assert.match(screen, /vehicle_category === "large"/, "large-vehicle marker selection must use the real request category");
 assert.doesNotMatch(screen, /ستوتة|stutah/i, "live tracking must not expose a stutah vehicle category");
 
+assert.match(screen, /unreadMessageCount/, "live tracking chat action must display unread message count");
+assert.match(screen, /read_at/, "tracking screen must refresh unread counts when messages are marked read");
+assert.match(chatScreen, /update\(\{ read_at: readAt \}\)/, "opening the chat must mark incoming messages read under receiver RLS");
 console.log("Live tracking map regression checks passed.");
