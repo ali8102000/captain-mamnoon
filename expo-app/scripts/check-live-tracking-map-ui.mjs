@@ -25,6 +25,10 @@ assert.match(map, /onPress\?: \(coordinate: MamnoonCoordinate\) => void/, "map m
 assert.match(screen, /enableTreasureMagnifier=\{false\}/, "provider apps must never overlay treasure artwork on geographic tracking maps");
 assert.match(screen, /submitTripChangeProposal/, "tracking UI must submit trip change proposals through the client helper");
 assert.match(screen, /trip_change_proposals/, "tracking UI must subscribe to trip change proposals");
+assert.match(screen, /requested_by,target_user,change_type,payload,status,response_reason,expires_at/,
+  "tracking UI proposal query must match the canonical shared Supabase schema");
+assert.match(screen, /submitTripChange\("second_destination",\s*\{\s*extra_stops:/,
+  "approved taxi and Usta work-site additions must use the shared second_destination contract");
 assert.match(screen, /تغيير الوجهة/, "tracking sheet must expose destination changes");
 assert.match(screen, /إضافة محطة/, "taxi and large transport tracking must expose extra stops");
 assert.match(screen, /تمديد مدة العمل/, "Usta tracking must expose work duration extensions");
