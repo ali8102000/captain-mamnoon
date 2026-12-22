@@ -79,6 +79,10 @@ BEGIN
     RAISE EXCEPTION 'trip_change_request_unavailable';
   END IF;
 
+  UPDATE public.trip_change_proposals
+  SET status = 'expired'
+  WHERE request_id = _request_id AND status = 'pending' AND expires_at <= now();
+
   IF auth.uid() = v_request.customer_id THEN
     v_target := v_request.provider_id;
   ELSIF auth.uid() = v_request.provider_id THEN
@@ -147,8 +151,9 @@ BEGIN
          OR (_payload ? 'trip_type' AND _payload->>'trip_type' NOT IN ('one_way','round_trip','second_trip','stop'))
          OR (_payload ? 'extra_minutes' AND (
            jsonb_typeof(_payload->'extra_minutes') <> 'number'
-           OR (_payload->>'extra_minutes')::integer NOT BETWEEN 0 AND 120
-           OR mod((_payload->>'extra_minutes')::integer,5) <> 0
+           OR (_payload->>'extra_minutes')::numeric <> trunc((_payload->>'extra_minutes')::numeric)
+           OR (_payload->>'extra_minutes')::numeric NOT BETWEEN 0 AND 120
+           OR mod((_payload->>'extra_minutes')::numeric,5) <> 0
          )) THEN RAISE EXCEPTION 'invalid_trip_options'; END IF;
     END IF;
   ELSE
