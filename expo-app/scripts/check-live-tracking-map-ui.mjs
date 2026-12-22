@@ -45,6 +45,8 @@ assert.match(proxy, /intermediates:intermediates\.map/, "Google Routes must rece
 assert.match(screen, /tripOptionsVisible/, "trip options must use an interactive bottom-sheet modal, not nested alerts");
 assert.match(screen, /isCustomer \|\| request\.provider_id === user\?\.id/, "only the customer and assigned primary provider may submit trip changes");
 assert.match(screen, /ذهاب فقط/, "trip options must allow returning to one-way travel");
+assert.match(screen, /الأجرة الحالية/, "trip options must show the current agreed fare");
+assert.match(screen, /الأجرة الجديدة تُحسب/, "trip options must explain when the recalculated fare becomes authoritative");
 assert.match(screen, /مدة التوقف/, "trip options must expose stop duration choices");
 assert.match(screen, /إضافة موقع عمل ثانٍ/, "Usta must be able to propose a second work site");
 assert.match(screen, /عرض النقل المتفق عليه ثابتاً/, "large-vehicle route changes must disclose that the negotiated offer is unchanged");
