@@ -1878,7 +1878,7 @@ export default function RequestDetail() {
             ref={acceptedMapRef}
             key={`${request.id}:${request.status}`}
             style={styles.fullScreenTrackingMap}
-            enableTreasureMagnifier
+            enableTreasureMagnifier={searchingMapMode}
             initialRegion={{
               latitude: mapRouteOrigin && mapRouteTarget
                 ? (mapRouteOrigin.latitude + mapRouteTarget.latitude) / 2
