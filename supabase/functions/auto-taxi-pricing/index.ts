@@ -209,10 +209,17 @@ async function finalizeApprovedTripChange(user:any,admin:any,proposalId:string):
   }
   const payload=proposal.payload??{};
   if(request.type==="service") {
-    const addedHours=Number(payload.extra_work_hours);
-    if(!Number.isFinite(addedHours)||addedHours<0.5||addedHours>8||Math.round(addedHours*2)!==addedHours*2||
-       Object.keys(payload).some((key)=>key!=="extra_work_hours")) {
-      return json({error:"طلب تمديد مدة العمل غير صالح.",code:"INVALID_WORK_HOURS_CHANGE"},400);
+    const hasWorkHours=Object.prototype.hasOwnProperty.call(payload,"extra_work_hours");
+    const hasExtraSites=Object.prototype.hasOwnProperty.call(payload,"extra_stops");
+    const addedHours=hasWorkHours?Number(payload.extra_work_hours):0;
+    const stops=hasExtraSites?payload.extra_stops:[];
+    if((!hasWorkHours&&!hasExtraSites)||
+       Object.keys(payload).some((key)=>key!=="extra_work_hours"&&key!=="extra_stops")||
+       (hasWorkHours&&(!Number.isFinite(addedHours)||addedHours<0.5||addedHours>8||Math.round(addedHours*2)!==addedHours*2))||
+       (hasExtraSites&&(!Array.isArray(stops)||stops.length<1||stops.length>3||
+         stops.some((stop:any)=>typeof stop?.label!=="string"||!stop.label.trim()||stop.label.length>300||
+           !validPoint({lat:Number(stop.lat),lng:Number(stop.lng)}))))) {
+      return json({error:"طلب موقع العمل أو تمديد المدة غير صالح.",code:"INVALID_SERVICE_CHANGE"},400);
     }
     const {data:applied,error:applyError}=await admin.rpc("finalize_trip_change_proposal",{
       _proposal_id:proposalId,
@@ -223,11 +230,12 @@ async function finalizeApprovedTripChange(user:any,admin:any,proposalId:string):
       _is_intercity:null
     });
     if(applyError||applied!==true) {
-      console.error("[auto-taxi-pricing] service work-hours finalization failed",applyError?.code||"unknown");
-      return json({error:"تعذّر اعتماد تمديد مدة العمل.",code:"WORK_HOURS_FINALIZE_FAILED"},409);
+      console.error("[auto-taxi-pricing] service change finalization failed",applyError?.code||"unknown");
+      return json({error:"تعذّر اعتماد تعديل موقع العمل أو مدته.",code:"SERVICE_CHANGE_FINALIZE_FAILED"},409);
     }
-    return json({success:true,proposalId,requestId:request.id,workHoursAdded:addedHours,
-      workHoursTotal:Number(request.work_hours??0)+addedHours});
+    return json({success:true,proposalId,requestId:request.id,
+      ...(hasWorkHours?{workHoursAdded:addedHours,workHoursTotal:Number(request.work_hours??0)+addedHours}:{}),
+      ...(hasExtraSites?{extraSitesCount:stops.length}:{})});
   }
   if(request.type!=="taxi") return json({error:"نوع الطلب لا يدعم تعديل الرحلة.",code:"UNSUPPORTED_TRIP_CHANGE_TYPE"},400);
   const from={lat:Number(request.pickup_lat),lng:Number(request.pickup_lng)};
