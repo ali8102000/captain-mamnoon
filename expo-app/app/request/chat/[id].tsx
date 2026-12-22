@@ -26,6 +26,7 @@ type ChatMessage = {
   sender_id: string;
   content: string;
   created_at: string;
+  read_at?: string | null;
 };
 
 const QUICK_REPLIES_CUSTOMER = ["وصلت!", "كم دقيقة؟", "أين أنت؟", "شكراً جزيلاً", "هل أنت قريب؟"];
@@ -52,13 +53,33 @@ export default function RequestChatScreen() {
   useEffect(() => { void loadNotificationSoundPreference().then(setSoundEnabled); }, []);
 
   const loadMessages = useCallback(async (currentChatId: string) => {
+    if (!user?.id) return;
     const { data, error } = await supabase
       .from("messages")
-      .select("id, chat_id, sender_id, content, created_at")
+      .select("id, chat_id, sender_id, content, created_at, read_at")
       .eq("chat_id", currentChatId)
       .order("created_at", { ascending: true });
-    if (!error) setMessages((data ?? []) as ChatMessage[]);
-  }, []);
+    if (error) return;
+
+    const hasUnreadIncoming = (data ?? []).some((message) => message.sender_id !== user.id && !message.read_at);
+    let markedReadAt: string | null = null;
+    if (hasUnreadIncoming) {
+      const readAt = new Date().toISOString();
+      const { error: readError } = await supabase
+        .from("messages")
+        .update({ read_at: readAt })
+        .eq("chat_id", currentChatId)
+        .neq("sender_id", user.id)
+        .is("read_at", null);
+      if (!readError) markedReadAt = readAt;
+      else console.warn("[chat] could not mark incoming messages read:", readError.message);
+    }
+
+    setMessages((data ?? []).map((message) => ({
+      ...message,
+      read_at: message.read_at ?? (markedReadAt && message.sender_id !== user.id ? markedReadAt : null),
+    })) as ChatMessage[]);
+  }, [user?.id]);
 
   useEffect(() => {
     let active = true;
