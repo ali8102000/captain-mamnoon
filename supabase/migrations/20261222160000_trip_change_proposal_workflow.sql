@@ -5,7 +5,7 @@ ALTER TABLE public.service_requests
 
 ALTER TABLE public.service_requests
   ADD CONSTRAINT service_requests_extra_stops_array_check
-  CHECK (jsonb_typeof(extra_stops) = 'array' AND jsonb_array_length(extra_stops) <= 3);
+  CHECK (CASE WHEN jsonb_typeof(extra_stops) = 'array' THEN jsonb_array_length(extra_stops) <= 3 ELSE false END);
 
 CREATE TABLE IF NOT EXISTS public.trip_change_proposals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -90,7 +90,7 @@ BEGIN
   SELECT array_agg(key) INTO v_keys FROM jsonb_object_keys(_payload) AS key;
   IF v_request.type::text = 'service' THEN
     IF _change_type <> 'trip_options'
-       OR (v_keys - ARRAY['extra_work_hours','extra_stops']) <> ARRAY[]::text[] THEN
+       OR NOT (v_keys <@ ARRAY['extra_work_hours','extra_stops']::text[]) THEN
       RAISE EXCEPTION 'invalid_service_change_fields';
     END IF;
     IF NOT (_payload ? 'extra_work_hours') AND NOT (_payload ? 'extra_stops') THEN
@@ -119,7 +119,7 @@ BEGIN
     END IF;
   ELSIF v_request.type::text = 'taxi' THEN
     IF _change_type = 'destination' THEN
-      IF (v_keys - ARRAY['dest_text','dest_lat','dest_lng']) <> ARRAY[]::text[]
+      IF NOT (v_keys <@ ARRAY['dest_text','dest_lat','dest_lng']::text[])
          OR length(trim(coalesce(_payload->>'dest_text',''))) NOT BETWEEN 1 AND 300
          OR jsonb_typeof(_payload->'dest_lat') <> 'number'
          OR jsonb_typeof(_payload->'dest_lng') <> 'number'
@@ -129,7 +129,7 @@ BEGIN
       END IF;
     ELSIF _change_type = 'second_destination' THEN
       v_stops := _payload->'extra_stops';
-      IF v_keys <> ARRAY['extra_stops']::text[]
+      IF cardinality(v_keys) <> 1 OR v_keys[1] <> 'extra_stops'
          OR jsonb_typeof(v_stops) IS DISTINCT FROM 'array'
          OR jsonb_array_length(v_stops) NOT BETWEEN 1 AND 3
          OR EXISTS (
@@ -142,7 +142,7 @@ BEGIN
              OR (s->>'lng')::numeric NOT BETWEEN -180 AND 180
          ) THEN RAISE EXCEPTION 'invalid_trip_extra_stops'; END IF;
     ELSE
-      IF (v_keys - ARRAY['trip_type','extra_minutes']) <> ARRAY[]::text[]
+      IF NOT (v_keys <@ ARRAY['trip_type','extra_minutes']::text[])
          OR NOT (_payload ? 'trip_type' OR _payload ? 'extra_minutes')
          OR (_payload ? 'trip_type' AND _payload->>'trip_type' NOT IN ('one_way','round_trip','second_trip','stop'))
          OR (_payload ? 'extra_minutes' AND (
