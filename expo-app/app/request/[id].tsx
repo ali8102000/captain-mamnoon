@@ -1932,7 +1932,7 @@ export default function RequestDetail() {
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="الملف الشخصي" onPress={() => router.push("/profile")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
               <Svg width={25} height={25} viewBox="0 0 24 24"><SvgPath d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-1.5A4.5 4.5 0 0 1 8.5 15h7a4.5 4.5 0 0 1 4.5 4.5V21Z" fill="none" stroke="#667085" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
             </TouchableOpacity>
-            <View style={{ alignItems: "center", gap: 12 }}>
+            <View style={{ alignItems: "center", gap: 56 }}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="العودة إلى الرئيسية دون إلغاء الطلب" onPress={() => router.push("/home")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
                 <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6" fill="none" stroke="#667085" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </TouchableOpacity>
@@ -1953,7 +1953,7 @@ export default function RequestDetail() {
 {acceptedMapMode && (
           <TouchableOpacity
             onPress={() => setMapFollowEnabled(true)}
-            style={{ position: "absolute", right: 16, top: 122, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
+            style={{ position: "absolute", right: 16, top: 210, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
             accessibilityLabel="إعادة تتبع موقع المركبة"
           >
             <Text style={{ color: "#0B63CE", fontSize: 26, fontWeight: "900" }}>◎</Text>
@@ -2692,8 +2692,8 @@ const styles = StyleSheet.create({
   containerMap: { backgroundColor: "transparent" },
   fullScreenTrackingMap: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
   headerOnMap: { backgroundColor: "rgba(255,255,255,0.94)", borderBottomColor: "rgba(15,23,42,0.10)", elevation: 4 },
-  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "38%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
-  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: 70, backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
+  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "50%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
+  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: 70, maxHeight: "50%", backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
   collapsedSheetTouch: { gap: 8 },
   collapsedCustomerCard: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.line, gap: 9 },
   collapsedCustomerIdentity: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
