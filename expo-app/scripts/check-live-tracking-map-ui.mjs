@@ -22,7 +22,7 @@ assert.match(screen, /if \(!vehicleError && vehicle\)[\s\S]{0,120}setVehicleDeta
 assert.match(proxy, /TRAFFIC_AWARE_OPTIMAL/, "route proxy must request traffic-aware Google Routes");
 assert.match(proxy, /TRAFFIC_ON_POLYLINE/, "route proxy must request traffic-aware route geometry");
 assert.match(map, /onPress\?: \(coordinate: MamnoonCoordinate\) => void/, "map must expose geographic tap coordinates for trip changes");
-assert.match(screen, /enableTreasureMagnifier=\{searchingMapMode\}/, "treasure illustration must be visible only while searching, not during accepted geographic tracking");
+assert.match(screen, /enableTreasureMagnifier=\{false\}/, "provider apps must never overlay treasure artwork on geographic tracking maps");
 assert.match(screen, /submitTripChangeProposal/, "tracking UI must submit trip change proposals through the client helper");
 assert.match(screen, /trip_change_proposals/, "tracking UI must subscribe to trip change proposals");
 assert.match(screen, /تغيير الوجهة/, "tracking sheet must expose destination changes");
