@@ -2943,7 +2943,7 @@ export default function RequestDetail() {
               <TouchableOpacity disabled={tripChangeBusy} onPress={() => setTripOptionsVisible(false)} style={{ flex: 1, borderRadius: 13, paddingVertical: 15, alignItems: "center", backgroundColor: "#F0F1F3" }}>
                 <Text style={{ color: palette.muted, fontSize: 15, fontWeight: "800" }}>إنهاء</Text>
               </TouchableOpacity>
-              <TouchableOpacity disabled={tripChangeBusy} onPress={() => { const payload: TripChangePayload = { trip_type: tripOptionsDraftRoundTrip && request.vehicle_category !== "large" ? "round_trip" : "one_way", extra_minutes: tripOptionsDraftStopMinutes ?? 0 }; setTripOptionsVisible(false); void submitTripChange("trip_options", payload); }} style={{ flex: 1, borderRadius: 13, paddingVertical: 15, alignItems: "center", backgroundColor: tripChangeBusy ? "#A9B7D0" : "#1717E8" }}>
+              <TouchableOpacity disabled={tripChangeBusy} onPress={() => { const payload: TripChangePayload = { ...(request.vehicle_category === "large" ? {} : { trip_type: tripOptionsDraftRoundTrip ? "round_trip" : "one_way" }), extra_minutes: tripOptionsDraftStopMinutes ?? 0 }; setTripOptionsVisible(false); void submitTripChange("trip_options", payload); }} style={{ flex: 1, borderRadius: 13, paddingVertical: 15, alignItems: "center", backgroundColor: tripChangeBusy ? "#A9B7D0" : "#1717E8" }}>
                 <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "900" }}>{tripChangeBusy ? "جارٍ الإرسال…" : "تأكيد"}</Text>
               </TouchableOpacity>
             </View>
