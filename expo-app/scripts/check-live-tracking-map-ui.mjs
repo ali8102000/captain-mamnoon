@@ -78,3 +78,6 @@ assert.match(screen, /موقع عمل إضافي/, "service requests must offer 
 assert.match(screen, /تمديد وقت الصيانة/, "service requests must offer a work-duration extension");
 
 console.log("Live tracking map and trip options regression checks passed.");
+
+assert.match(screen, /onPress=\{openTripOptions\}/, "large-vehicle and provider options entry point must be reachable");
+assert.match(screen, /خيارات العمل والمدة/, "Usta service options page must be reachable from the active request");
