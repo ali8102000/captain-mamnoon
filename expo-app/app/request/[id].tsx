@@ -279,7 +279,7 @@ export default function RequestDetail() {
   const [tripChangeLabel, setTripChangeLabel] = useState("");
   const [tripOptionsVisible, setTripOptionsVisible] = useState(false);
   const [tripOptionsDraftRoundTrip, setTripOptionsDraftRoundTrip] = useState(false);
-  const [tripOptionsDraftStopMinutes, setTripOptionsDraftStopMinutes] = useState<5 | 10 | 15 | null>(null);
+  const [tripOptionsDraftStopMinutes, setTripOptionsDraftStopMinutes] = useState<number | null>(null);
   const [tripOptionsDraftWorkHours, setTripOptionsDraftWorkHours] = useState<0.5 | 1 | 2 | null>(null);
   const trackingSheetPanResponder = useRef(PanResponder.create({
     // Claim vertical drags on the sheet handle before the parent ScrollView does.
@@ -1432,7 +1432,7 @@ export default function RequestDetail() {
     setTripOptionsDraftRoundTrip(request?.trip_type === "round_trip");
     setTripOptionsDraftWorkHours(null);
     const currentMinutes = Number(request?.extra_minutes ?? 0);
-    setTripOptionsDraftStopMinutes(currentMinutes === 5 || currentMinutes === 10 || currentMinutes === 15 ? currentMinutes : null);
+    setTripOptionsDraftStopMinutes(Number.isInteger(currentMinutes) && currentMinutes >= 0 && currentMinutes <= 120 && currentMinutes % 5 === 0 ? currentMinutes : 0);
     setTripOptionsVisible(true);
   }
   async function respondToTripChange(decision: "approved" | "rejected") {
@@ -2972,9 +2972,9 @@ export default function RequestDetail() {
                   <View style={{ paddingVertical: 8, gap: 10 }}>
                     <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900", textAlign: "right" }}>{request.vehicle_category === "large" ? "مدة التوقف للتحميل أو التنزيل" : "التوقف في الطريق"}</Text>
                     <View style={{ flexDirection: "row", gap: 9 }}>
-                      {([5, 10, 15] as const).map((minutes) => (
+                      {([0, 5, 10, 15] as const).map((minutes) => (
                         <TouchableOpacity key={minutes} accessibilityRole="button" accessibilityState={{ selected: tripOptionsDraftStopMinutes === minutes }} onPress={() => setTripOptionsDraftStopMinutes((value) => value === minutes ? null : minutes)} style={{ flex: 1, borderRadius: 13, paddingVertical: 14, alignItems: "center", backgroundColor: tripOptionsDraftStopMinutes === minutes ? "#EAF2FF" : "#F2F3F5", borderWidth: 1, borderColor: tripOptionsDraftStopMinutes === minutes ? "#174EA6" : "#E5E7EB" }}>
-                          <Text style={{ color: tripOptionsDraftStopMinutes === minutes ? "#174EA6" : palette.ink, fontWeight: "900" }}>{minutes} دقائق</Text>
+                          <Text style={{ color: tripOptionsDraftStopMinutes === minutes ? "#174EA6" : palette.ink, fontWeight: "900" }}>{minutes === 0 ? "بدون توقف" : `${minutes} دقائق`}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
