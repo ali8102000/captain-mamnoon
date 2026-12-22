@@ -63,7 +63,7 @@ DECLARE
   v_hours numeric;
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'unauthorized'; END IF;
-  IF _request_id IS NULL OR _change_type NOT IN ('destination','second_destination','trip_options')
+  IF _request_id IS NULL OR _change_type IS NULL OR _change_type NOT IN ('destination','second_destination','trip_options')
      OR _payload IS NULL OR jsonb_typeof(_payload) IS DISTINCT FROM 'object' THEN
     RAISE EXCEPTION 'invalid_trip_change_payload';
   END IF;
@@ -113,11 +113,11 @@ BEGIN
       IF jsonb_typeof(v_stops) IS DISTINCT FROM 'array'
          OR jsonb_array_length(v_stops) NOT BETWEEN 1 AND 3
          OR EXISTS (
-           SELECT 1 FROM jsonb_array_elements(v_stops) s
+           SELECT 1 FROM jsonb_array_elements(v_stops) AS items(s)
            WHERE jsonb_typeof(s) <> 'object'
              OR length(trim(coalesce(s->>'label',''))) NOT BETWEEN 1 AND 300
-             OR jsonb_typeof(s->'lat') <> 'number'
-             OR jsonb_typeof(s->'lng') <> 'number'
+             OR jsonb_typeof(s->'lat') IS DISTINCT FROM 'number'
+             OR jsonb_typeof(s->'lng') IS DISTINCT FROM 'number'
              OR (s->>'lat')::numeric NOT BETWEEN -90 AND 90
              OR (s->>'lng')::numeric NOT BETWEEN -180 AND 180
          ) THEN RAISE EXCEPTION 'invalid_service_extra_stops'; END IF;
@@ -126,8 +126,8 @@ BEGIN
     IF _change_type = 'destination' THEN
       IF NOT (v_keys <@ ARRAY['dest_text','dest_lat','dest_lng']::text[])
          OR length(trim(coalesce(_payload->>'dest_text',''))) NOT BETWEEN 1 AND 300
-         OR jsonb_typeof(_payload->'dest_lat') <> 'number'
-         OR jsonb_typeof(_payload->'dest_lng') <> 'number'
+         OR jsonb_typeof(_payload->'dest_lat') IS DISTINCT FROM 'number'
+         OR jsonb_typeof(_payload->'dest_lng') IS DISTINCT FROM 'number'
          OR (_payload->>'dest_lat')::numeric NOT BETWEEN -90 AND 90
          OR (_payload->>'dest_lng')::numeric NOT BETWEEN -180 AND 180 THEN
         RAISE EXCEPTION 'invalid_trip_destination';
@@ -149,9 +149,9 @@ BEGIN
     ELSE
       IF NOT (v_keys <@ ARRAY['trip_type','extra_minutes']::text[])
          OR NOT (_payload ? 'trip_type' OR _payload ? 'extra_minutes')
-         OR (_payload ? 'trip_type' AND _payload->>'trip_type' NOT IN ('one_way','round_trip','second_trip','stop'))
+         OR (_payload ? 'trip_type' AND coalesce(_payload->>'trip_type','') NOT IN ('one_way','round_trip','second_trip','stop'))
          OR (_payload ? 'extra_minutes' AND (
-           jsonb_typeof(_payload->'extra_minutes') <> 'number'
+           jsonb_typeof(_payload->'extra_minutes') IS DISTINCT FROM 'number'
            OR (_payload->>'extra_minutes')::numeric <> trunc((_payload->>'extra_minutes')::numeric)
            OR (_payload->>'extra_minutes')::numeric NOT BETWEEN 0 AND 120
            OR mod((_payload->>'extra_minutes')::numeric,5) <> 0
