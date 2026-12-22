@@ -51,5 +51,7 @@ jobs:
         run: yarn test:live-treasure-magnifier
       - name: Trip change proposal UI regression checks
         run: yarn test:live-tracking-map
+      - name: Live tracking UI and GPS regression checks
+        run: yarn test:live-tracking-map
       - name: TypeScript validation
         run: yarn tsc --noEmit

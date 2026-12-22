@@ -41,7 +41,7 @@ export default function Index() {
     return () => logoLoop.stop();
   }, [shouldAnimateBranding, logoScale]);
   const [nextRoute, setNextRoute] = useState<Href | null>(null);
-  const STARTUP_MIN_DURATION_MS = 2300;
+  const STARTUP_MIN_DURATION_MS = 5800;
 
   // Do not add an artificial splash delay; route as soon as auth is ready.
   useEffect(() => {
