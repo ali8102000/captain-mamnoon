@@ -31,7 +31,10 @@ assert.match(screen, /extra_work_hours/, "Usta duration extension must use the b
 assert.match(screen, /round_trip/, "taxi trip options must support round trips");
 assert.match(tripChangeClient, /respond_trip_change_proposal/, "counterparty decisions must use the guarded Supabase RPC");
 assert.match(tripChangeClient, /finalizeChange/, "approved changes must be finalized through the trusted pricing Edge Function");
-assert.match(screen, /intermediates: Array\.isArray\(request\?\.extra_stops\)/, "accepted trip map must route through approved extra stops");
+assert.match(screen, /const routeIntermediates = request\?\.type === "service" && hasServiceWorkSites/, "Usta routes must include approved work sites in order");
+assert.match(screen, /tripStarted\s*\?\s*serviceStops\.map/, "taxi extra stops must be used only after the trip starts");
+assert.match(screen, /serviceStops\[serviceStops\.length - 1\]/, "Usta route must target the newest approved work site");
+assert.match(screen, /intermediates: routeIntermediates/, "live routes must use the role- and trip-state-specific waypoint sequence");
 assert.match(proxy, /body\.intermediates/, "maps proxy must validate extra stop waypoints");
 assert.match(proxy, /intermediates:intermediates\.map/, "Google Routes must receive extra stop waypoints");
 
