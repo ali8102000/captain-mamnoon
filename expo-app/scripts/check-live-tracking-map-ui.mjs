@@ -92,3 +92,7 @@ assert.match(screen, /captain-car-3d\.png/, "taxi category must use its real 3D 
 assert.match(screen, /تغيير الوجهة/, "trip options must provide a destination change action");
 assert.match(screen, /الوجهة الثانية/, "taxi trip options must provide a second destination action");
 assert.match(screen, /إضافة نقطة تحميل أو تنزيل/, "large transport trip options must provide a loading/unloading point action");
+
+assert.match(screen, /title === "نقطة انطلاق الزبون" \? "الانطلاق"/, "pickup marker must show the reference start label");
+assert.match(screen, /dotColor = kind === "provider" \? "#087653" : "#F28C28"/, "customer pickup marker must use the orange pin from the reference");
+assert.match(screen, /backgroundColor: "#FFFFFF".*borderRadius: 13/, "pickup label must render as a rounded white bubble");
