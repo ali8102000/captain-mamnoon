@@ -41,6 +41,7 @@ assert.match(screen, /tripOptionsVisible/, "trip options must use an interactive
 assert.match(screen, /ذهاب فقط/, "trip options must allow returning to one-way travel");
 assert.match(screen, /مدة التوقف/, "trip options must expose stop duration choices");
 assert.match(screen, /إضافة موقع عمل ثانٍ/, "Usta must be able to propose a second work site");
+assert.match(screen, /السعر المتفق عليه لا يتغير/, "Usta duration and work-site changes must disclose that the agreed price is unchanged");
 assert.match(screen, /setTripOptionsVisible\(true\)/, "the trip-options action must open its interactive sheet");
 
 console.log("Live tracking map regression checks passed.");
