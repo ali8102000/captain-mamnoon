@@ -138,11 +138,11 @@ BEGIN
          OR jsonb_typeof(v_stops) IS DISTINCT FROM 'array'
          OR jsonb_array_length(v_stops) NOT BETWEEN 1 AND 3
          OR EXISTS (
-           SELECT 1 FROM jsonb_array_elements(v_stops) s
+           SELECT 1 FROM jsonb_array_elements(v_stops) AS items(s)
            WHERE jsonb_typeof(s) <> 'object'
              OR length(trim(coalesce(s->>'label',''))) NOT BETWEEN 1 AND 300
-             OR jsonb_typeof(s->'lat') <> 'number'
-             OR jsonb_typeof(s->'lng') <> 'number'
+             OR jsonb_typeof(s->'lat') IS DISTINCT FROM 'number'
+             OR jsonb_typeof(s->'lng') IS DISTINCT FROM 'number'
              OR (s->>'lat')::numeric NOT BETWEEN -90 AND 90
              OR (s->>'lng')::numeric NOT BETWEEN -180 AND 180
          ) THEN RAISE EXCEPTION 'invalid_trip_extra_stops'; END IF;
