@@ -2082,7 +2082,7 @@ export default function RequestDetail() {
             {tripChangeProposal && (
               <View style={{ borderRadius: 14, padding: 11, backgroundColor: "#F7F9FC", gap: 8 }}>
                 <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" }}>
-                  {tripChangeProposal.status === "pending"
+                  {tripChangePending
                     ? tripChangeProposal.target_user === user?.id ? "طلب تعديل بانتظار قرارك" : "طلب التعديل مرسل للطرف الآخر"
                     : tripChangeProposal.status === "approved" ? "تمت الموافقة، بانتظار اعتماد الطريق"
                     : tripChangeProposal.status === "applied" ? "تم اعتماد تعديل الرحلة"
