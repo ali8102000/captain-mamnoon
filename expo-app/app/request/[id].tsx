@@ -2487,6 +2487,18 @@ export default function RequestDetail() {
                     </TouchableOpacity>
                   )}
                 </View>
+                <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: palette.line, gap: 7 }}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>وقت الوصول المتوقع</Text>
+                    <Text style={{ color: palette.brand, fontSize: 12, fontWeight: "900" }}>{driverEtaMinutes != null ? `${driverEtaMinutes} دقيقة` : "جارٍ حساب الوصول"}</Text>
+                  </View>
+                  {(request.customer_price ?? request.price_estimate ?? activeOffer?.proposed_price) != null && (
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                      <Text style={{ color: palette.muted, fontSize: 12, fontWeight: "700" }}>المبلغ المستحق من الزبون</Text>
+                      <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "900" }}>{Number(request.customer_price ?? request.price_estimate ?? activeOffer?.proposed_price).toLocaleString("ar-IQ")} د.ع</Text>
+                    </View>
+                  )}
+                </View>
               </View>
             )}
           </View>
