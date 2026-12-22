@@ -83,3 +83,8 @@ assert.match(screen, /tripOptionsDraftWorkHours/, "Usta work-hour extension must
 assert.match(screen, /extra_work_hours: tripOptionsDraftWorkHours \?\? 0/, "Usta work-hour extension must be submitted only through confirmation");
 assert.match(screen, /خيارات العمل الميداني/, "Usta must use the full-screen field-work options page");
 assert.match(screen, /إضافة موقع عمل إضافي/, "Usta options must provide an additional work-site action");
+
+assert.match(screen, /kia-cargo-3d\.png/, "large cargo category must use its real 3D vehicle artwork");
+assert.match(screen, /kia-passenger-iraqi-3d\.png/, "Kia passenger category must use its real 3D vehicle artwork");
+assert.match(screen, /usta-technician-3d\.png/, "Usta category must use its real 3D technician artwork");
+assert.match(screen, /captain-car-3d\.png/, "taxi category must use its real 3D vehicle artwork");
