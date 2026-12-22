@@ -287,6 +287,7 @@ export default function RequestDetail() {
   const lastRoadRouteRequestRef = useRef<{ routeKey: string; latitude: number; longitude: number; requestedAt: number } | null>(null);
   const lastRoutePointRef = useRef<{ latitude: number; longitude: number; timestamp: number } | null>(null);
   const [driverEtaMinutes, setDriverEtaMinutes] = useState<number | null>(null);
+  const [providerCommission, setProviderCommission] = useState<{ rate: number | null; amount: number | null }>({ rate: null, amount: null });
   const [freshnessClock, setFreshnessClock] = useState(Date.now());
   const lastEtaRequestRef = useRef<{ latitude: number; longitude: number; requestedAt: number } | null>(null);
   const etaSequenceRef = useRef(0);
@@ -345,6 +346,32 @@ export default function RequestDetail() {
   }, [request?.id]);
   const driverLocationFresh = Boolean(providerLiveLocation?.updatedAt && Number.isFinite(Date.parse(providerLiveLocation.updatedAt)) && freshnessClock - Date.parse(providerLiveLocation.updatedAt) < 25000);
   const currentUserId = user?.id;
+  useEffect(() => {
+    let active = true;
+    setProviderCommission({ rate: null, amount: null });
+    if (!isProvider || !request?.id || !user?.id || !["accepted", "in_progress"].includes(request.status)) {
+      return () => { active = false; };
+    }
+    // Read only this provider's ledger row; applied rate metadata is server-authored.
+    void supabase
+      .from("account_wallet_transactions")
+      .select("amount_iqd, metadata")
+      .eq("user_id", user.id)
+      .eq("provider_reference", request.id)
+      .eq("provider", "mamnoon")
+      .eq("transaction_type", "deduction")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        const rate = Number((data.metadata as Record<string, unknown> | null)?.commission_rate_percent);
+        const amount = Math.abs(Number(data.amount_iqd));
+        setProviderCommission({
+          rate: Number.isFinite(rate) ? rate : null,
+          amount: Number.isFinite(amount) ? amount : null,
+        });
+      });
+    return () => { active = false; };
+  }, [isProvider, request?.id, request?.status, user?.id]);
   useEffect(() => {
     lastRoutePointRef.current = null;
     lastRoadRouteRequestRef.current = null;
@@ -2498,6 +2525,13 @@ export default function RequestDetail() {
                       <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "900" }}>{Number(request.customer_price ?? request.price_estimate ?? activeOffer?.proposed_price).toLocaleString("ar-IQ")} د.ع</Text>
                     </View>
                   )}
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "700" }}>عمولة ممنون</Text>
+                    <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>
+                      {providerCommission.rate != null ? `${providerCommission.rate.toLocaleString("ar-IQ")}%` : "غير متاحة بعد"}
+                      {providerCommission.amount != null ? ` · ${providerCommission.amount.toLocaleString("ar-IQ")} د.ع` : ""}
+                    </Text>
+                  </View>
                 </View>
               </View>
             )}
