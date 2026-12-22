@@ -5,6 +5,7 @@ import {
   View,
   Text,
   Image,
+  Share,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -1850,7 +1851,30 @@ export default function RequestDetail() {
             )}
           </MapView>
         )}
-        {acceptedMapMode && (
+                {acceptedMapMode && (
+          <View pointerEvents="box-none" style={{ position: "absolute", top: 26, left: 16, right: 16, zIndex: 40, flexDirection: "row", justifyContent: "space-between" }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="الملف الشخصي" onPress={() => router.push("/profile")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+              <Svg width={25} height={25} viewBox="0 0 24 24"><SvgPath d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-1.5A4.5 4.5 0 0 1 8.5 15h7a4.5 4.5 0 0 1 4.5 4.5V21Z" fill="none" stroke="#667085" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+            </TouchableOpacity>
+            <View style={{ alignItems: "center", gap: 12 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="العودة إلى الرئيسية دون إلغاء الطلب" onPress={() => router.push("/home")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+                <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6" fill="none" stroke="#667085" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="خيارات أمان الرحلة" onPress={() => Alert.alert("أمان الرحلة", "اختر الإجراء المطلوب", [
+                { text: "مشاركة موقعي الحالي", onPress: () => {
+                  const location = myLocation ?? otherLocation;
+                  if (!location) { Alert.alert("الموقع غير متاح", "انتظر تحديث موقع الرحلة ثم حاول مجدداً."); return; }
+                  void Share.share({ message: `موقع رحلة ممنون: https://maps.google.com/?q=${location.latitude},${location.longitude}` });
+                }},
+                { text: "التواصل مع الدعم", onPress: () => router.push("/support") },
+                { text: "إغلاق", style: "cancel" },
+              ])} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+                <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="M12 2.5 19 5v5.6c0 4.5-2.8 8.5-7 10.9-4.2-2.4-7-6.4-7-10.9V5l7-2.5Z" fill="none" stroke="#0B8BCB" strokeWidth={2} strokeLinejoin="round"/><SvgPath d="m9 11.5 2 2 4-4" fill="none" stroke="#0B8BCB" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+{acceptedMapMode && (
           <TouchableOpacity
             onPress={() => setMapFollowEnabled(true)}
             style={{ position: "absolute", right: 16, top: 122, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
