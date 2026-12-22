@@ -52,4 +52,11 @@ assert.match(screen, /request\.pickup_text/, "provider tracking title must use t
 assert.match(screen, /كيا راكب/, "large-vehicle tracking must distinguish passenger Kia category");
 assert.match(screen, /كيا حمل/, "large-vehicle tracking must distinguish cargo Kia category");
 assert.match(screen, /isCustomer \? otherLocation \?\? myLocation : myLocation \?\? otherLocation/, "safety sharing must use the tracked provider for customers and the provider device for providers");
+assert.match(screen, /captain-car-3d\.png/, "taxi tracking must use the bundled 3D captain car");
+assert.match(screen, /kia-cargo-3d\.png/, "cargo tracking must use the bundled 3D Kia cargo marker");
+assert.match(screen, /kia-passenger-iraqi-3d\.png/, "passenger Kia tracking must use the bundled Iraqi 3D marker");
+assert.match(screen, /usta-technician-3d\.png/, "field-service tracking must use the bundled 3D technician marker");
+assert.match(screen, /vehicle_category === "large"/, "large-vehicle marker selection must use the real request category");
+assert.doesNotMatch(screen, /ستوتة|stutah/i, "live tracking must not expose a stutah vehicle category");
+
 console.log("Live tracking map regression checks passed.");
