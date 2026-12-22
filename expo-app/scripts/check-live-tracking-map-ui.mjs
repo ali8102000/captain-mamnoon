@@ -78,3 +78,8 @@ assert.match(screen, /تأكيد/, "options screen must provide a separate confi
 assert.match(screen, /إنهاء/, "options screen must provide a discard/finish action");
 assert.match(screen, /extra_minutes: tripOptionsDraftStopMinutes \?\? 0/, "confirmation must submit the selected stop duration");
 assert.match(screen, /request\.vehicle_category === "large" \? "خيارات التحميل والتوقف"/, "large transport providers must have stop options");
+
+assert.match(screen, /tripOptionsDraftWorkHours/, "Usta work-hour extension must be staged before confirmation");
+assert.match(screen, /extra_work_hours: tripOptionsDraftWorkHours \?\? 0/, "Usta work-hour extension must be submitted only through confirmation");
+assert.match(screen, /خيارات العمل الميداني/, "Usta must use the full-screen field-work options page");
+assert.match(screen, /إضافة موقع عمل إضافي/, "Usta options must provide an additional work-site action");
