@@ -2032,7 +2032,7 @@ export default function RequestDetail() {
             {liveRouteSource === "google_routes_traffic" && <Text style={styles.mapTrafficLabel}>المسار وحركة المرور المباشرة من Google</Text>}
           </View>
         )}
-        {acceptedMapMode && ["accepted", "in_progress"].includes(request.status) && (
+        {acceptedMapMode && ["accepted", "in_progress"].includes(request.status) && (isCustomer || request.provider_id === user?.id) && (
           <View style={{ backgroundColor: "#FFFFFF", borderRadius: 20, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: palette.line, gap: 10 }}>
             <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "right" }}>خيارات الرحلة والتعديل بموافقة الطرفين</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
