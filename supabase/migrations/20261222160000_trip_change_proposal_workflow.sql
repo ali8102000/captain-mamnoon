@@ -217,7 +217,6 @@ DECLARE
   v_request public.service_requests%ROWTYPE;
   v_payload jsonb;
 BEGIN
-  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required'; END IF;
   SELECT * INTO v_proposal FROM public.trip_change_proposals
   WHERE id = _proposal_id FOR UPDATE;
   IF NOT FOUND OR v_proposal.status <> 'approved' OR v_proposal.expires_at <= now() THEN
