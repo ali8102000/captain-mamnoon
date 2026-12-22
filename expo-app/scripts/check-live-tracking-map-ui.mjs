@@ -51,4 +51,5 @@ assert.match(gpsFilter, /maximumDistanceMeters/, "road snapping must reject fixe
 assert.match(screen, /request\.pickup_text/, "provider tracking title must use the actual pickup area");
 assert.match(screen, /كيا راكب/, "large-vehicle tracking must distinguish passenger Kia category");
 assert.match(screen, /كيا حمل/, "large-vehicle tracking must distinguish cargo Kia category");
+assert.match(screen, /isCustomer \? otherLocation \?\? myLocation : myLocation \?\? otherLocation/, "safety sharing must use the tracked provider for customers and the provider device for providers");
 console.log("Live tracking map regression checks passed.");
