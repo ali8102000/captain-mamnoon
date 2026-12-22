@@ -1016,7 +1016,9 @@ export default function RequestDetail() {
       setLiveRouteSource(null);
       return;
     }
-    if (request?.type === "service" && request.provider_arrived_at) {
+    const serviceStops = Array.isArray(request?.extra_stops) ? request.extra_stops : [];
+    const hasServiceWorkSites = request?.type === "service" && serviceStops.length > 0;
+    if (request?.type === "service" && request.provider_arrived_at && !hasServiceWorkSites) {
       roadRouteSequenceRef.current += 1;
       hasValidRoadRouteRef.current = false;
       setRoadRoutePoints([]);
@@ -1027,18 +1029,32 @@ export default function RequestDetail() {
     }
     // A short GPS/network gap should not erase the last confirmed road route.
     if (!providerLiveLocation || !driverLocationFresh) return;
-    // The provider always routes to the saved work/pickup point for a service.
-    // For taxis, route to the passenger until boarding, then to the trip destination.
+    // Taxi routing targets the passenger until boarding; approved stops are used only on the trip leg.
+    // Usta routes to the original work site first, then any approved additional sites.
     const origin = providerLiveLocation;
     const tripStarted = request?.type === "taxi" && request.status === "in_progress" &&
       request.dest_lat != null && request.dest_lng != null;
     const serviceTarget = request?.type === "service" &&
       request.pickup_lat != null && request.pickup_lng != null
-      ? { latitude: Number(request.pickup_lat), longitude: Number(request.pickup_lng) }
+      ? hasServiceWorkSites
+        ? { latitude: Number(serviceStops[serviceStops.length - 1].lat), longitude: Number(serviceStops[serviceStops.length - 1].lng) }
+        : { latitude: Number(request.pickup_lat), longitude: Number(request.pickup_lng) }
       : null;
     const destination = tripStarted
       ? { latitude: Number(request!.dest_lat), longitude: Number(request!.dest_lng) }
       : serviceTarget ?? (isCustomer ? myLocation : otherLocation);
+    const routeIntermediates = request?.type === "service" && hasServiceWorkSites
+      ? request.provider_arrived_at
+        ? []
+        : [
+            ...(request.pickup_lat != null && request.pickup_lng != null
+              ? [{ lat: Number(request.pickup_lat), lng: Number(request.pickup_lng) }]
+              : []),
+            ...serviceStops.slice(0, -1).map((stop: any) => ({ lat: Number(stop.lat), lng: Number(stop.lng) })),
+          ]
+      : tripStarted
+        ? serviceStops.map((stop: any) => ({ lat: Number(stop.lat), lng: Number(stop.lng) }))
+        : [];
     if (!destination) {
       setRoadRoutePoints([]);
       return;
@@ -1083,7 +1099,7 @@ export default function RequestDetail() {
         action: "route",
         from: { lat: origin.latitude, lng: origin.longitude },
         to: { lat: destination.latitude, lng: destination.longitude },
-        intermediates: Array.isArray(request?.extra_stops) ? request.extra_stops.map((stop: any) => ({ lat: Number(stop.lat), lng: Number(stop.lng) })) : [],
+        intermediates: routeIntermediates,
         includeGeometry: true,
       }).then((route) => {
         if (sequence !== roadRouteSequenceRef.current) return;
