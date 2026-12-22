@@ -1409,7 +1409,7 @@ export default function RequestDetail() {
   function openTripChangePicker(kind: "destination" | "second_destination") {
     if (!request) return;
     setTripChangePickerKind(kind);
-    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : "محطة إضافية");
+    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : request.type === "service" ? "موقع عمل إضافي" : "محطة إضافية");
     const lat = Number(request.dest_lat ?? request.pickup_lat);
     const lng = Number(request.dest_lng ?? request.pickup_lng);
     setTripChangePickedPoint(Number.isFinite(lat) && Number.isFinite(lng) ? { latitude: lat, longitude: lng } : null);
