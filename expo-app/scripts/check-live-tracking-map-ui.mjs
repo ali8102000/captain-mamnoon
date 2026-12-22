@@ -20,4 +20,10 @@ assert.match(screen, /if \(!vehicleError && vehicle\) setVehicleDetails\(vehicle
 assert.match(proxy, /TRAFFIC_AWARE_OPTIMAL/, "route proxy must request traffic-aware Google Routes");
 assert.match(proxy, /TRAFFIC_ON_POLYLINE/, "route proxy must request traffic-aware route geometry");
 
+assert.match(screen, /accessibilityLabel="الملف الشخصي"/, "live tracking must expose a profile shortcut");
+assert.match(screen, /router\.push\("\/home"\)/, "home shortcut must preserve the active request");
+assert.match(screen, /accessibilityLabel="خيارات أمان الرحلة"/, "live tracking must expose a safety menu");
+assert.match(screen, /Share\.share\(/, "safety menu must share the current trip location");
+assert.match(screen, /router\.push\("\/support"\)/, "safety menu must provide a support route");
+
 console.log("Live tracking map regression checks passed.");
