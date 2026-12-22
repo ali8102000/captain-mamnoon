@@ -2053,6 +2053,9 @@ export default function RequestDetail() {
                 </TouchableOpacity>
               )}
             </View>
+            {request.type === "taxi" && request.vehicle_category !== "large" && (
+              <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الكوبونات تُعتمد عند إنشاء الطلب فقط؛ لا نغيّر خصماً مسجلاً بعد قبول الرحلة.</Text>
+            )}
             {tripChangeProposal && (
               <View style={{ borderRadius: 14, padding: 11, backgroundColor: "#F7F9FC", gap: 8 }}>
                 <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" }}>
