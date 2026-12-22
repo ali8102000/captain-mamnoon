@@ -11,6 +11,7 @@ assert.match(map, /LineString/, "route line must be rendered from geographic coo
 assert.match(screen, /function TaxiCarMarker/, "tracking screen must render a custom vehicle marker");
 assert.doesNotMatch(screen, /mamnoonChatGPT\/main\/public\/vehicle-icons/, "tracking must not depend on a broken legacy vehicle image host");
 assert.match(screen, /driverEtaMinutes != null/, "customer tracking must display calculated ETA when available");
+assert.equal([...screen.matchAll(/\{acceptedMapMode && isCustomer && request\.status === "accepted" && \(/g)].length, 1, "accepted-trip ETA overlay must render exactly once");
 assert.match(screen, /Google Routes/, "customer tracking must identify Google route traffic source");
 assert.match(screen, /roadRoutePoints\.length > 1/, "route line must require actual route geometry");
 assert.match(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id\]\)/, "tracking sheet must only reset when the request changes");
