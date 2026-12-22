@@ -2051,7 +2051,10 @@ export default function RequestDetail() {
                   )}
                 </>
               )}
-              {request.type === "service" && (
+              {request.type === "taxi" && request.vehicle_category === "large" && (
+              <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>بعد الموافقة يتحدث المسار، ويبقى عرض النقل المتفق عليه ثابتاً.</Text>
+            )}
+            {request.type === "service" && (
                 <>
                   <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب التعديل موافقة الطرف الآخر، والسعر المتفق عليه لا يتغير بهذا الطلب.</Text>
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
