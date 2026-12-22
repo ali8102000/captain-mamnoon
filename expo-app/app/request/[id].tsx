@@ -164,7 +164,7 @@ type ChatMessage = {
 };
 
 
-function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coordinates; heading?: number | null; imageSource: any }) {
+function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coordinates; heading?: number | null; imageSource?: any }) {
   const lastCoordinateRef = useRef(coordinate);
   const rotation = useSharedValue(Number.isFinite(heading) ? Number(heading) : 0);
 
@@ -194,7 +194,7 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
   return (
     <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
       <Animated.View style={[{ width: 82, height: 82, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
-        <Image source={imageSource} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
+        <Image source={imageSource ?? require("../../assets/markers/captain-car-3d.png")} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
       </Animated.View>
     </Marker>
   );
