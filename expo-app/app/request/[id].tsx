@@ -2551,7 +2551,7 @@ export default function RequestDetail() {
             </TouchableOpacity>
             {isProvider && otherProfile && !["completed", "cancelled"].includes(request.status) && (
               <View style={styles.collapsedCustomerCard}>
-                <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "center", marginBottom: 4 }}>{request.type === "taxi" ? `${request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "كيا راكب" : "كيا حمل") : "تكسي"} — ${request.pickup_text}` : `${request.services?.name_ar || "خدمة ميدانية"} — ${request.pickup_text}`}</Text>
+                <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "center", marginBottom: 4 }}>{request.type === "taxi" ? `${request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "كيا راكب" : "كيا حمل") : request.vehicle_category === "economy" ? "تكسي اقتصادي" : request.vehicle_category === "premium" ? "تكسي متميز" : request.vehicle_category === "luxury" ? "تكسي فاخر" : "تكسي"} — ${request.pickup_text}` : `${request.services?.name_ar || "خدمة ميدانية"} — ${request.pickup_text}`}</Text>
                 <View style={styles.collapsedCustomerIdentity}>
                   <View style={styles.collapsedCustomerAvatar}>
                     {otherProfile.avatar_url && !avatarLoadFailed
