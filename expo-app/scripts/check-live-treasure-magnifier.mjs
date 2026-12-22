@@ -18,7 +18,9 @@ assert.ok(mapSource.includes("top: 76,"), "magnifier toggle must stay clear of t
 
 const newRequestMapCount = (requestScreen.match(/enableTreasureMagnifier/g) ?? []).length;
 assert.equal(newRequestMapCount, 3, "taxi, service preview, and expanded service maps must enable the lens");
-assert.ok(!trackingScreen.includes('style={styles.fullScreenTrackingMap}\n            enableTreasureMagnifier'), "treasure magnifier must stay on the request/search map, not the geographic live-tracking map");
+assert.ok(trackingScreen.includes("const searchingMapMode = Boolean("), "treasure map mode must be explicit");
+assert.ok(trackingScreen.includes('isCustomer && ["pending", "searching"].includes(request.status)'), "treasure magnifier must be restricted to customer pending/searching mode");
+assert.ok(trackingScreen.includes("enableTreasureMagnifier={searchingMapMode}"), "treasure magnifier must be gated by search mode, not enabled for accepted live tracking");
 assert.ok(trackingScreen.includes("visibleRoadRoute.points"), "tracking screen must provide the live road route");
 assert.ok(trackingScreen.includes("<TaxiCarMarker"), "tracking screen must provide the live vehicle marker");
 assert.ok(trackingScreen.includes("<LocationTargetMarker"), "tracking screen must provide the customer/provider endpoint marker");
