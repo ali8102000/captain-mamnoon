@@ -2166,11 +2166,9 @@ export default function RequestDetail() {
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة محطة</Text>
                   </TouchableOpacity>
-                  {request.vehicle_category !== "large" && (
-                    <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
-                      <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>ذهاب وإياب / توقف</Text>
-                    </TouchableOpacity>
-                  )}
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>{request.vehicle_category === "large" ? "خيارات التحميل والتوقف" : "خيارات الرحلة"}</Text>
+                  </TouchableOpacity>
                 </>
               )}
               {request.type === "taxi" && request.vehicle_category === "large" && (
