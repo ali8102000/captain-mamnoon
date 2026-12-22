@@ -29,4 +29,8 @@ assert.match(screen, /router\.push\("\/support"\)/, "safety menu must provide a 
 assert.match(screen, /وقت الوصول المتوقع/, "provider tracking card must show the ETA");
 assert.match(screen, /المبلغ المستحق من الزبون/, "provider tracking card must show the customer fare when available");
 
+assert.match(screen, /account_wallet_transactions/, "provider commission must come from the authenticated provider ledger");
+assert.match(screen, /commission_rate_percent/, "provider commission rate must use the server-recorded applied percentage");
+assert.match(screen, /عمولة ممنون/, "provider tracking card must display the applied commission rate");
+
 console.log("Live tracking map regression checks passed.");
