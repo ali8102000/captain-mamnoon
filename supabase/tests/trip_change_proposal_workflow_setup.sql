@@ -37,4 +37,6 @@ CREATE TABLE public.service_requests (
   fare_breakdown jsonb,
   is_intercity boolean NOT NULL DEFAULT false
 );
-\nGRANT SELECT ON public.service_requests TO authenticated;\n
+GRANT SELECT ON public.service_requests TO authenticated;
+GRANT USAGE ON SCHEMA auth TO authenticated;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
