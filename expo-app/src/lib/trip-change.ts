@@ -10,6 +10,7 @@ export type TripChangePayload = {
   extra_stops?: Array<{ label: string; lat: number; lng: number }>;
   trip_type?: "one_way" | "round_trip" | "second_trip" | "stop";
   extra_minutes?: number;
+  extra_work_hours?: number;
 };
 
 export async function submitTripChangeProposal(
