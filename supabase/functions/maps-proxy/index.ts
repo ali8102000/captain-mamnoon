@@ -90,10 +90,10 @@ function decodeGooglePolyline(encoded:string):Point[] {
   }
   return points;
 }
-async function route(from:Point,to:Point,admin:any,includeGeometry=false) {
+async function route(from:Point,to:Point,admin:any,includeGeometry=false,intermediates:Point[] = []) {
   const osrmBase=Deno.env.get("OSRM_ROUTING_URL")?.trim().replace(/\/+$/,"")||"";
   const cacheScope=osrmBase?new URL(osrmBase).host:"google-routes";
-  const cacheInput=["mamnoon-driving-route-v1",cacheScope,from.lat.toFixed(6),from.lng.toFixed(6),to.lat.toFixed(6),to.lng.toFixed(6)].join("|");
+  const cacheInput=["mamnoon-driving-route-v1",cacheScope,from.lat.toFixed(6),from.lng.toFixed(6),...intermediates.flatMap((p)=>[p.lat.toFixed(6),p.lng.toFixed(6)]),to.lat.toFixed(6),to.lng.toFixed(6)].join("|");
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(cacheInput));
   const routeKey=Array.from(new Uint8Array(digest)).map((b)=>b.toString(16).padStart(2,"0")).join("");
   const now=new Date().toISOString();
@@ -123,7 +123,8 @@ async function route(from:Point,to:Point,admin:any,includeGeometry=false) {
           travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE_OPTIMAL",
           departureTime:new Date().toISOString(),polylineQuality:"HIGH_QUALITY",
           polylineEncoding:"ENCODED_POLYLINE",extraComputations:["TRAFFIC_ON_POLYLINE"],
-          languageCode:"ar",units:"METRIC",computeAlternativeRoutes:false
+          languageCode:"ar",units:"METRIC",computeAlternativeRoutes:false,
+          ...(intermediates.length?{intermediates:intermediates.map((p)=>({location:{latLng:{latitude:p.lat,longitude:p.lng}}}))}:{})
         }),
         signal:AbortSignal.timeout(12000)
       });
@@ -195,7 +196,8 @@ async function route(from:Point,to:Point,admin:any,includeGeometry=false) {
         origin:{location:{latLng:{latitude:from.lat,longitude:from.lng}}},
         destination:{location:{latLng:{latitude:to.lat,longitude:to.lng}}},
         travelMode:"DRIVE",routingPreference:"TRAFFIC_UNAWARE",computeAlternativeRoutes:false,
-        languageCode:"ar",units:"METRIC"
+        languageCode:"ar",units:"METRIC",
+        ...(intermediates.length?{intermediates:intermediates.map((p)=>({location:{latLng:{latitude:p.lat,longitude:p.lng}}}))}:{})
       }),
       signal:AbortSignal.timeout(9000)
     });
@@ -504,7 +506,11 @@ Deno.serve(async (req:Request)=>{
       const from=governorates.find(g=>isInGovernorate(body.from,g[0]));
       const to=governorates.find(g=>isInGovernorate(body.to,g[0]));
       if(!from||!to) return json({error:"يجب أن تكون نقطتا الانطلاق والوجهة داخل حدود العراق."},400);
-      return json({...await route(body.from,body.to,admin,body.includeGeometry===true),fromGovernorateKey:from[0],toGovernorateKey:to[0],isIntercity:from[0]!==to[0]});
+      const intermediates=Array.isArray(body.intermediates)?body.intermediates:[];
+      if(intermediates.length>3||intermediates.some((point:any)=>!validPoint(point)||!governorates.some(g=>isInGovernorate(point,g[0])))) {
+        return json({error:"المحطات الإضافية غير صالحة أو خارج العراق."},400);
+      }
+      return json({...await route(body.from,body.to,admin,body.includeGeometry===true,intermediates),fromGovernorateKey:from[0],toGovernorateKey:to[0],isIntercity:from[0]!==to[0]});
     }
     if(action==="createTaxiRequest") {
       return json({error:"إنشاء طلب التاكسي يجب أن يمر عبر auto-taxi-pricing لضمان احتساب الأجرة والكوبون والتحقق من الطلب."},410);

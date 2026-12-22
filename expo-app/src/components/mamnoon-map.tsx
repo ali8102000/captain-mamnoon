@@ -44,6 +44,7 @@ type MapViewProps = {
   zoomEnabled?: boolean;
   rotateEnabled?: boolean;
   onMapReady?: () => void;
+  onPress?: (coordinate: MamnoonCoordinate) => void;
   onPanDrag?: () => void;
   onRegionChangeComplete?: (region: MamnoonRegion, details?: { isGesture?: boolean }) => void;
   testID?: string;
@@ -330,6 +331,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
     scrollEnabled = true,
     zoomEnabled = true,
     onMapReady,
+    onPress,
     onPanDrag,
     onRegionChangeComplete,
     testID,
@@ -442,6 +444,12 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       touchZoom={zoomEnabled}
       doubleTapZoom={zoomEnabled}
       touchRotate={false}
+      onPress={onPress ? (event: any) => {
+        const coordinates = event.nativeEvent?.geometry?.coordinates;
+        if (Array.isArray(coordinates) && Number.isFinite(coordinates[0]) && Number.isFinite(coordinates[1])) {
+          onPress({ latitude: Number(coordinates[1]), longitude: Number(coordinates[0]) });
+        }
+      } : undefined}
       onRegionIsChanging={handleViewportIsChanging}
       onRegionDidChange={(event) => {
         const state = event.nativeEvent;
