@@ -2757,6 +2757,11 @@ export default function RequestDetail() {
               <View style={{ alignSelf: "center", width: 42, height: 5, borderRadius: 4, backgroundColor: "#D5DCE6", marginBottom: 4 }} />
               <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "right" }}>خيارات الرحلة</Text>
               <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 19, textAlign: "right" }}>اختر التعديل المطلوب. سيصل للطرف الآخر للموافقة، ولن يتغير المسار أو السعر قبل اعتماده.</Text>
+              <View style={{ backgroundColor: "#F6F8FB", borderRadius: 13, padding: 12, gap: 4 }}>
+                <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الأجرة الحالية</Text>
+                <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "right" }}>{Number(request.customer_payable ?? request.price_estimate ?? 0).toLocaleString("en-US")} د.ع</Text>
+                <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الأجرة الجديدة تُحسب من المسار الفعلي والتعرفة المعتمدة بعد الموافقة.</Text>
+              </View>
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); void submitTripChange("trip_options", { trip_type: "one_way" }); }} style={{ flex: 1, borderWidth: 1, borderColor: palette.line, borderRadius: 14, padding: 13, alignItems: "center" }}>
                   <Text style={{ color: palette.ink, fontWeight: "900" }}>ذهاب فقط</Text>
