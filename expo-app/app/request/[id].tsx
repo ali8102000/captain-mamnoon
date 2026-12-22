@@ -2053,11 +2053,11 @@ export default function RequestDetail() {
               )}
               {request.type === "service" && (
                 <>
-                  <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب التعديل موافقة الزبون، والسعر المتفق عليه لا يتغير بهذا الطلب.</Text>
+                  <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب التعديل موافقة الطرف الآخر، والسعر المتفق عليه لا يتغير بهذا الطلب.</Text>
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة موقع عمل ثانٍ</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => Alert.alert("تمديد مدة العمل", "اختر المدة الإضافية. لن تُعتمد إلا بعد موافقة الزبون.", [
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => Alert.alert("تمديد مدة العمل", "اختر المدة الإضافية. لن تُعتمد إلا بعد موافقة الطرف الآخر.", [
                     { text: "30 دقيقة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 0.5 }); } },
                     { text: "ساعة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 1 }); } },
                     { text: "ساعتان", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 2 }); } },
