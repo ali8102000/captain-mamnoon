@@ -31,6 +31,10 @@ assert.match(screen, /extra_work_hours/, "Usta duration extension must use the b
 assert.match(screen, /round_trip/, "taxi trip options must support round trips");
 assert.match(tripChangeClient, /respond_trip_change_proposal/, "counterparty decisions must use the guarded Supabase RPC");
 assert.match(tripChangeClient, /finalizeChange/, "approved changes must be finalized through the trusted pricing Edge Function");
+assert.match(screen, /intermediates: Array\.isArray\(request\?\.extra_stops\)/, "accepted trip map must route through approved extra stops");
+assert.match(proxy, /body\.intermediates/, "maps proxy must validate extra stop waypoints");
+assert.match(proxy, /intermediates:intermediates\.map/, "Google Routes must receive extra stop waypoints");
+
 
 
 console.log("Live tracking map regression checks passed.");
