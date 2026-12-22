@@ -63,4 +63,7 @@ assert.doesNotMatch(screen, /ستوتة|stutah/i, "live tracking must not expose
 assert.match(screen, /unreadMessageCount/, "live tracking chat action must display unread message count");
 assert.match(screen, /read_at/, "tracking screen must refresh unread counts when messages are marked read");
 assert.match(chatScreen, /update\(\{ read_at: readAt \}\)/, "opening the chat must mark incoming messages read under receiver RLS");
+assert.match(screen, /تكسي اقتصادي/, "provider tracking must distinguish economy taxi");
+assert.match(screen, /تكسي متميز/, "provider tracking must distinguish premium taxi");
+assert.match(screen, /تكسي فاخر/, "provider tracking must distinguish luxury taxi");
 console.log("Live tracking map regression checks passed.");
