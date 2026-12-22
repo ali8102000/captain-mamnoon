@@ -6,6 +6,7 @@ DECLARE
   v_usta_proposal uuid;
   v_unauthorized_rejected boolean := false;
   v_replay_rejected boolean := false;
+  v_non_usta_rejected boolean := false;
   v_request public.service_requests%ROWTYPE;
 BEGIN
   IF to_regclass('public.trip_change_proposals') IS NULL THEN
@@ -66,7 +67,11 @@ BEGIN
     ('10000000-0000-4000-8000-000000000002',
      '00000000-0000-4000-8000-000000000001',
      '00000000-0000-4000-8000-000000000002',
-     'service','in_progress','worker',NULL,NULL,NULL,'one_way',0,2.5)
+     'service','in_progress','worker',NULL,NULL,NULL,'one_way',0,2.5),
+    ('10000000-0000-4000-8000-000000000003',
+     '00000000-0000-4000-8000-000000000001',
+     '00000000-0000-4000-8000-000000000002',
+     'service','accepted','large_driver',NULL,NULL,NULL,'one_way',0,1)
   ON CONFLICT DO NOTHING;
 
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
@@ -122,6 +127,44 @@ BEGIN
   END;
   IF NOT v_unauthorized_rejected THEN RAISE EXCEPTION 'non-participant submission was not rejected'; END IF;
 
-  RAISE NOTICE 'PASS: trip-change schema, grants, taxi flow, Usta flow, authorization, and replay protection';
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+  BEGIN
+    PERFORM public.submit_trip_change_proposal(
+      '10000000-0000-4000-8000-000000000003',
+      'trip_options',
+      '{"extra_work_hours":1}'::jsonb
+    );
+  EXCEPTION WHEN OTHERS THEN
+    v_non_usta_rejected := true;
+  END;
+  IF NOT v_non_usta_rejected THEN RAISE EXCEPTION 'non-Usta service provider change was not rejected'; END IF;
+
+  RAISE NOTICE 'PASS: trip-change schema, grants, taxi flow, Usta flow, authorization, role isolation, and replay protection';
 END
 $test$;
+
+-- Verify participant-only row visibility under the authenticated database role.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+DO $rls$
+DECLARE
+  v_visible integer;
+BEGIN
+  SELECT count(*) INTO v_visible FROM public.trip_change_proposals;
+  IF v_visible <> 2 THEN
+    RAISE EXCEPTION 'participant should see exactly their two proposals, saw %', v_visible;
+  END IF;
+END
+$rls$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
+DO $rls$
+DECLARE
+  v_visible integer;
+BEGIN
+  SELECT count(*) INTO v_visible FROM public.trip_change_proposals;
+  IF v_visible <> 0 THEN
+    RAISE EXCEPTION 'unrelated user can see proposal rows';
+  END IF;
+END
+$rls$;
+RESET ROLE;
