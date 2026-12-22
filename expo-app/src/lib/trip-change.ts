@@ -3,6 +3,21 @@ import { supabase } from "@/lib/supabase";
 export type TripChangeKind = "destination" | "second_destination" | "trip_options";
 export type TripChangeDecision = "approved" | "rejected";
 
+export type TripChangeFinalizationResult = {
+  success: true;
+  proposalId: string;
+  requestId: string;
+  distanceKm?: number;
+  durationMin?: number;
+  priceEstimate?: number | null;
+  routeSource?: string;
+  tripType?: string;
+  extraMinutes?: number;
+  workHoursAdded?: number;
+  workHoursTotal?: number;
+  extraSitesCount?: number;
+};
+
 export type TripChangePayload = {
   dest_text?: string;
   dest_lat?: number;
@@ -25,10 +40,10 @@ export async function submitTripChangeProposal(
   });
   if (error) throw error;
   if (typeof data !== "string" || !data) throw new Error("تعذّر إنشاء طلب تعديل الرحلة.");
-  return data;
+  return data as TripChangeFinalizationResult;
 }
 
-export async function finalizeApprovedTripChange(proposalId: string): Promise<any> {
+export async function finalizeApprovedTripChange(proposalId: string): Promise<TripChangeFinalizationResult> {
   const { data, error } = await supabase.functions.invoke("auto-taxi-pricing", {
     body: { action: "finalizeChange", proposalId },
   });
