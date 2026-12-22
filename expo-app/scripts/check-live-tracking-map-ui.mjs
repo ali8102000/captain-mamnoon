@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const map = readFileSync(new URL("../src/components/mamnoon-map.tsx", import.meta.url), "utf8");
 const screen = readFileSync(new URL("../app/request/[id].tsx", import.meta.url), "utf8");
+const gpsFilter = readFileSync(new URL("../src/lib/live-location-filter.ts", import.meta.url), "utf8");
 const proxy = readFileSync(new URL("../../supabase/functions/maps-proxy/index.ts", import.meta.url), "utf8");
 
 assert.match(map, /tiles\.openfreemap\.org\/styles\/liberty/, "map must use a visible road basemap");
@@ -42,4 +43,9 @@ assert.match(screen, /top: 210, zIndex: 30/, "recenter control must not overlap 
 assert.match(screen, /gap: 56/, "home and safety buttons must use the reference vertical spacing");
 
 assert.match(screen, /minHeight: "46%"/, "collapsed tracking sheet must occupy approximately the lower half of the reference screen");
+assert.match(gpsFilter, /measurementVarianceLatitude/, "Kalman filter must weight latitude by GPS measurement accuracy");
+assert.match(gpsFilter, /measurementVarianceLongitude/, "Kalman filter must weight longitude by GPS measurement accuracy");
+assert.match(gpsFilter, /processNoiseMetersSquared/, "Kalman filter must account for vehicle motion between fixes");
+assert.match(gpsFilter, /maximumDistanceMeters/, "road snapping must reject fixes too far from the route");
+
 console.log("Live tracking map regression checks passed.");
