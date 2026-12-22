@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const map = readFileSync(new URL("../src/components/mamnoon-map.tsx", import.meta.url), "utf8");
 const screen = readFileSync(new URL("../app/request/[id].tsx", import.meta.url), "utf8");
 const proxy = readFileSync(new URL("../../supabase/functions/maps-proxy/index.ts", import.meta.url), "utf8");
+const tripChangeClient = readFileSync(new URL("../src/lib/trip-change.ts", import.meta.url), "utf8");
 
 assert.match(map, /tiles\.openfreemap\.org\/styles\/liberty/, "map must use a visible road basemap");
 assert.match(map, /export function Polyline/, "map renderer must expose a real geographic polyline");
@@ -20,5 +21,16 @@ assert.match(screen, /if \(active && !error && data\) setOtherProfile\(data\)/, 
 assert.match(screen, /if \(!vehicleError && vehicle\) setVehicleDetails\(vehicle\)/, "vehicle details must be retained only after a successful public vehicle read");
 assert.match(proxy, /TRAFFIC_AWARE_OPTIMAL/, "route proxy must request traffic-aware Google Routes");
 assert.match(proxy, /TRAFFIC_ON_POLYLINE/, "route proxy must request traffic-aware route geometry");
+assert.match(map, /onPress\?: \(coordinate: MamnoonCoordinate\) => void/, "map must expose geographic tap coordinates for trip changes");
+assert.match(screen, /submitTripChangeProposal/, "tracking UI must submit trip change proposals through the client helper");
+assert.match(screen, /trip_change_proposals/, "tracking UI must subscribe to trip change proposals");
+assert.match(screen, /تغيير الوجهة/, "tracking sheet must expose destination changes");
+assert.match(screen, /إضافة محطة/, "taxi and large transport tracking must expose extra stops");
+assert.match(screen, /تمديد مدة العمل/, "Usta tracking must expose work duration extensions");
+assert.match(screen, /extra_work_hours/, "Usta duration extension must use the backend proposal payload");
+assert.match(screen, /round_trip/, "taxi trip options must support round trips");
+assert.match(tripChangeClient, /respond_trip_change_proposal/, "counterparty decisions must use the guarded Supabase RPC");
+assert.match(tripChangeClient, /finalizeChange/, "approved changes must be finalized through the trusted pricing Edge Function");
+
 
 console.log("Live tracking map regression checks passed.");
