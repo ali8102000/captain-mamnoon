@@ -143,6 +143,9 @@ type RequestRecord = {
   dest_lng: number | null;
   vehicle_category?: string | null;
   vehicle_type?: string | null;
+  trip_type?: string | null;
+  extra_minutes?: number;
+  extra_stops?: Array<{ label: string; lat: number; lng: number }>;
   notes?: string | null;
   attachment_path?: string | null;
   created_at?: string;
@@ -2710,7 +2713,7 @@ export default function RequestDetail() {
                 latitude: tripChangePickedPoint?.latitude ?? Number(request?.pickup_lat ?? 32.0259),
                 longitude: tripChangePickedPoint?.longitude ?? Number(request?.pickup_lng ?? 44.3462),
                 latitudeDelta: 0.025, longitudeDelta: 0.025,
-              }} onPress={(point) => setTripChangePickedPoint(point)}>
+              }} onPress={(point: Coordinates) => setTripChangePickedPoint(point)}>
                 {tripChangePickedPoint && <Marker coordinate={tripChangePickedPoint} pinColor="#E45B32" />}
               </MapView>
               <View pointerEvents="none" style={{ position: "absolute", top: 12, alignSelf: "center", backgroundColor: "rgba(16,35,63,0.92)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
