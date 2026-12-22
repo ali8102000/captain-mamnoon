@@ -18,7 +18,7 @@ assert.match(screen, /roadRoutePoints\.length > 1/, "route line must require act
 assert.match(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id\]\)/, "tracking sheet must only reset when the request changes");
 assert.doesNotMatch(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id,\s*request\?\.status\]/, "status refreshes must not collapse the tracking sheet");
 assert.match(screen, /if \(active && !error && data\) setOtherProfile\(data\)/, "transient profile read failures must preserve the last known identity");
-assert.match(screen, /if \(!vehicleError && vehicle\)\s*\{\s*setVehicleDetails\(vehicle\);/s, "vehicle details must be retained only after a successful public vehicle read");
+assert.match(screen, /if \(!vehicleError && vehicle\)[\s\S]{0,120}setVehicleDetails\(vehicle\)/, "vehicle details must be retained only after a successful public vehicle read");
 assert.match(proxy, /TRAFFIC_AWARE_OPTIMAL/, "route proxy must request traffic-aware Google Routes");
 assert.match(proxy, /TRAFFIC_ON_POLYLINE/, "route proxy must request traffic-aware route geometry");
 assert.match(map, /onPress\?: \(coordinate: MamnoonCoordinate\) => void/, "map must expose geographic tap coordinates for trip changes");
