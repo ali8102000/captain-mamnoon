@@ -81,3 +81,6 @@ console.log("Live tracking map and trip options regression checks passed.");
 
 assert.match(screen, /onPress=\{openTripOptions\}/, "large-vehicle and provider options entry point must be reachable");
 assert.match(screen, /خيارات العمل والمدة/, "Usta service options page must be reachable from the active request");
+
+assert.match(screen, /request\.vehicle_category === "large"\s*\?\s*\{ extra_minutes: selectedStopMinutes \}/, "Naql large-vehicle stop duration must not send taxi round-trip pricing fields");
+assert.match(screen, /request\.vehicle_category !== "large" && \(/, "round-trip toggle must be hidden for large-vehicle requests");
