@@ -210,9 +210,10 @@ jobs:
           keytool -list -v -keystore "$KEYSTORE" -storetype JKS -storepass "$STORE_PASSWORD" > "$RUNNER_TEMP/key-info.txt"
           grep -F "Alias name: $KEY_ALIAS" "$RUNNER_TEMP/key-info.txt" >/dev/null
           grep -F "SHA256: $EXPECTED_UPLOAD_CERT_SHA256" "$RUNNER_TEMP/key-info.txt" >/dev/null || { echo "::error::Official keystore certificate fingerprint mismatch"; exit 1; }
-          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/zipalign" -f -P 16 4 "$APK" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "$RUNNER_TEMP/app-signed.apk" "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/apk-signature.txt"
+          "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$RUNNER_TEMP/app-signed.apk"
           EXPECTED_CERT_NORMALIZED="$(printf '%s' "$EXPECTED_UPLOAD_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           grep -iF "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT_NORMALIZED" "$RUNNER_TEMP/apk-signature.txt" >/dev/null || { echo "::error::Signed APK fingerprint does not match official certificate"; exit 1; }
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
