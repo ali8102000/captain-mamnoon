@@ -335,6 +335,7 @@ export default function RequestDetail() {
   const weeklyRatingNoticeRef = useRef<string | null>(null);
   const isProvider = (request?.provider_id === user?.id && request?.provider_role === activeRole) || (activeRole === "worker" && serviceProviders.some((member) => member.provider_id === user?.id));
   const isCustomer = request?.customer_id === user?.id;
+  const extraStopsRouteKey = JSON.stringify(request?.extra_stops ?? []);
   useEffect(() => {
     if (!request?.id || !user?.id || !["accepted", "in_progress"].includes(request.status)) {
       setTripChangeProposal(null);
@@ -1043,7 +1044,7 @@ export default function RequestDetail() {
     }
     // Live GPS arrives every few seconds. Reuse the current road line until
     // the provider has moved meaningfully or the route has aged out.
-    const routeKey = [id, request?.type, request?.status,
+    const routeKey = [id, request?.type, request?.status, extraStopsRouteKey,
       destination.latitude.toFixed(5), destination.longitude.toFixed(5)].join(":");
     const previousRouteRequest = lastRoadRouteRequestRef.current;
     if (previousRouteRequest && previousRouteRequest.routeKey !== routeKey) {
@@ -1081,6 +1082,7 @@ export default function RequestDetail() {
         action: "route",
         from: { lat: origin.latitude, lng: origin.longitude },
         to: { lat: destination.latitude, lng: destination.longitude },
+        intermediates: Array.isArray(request?.extra_stops) ? request.extra_stops.map((stop: any) => ({ lat: Number(stop.lat), lng: Number(stop.lng) })) : [],
         includeGeometry: true,
       }).then((route) => {
         if (sequence !== roadRouteSequenceRef.current) return;
@@ -1131,6 +1133,7 @@ export default function RequestDetail() {
     myLocation?.longitude,
     otherLocation?.latitude,
     otherLocation?.longitude,
+    extraStopsRouteKey,
     driverLocationFresh,
   ]);
   useEffect(() => {
