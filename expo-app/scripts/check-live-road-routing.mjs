@@ -20,7 +20,7 @@ const checks=[
   ["street basemap uses OpenFreeMap and does not consume Google Maps tile credits", mapComponent.includes("https://tiles.openfreemap.org/styles/liberty")],
   ["collapsed customer tracking map displays ETA and route status", screen.includes("وقت الوصول المتوقع") && screen.includes("driverEtaMinutes") && screen.includes("بانتظار موقع الكابتن")],
   ["tracking vehicle marker uses local detailed vector artwork without remote legacy assets", screen.includes("function TaxiCarMarker") && screen.includes("SvgPath") && !screen.includes("mamnoonChatGPT/main/public/vehicle-icons") && !screen.includes("mamnoonChatGPT/main/src/assets/car-luxury.png")],
-  ["customer and provider positions use dimensional map pins", screen.includes("function LocationTargetMarker") && screen.includes("SvgPath") && /viewBox="0 0 108 128"|viewBox="0 0 116 140"/.test(screen)],
+  ["customer and provider positions use white start bubble and orange pickup pin", screen.includes("function LocationTargetMarker") && screen.includes('title === "نقطة انطلاق الزبون" ? "الانطلاق"') && screen.includes('dotColor = kind === "provider" ? "#087653" : "#F28C28"') && screen.includes('backgroundColor: "#FFFFFF"')],
 ];
 for(const [name,ok] of checks) console.log((ok?"PASS ":"FAIL ")+name);
 assert.ok(checks.every(([,ok])=>ok),"Captain live road route checks failed.");
