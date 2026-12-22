@@ -2715,7 +2715,7 @@ export default function RequestDetail() {
           </View>
         )}
         <Modal visible={tripChangePickerVisible} animationType="slide" onRequestClose={() => setTripChangePickerVisible(false)}>
-          <View style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: insets.top }}>
+          <View style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: 0 }}>
             <View style={{ paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <TouchableOpacity onPress={() => setTripChangePickerVisible(false)} style={{ padding: 8 }}><Text style={{ color: palette.muted, fontSize: 13, fontWeight: "900" }}>إغلاق</Text></TouchableOpacity>
               <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900" }}>{tripChangePickerKind === "destination" ? "حدد الوجهة الجديدة" : "حدد المحطة الإضافية"}</Text>
@@ -2732,7 +2732,7 @@ export default function RequestDetail() {
                 <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>اضغط على الخريطة لتثبيت الموقع</Text>
               </View>
             </View>
-            <View style={{ padding: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 10 }}>
+            <View style={{ padding: 16, paddingBottom: 16, gap: 10 }}>
               <TextInput value={tripChangeLabel} onChangeText={setTripChangeLabel} placeholder="اسم الموقع أو المحطة" placeholderTextColor="#94A3B8" style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 13, paddingVertical: 12, color: palette.ink, textAlign: "right" }} />
               <TouchableOpacity disabled={tripChangeBusy || !tripChangePickedPoint} onPress={() => { void confirmTripChangeLocation(); }} style={{ backgroundColor: tripChangeBusy ? "#94A3B8" : palette.brand, borderRadius: 14, padding: 14, alignItems: "center" }}>
                 <Text style={{ color: "#FFFFFF", fontWeight: "900", fontSize: 13 }}>{tripChangeBusy ? "جارٍ إرسال الطلب…" : "إرسال التعديل للطرف الآخر"}</Text>
