@@ -48,4 +48,7 @@ assert.match(gpsFilter, /measurementVarianceLongitude/, "Kalman filter must weig
 assert.match(gpsFilter, /processNoiseMetersSquared/, "Kalman filter must account for vehicle motion between fixes");
 assert.match(gpsFilter, /maximumDistanceMeters/, "road snapping must reject fixes too far from the route");
 
+assert.match(screen, /request\.pickup_text/, "provider tracking title must use the actual pickup area");
+assert.match(screen, /كيا راكب/, "large-vehicle tracking must distinguish passenger Kia category");
+assert.match(screen, /كيا حمل/, "large-vehicle tracking must distinguish cargo Kia category");
 console.log("Live tracking map regression checks passed.");
