@@ -61,8 +61,6 @@ DECLARE
   v_keys text[];
   v_stops jsonb;
   v_hours numeric;
-  v_lat numeric;
-  v_lng numeric;
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'unauthorized'; END IF;
   IF _request_id IS NULL OR _change_type NOT IN ('destination','second_destination','trip_options')
@@ -215,7 +213,6 @@ DECLARE
   v_proposal public.trip_change_proposals%ROWTYPE;
   v_request public.service_requests%ROWTYPE;
   v_payload jsonb;
-  v_new_dest_text text;
 BEGIN
   IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required'; END IF;
   SELECT * INTO v_proposal FROM public.trip_change_proposals
@@ -255,8 +252,8 @@ BEGIN
         extra_minutes = coalesce((v_payload->>'extra_minutes')::integer,extra_minutes),
         distance_km = _distance_km,
         duration_min = _duration_min,
-        price_estimate = _price_estimate,
-        fare_breakdown = _fare_breakdown,
+        price_estimate = coalesce(_price_estimate,price_estimate),
+        fare_breakdown = coalesce(_fare_breakdown,fare_breakdown),
         is_intercity = _is_intercity,
         updated_at = now()
     WHERE id = v_request.id;
