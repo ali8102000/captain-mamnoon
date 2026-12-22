@@ -53,6 +53,7 @@ import service_security_cameras from "../../assets/services/security_cameras.jpg
 import { palette, radius } from "@/styles/theme";
 import { callMamnoonMapsApi } from "@/lib/maps-api";
 import { callMamnoonPhone } from "@/lib/contact-actions";
+import { submitTripChangeProposal, respondToTripChangeProposal, finalizeApprovedTripChange, type TripChangeKind, type TripChangePayload } from "@/lib/trip-change";
 
 let liveLocationChannelSequence = 0;
 
@@ -261,6 +262,12 @@ export default function RequestDetail() {
   const [myLocation, setMyLocation] = useState<Coordinates | null>(null);
   const [mapFollowEnabled, setMapFollowEnabled] = useState(true);
   const [trackingSheetExpanded, setTrackingSheetExpanded] = useState(false);
+  const [tripChangeProposal, setTripChangeProposal] = useState<any | null>(null);
+  const [tripChangeBusy, setTripChangeBusy] = useState(false);
+  const [tripChangePickerVisible, setTripChangePickerVisible] = useState(false);
+  const [tripChangePickerKind, setTripChangePickerKind] = useState<"destination" | "second_destination">("destination");
+  const [tripChangePickedPoint, setTripChangePickedPoint] = useState<Coordinates | null>(null);
+  const [tripChangeLabel, setTripChangeLabel] = useState("");
   const trackingSheetPanResponder = useRef(PanResponder.create({
     // Claim vertical drags on the sheet handle before the parent ScrollView does.
     onMoveShouldSetPanResponderCapture: (_event, gesture) =>
@@ -325,6 +332,29 @@ export default function RequestDetail() {
   const weeklyRatingNoticeRef = useRef<string | null>(null);
   const isProvider = (request?.provider_id === user?.id && request?.provider_role === activeRole) || (activeRole === "worker" && serviceProviders.some((member) => member.provider_id === user?.id));
   const isCustomer = request?.customer_id === user?.id;
+  useEffect(() => {
+    if (!request?.id || !user?.id || !["accepted", "in_progress"].includes(request.status)) {
+      setTripChangeProposal(null);
+      return;
+    }
+    let active = true;
+    const loadProposal = async () => {
+      const { data, error } = await (supabase as any)
+        .from("trip_change_proposals")
+        .select("id,request_id,requested_by,target_user,change_type,payload,status,response_reason,expires_at")
+        .eq("request_id", request.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (!active) return;
+      if (error) { setTripChangeProposal(null); return; }
+      setTripChangeProposal(data?.[0] ?? null);
+    };
+    void loadProposal();
+    const channel = supabase.channel(`trip-change-${request.id}-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "trip_change_proposals", filter: `request_id=eq.${request.id}` }, () => { void loadProposal(); })
+      .subscribe();
+    return () => { active = false; void supabase.removeChannel(channel); };
+  }, [request?.id, request?.status, user?.id]);
   const canAccept = Boolean(
     request &&
     (request.type === "service" ? Boolean(activeOffer) : !request.provider_id) &&
@@ -461,7 +491,7 @@ export default function RequestDetail() {
     const { data, error } = await (supabase as any)
       .from("service_requests")
       .select(
-        "id, provider_id, provider_role, customer_id, status, type, pickup_text, dest_text, price_estimate, customer_payable, payment_method, customer_price, pricing_mode, work_hours, work_description, workers_count, taxi_urgency_enabled, taxi_urgency_percent, services(name_ar, slug), pickup_lat, pickup_lng, dest_lat, dest_lng, vehicle_category, vehicle_type, notes, attachment_path, created_at, searching_started_at, provider_arrived_at, cancellation_reason, distance_km, urgency_base_price, urgency_multiplier, urgency_percent, urgency_amount, staffing_search_paused_at, cash_change_iqd, coupon_discount",
+        "id, provider_id, provider_role, customer_id, status, type, pickup_text, dest_text, price_estimate, customer_payable, payment_method, customer_price, pricing_mode, work_hours, work_description, workers_count, taxi_urgency_enabled, taxi_urgency_percent, services(name_ar, slug), pickup_lat, pickup_lng, dest_lat, dest_lng, vehicle_category, vehicle_type, notes, attachment_path, created_at, searching_started_at, provider_arrived_at, cancellation_reason, distance_km, urgency_base_price, urgency_multiplier, urgency_percent, urgency_amount, staffing_search_paused_at, cash_change_iqd, coupon_discount, trip_type, extra_minutes, extra_stops",
       )
       .eq("id", id)
       .maybeSingle();
@@ -1247,6 +1277,72 @@ export default function RequestDetail() {
     } finally { setPaymentBusy(false); }
   }
 
+  async function submitTripChange(changeType: TripChangeKind, payload: TripChangePayload) {
+    if (!request?.id || !["accepted", "in_progress"].includes(request.status) || tripChangeBusy) return;
+    setTripChangeBusy(true);
+    try {
+      await submitTripChangeProposal(request.id, changeType, payload);
+      setTripChangePickerVisible(false);
+      Alert.alert("تم إرسال طلب التعديل", "لن يتغير المسار أو السعر إلا بعد موافقة الطرف الآخر واعتماد الطريق الجديد.");
+    } catch (error: any) {
+      Alert.alert("تعذّر إرسال التعديل", String(error?.message || "تأكد من أن الرحلة نشطة ولا يوجد تعديل آخر قيد الموافقة."));
+    } finally { setTripChangeBusy(false); }
+  }
+  function openTripChangePicker(kind: "destination" | "second_destination") {
+    if (!request) return;
+    setTripChangePickerKind(kind);
+    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : "محطة إضافية");
+    const lat = Number(request.dest_lat ?? request.pickup_lat);
+    const lng = Number(request.dest_lng ?? request.pickup_lng);
+    setTripChangePickedPoint(Number.isFinite(lat) && Number.isFinite(lng) ? { latitude: lat, longitude: lng } : null);
+    setTripChangePickerVisible(true);
+  }
+  async function confirmTripChangeLocation() {
+    const label = tripChangeLabel.trim();
+    if (!label || !tripChangePickedPoint) { Alert.alert("حدد الموقع", "اضغط على الخريطة لتحديد الموقع واكتب اسمه."); return; }
+    const point = { lat: tripChangePickedPoint.latitude, lng: tripChangePickedPoint.longitude };
+    if (tripChangePickerKind === "destination") {
+      await submitTripChange("destination", { dest_text: label, dest_lat: point.lat, dest_lng: point.lng });
+      return;
+    }
+    const existingStops = Array.isArray(request?.extra_stops) ? request.extra_stops : [];
+    if (existingStops.length >= 3) { Alert.alert("اكتملت المحطات", "وصلت إلى الحد الأقصى للمحطات الإضافية."); return; }
+    await submitTripChange("second_destination", { extra_stops: [...existingStops, { label, ...point }] });
+  }
+  function openTripOptions() {
+    Alert.alert("خيارات الرحلة", "اختر التعديل المطلوب. سيصل للطرف الآخر للموافقة قبل تطبيقه.", [
+      { text: "ذهاب وإياب", onPress: () => { void submitTripChange("trip_options", { trip_type: "round_trip" }); } },
+      { text: "وقت توقف", onPress: () => Alert.alert("مدة التوقف", "اختر مدة التوقف المطلوبة.", [
+        { text: "5 دقائق", onPress: () => { void submitTripChange("trip_options", { extra_minutes: 5 }); } },
+        { text: "10 دقائق", onPress: () => { void submitTripChange("trip_options", { extra_minutes: 10 }); } },
+        { text: "15 دقيقة", onPress: () => { void submitTripChange("trip_options", { extra_minutes: 15 }); } },
+        { text: "رجوع", style: "cancel" },
+      ]) },
+      { text: "إلغاء", style: "cancel" },
+    ]);
+  }
+  async function respondToTripChange(decision: "approved" | "rejected") {
+    if (!tripChangeProposal?.id || tripChangeBusy) return;
+    setTripChangeBusy(true);
+    try {
+      await respondToTripChangeProposal(tripChangeProposal.id, decision, decision === "rejected" ? "لم تتم الموافقة على التعديل" : undefined);
+      Alert.alert(decision === "approved" ? "تمت الموافقة" : "تم رفض التعديل",
+        decision === "approved" ? "تمت إعادة حساب الطريق والسعر واعتماد التعديل." : "بقيت تفاصيل الرحلة كما هي.");
+      await loadRequest();
+    } catch (error: any) { Alert.alert("تعذّر تنفيذ القرار", String(error?.message || "حاول مرة أخرى.")); }
+    finally { setTripChangeBusy(false); }
+  }
+  async function retryFinalizeTripChange() {
+    if (!tripChangeProposal?.id || tripChangeBusy) return;
+    setTripChangeBusy(true);
+    try {
+      await finalizeApprovedTripChange(tripChangeProposal.id);
+      await loadRequest();
+      Alert.alert("تم اعتماد التعديل", "تم تحديث الطريق والسعر المعتمد.");
+    } catch (error: any) { Alert.alert("تعذّر اعتماد التعديل", String(error?.message || "حاول مرة أخرى.")); }
+    finally { setTripChangeBusy(false); }
+  }
+
   async function sendMessage(text?: string) {
     const msg = (text || newMsg).trim();
     if (!msg) return;
@@ -1915,6 +2011,52 @@ export default function RequestDetail() {
             {liveRouteSource === "google_routes_traffic" && <Text style={styles.mapTrafficLabel}>المسار وحركة المرور المباشرة من Google</Text>}
           </View>
         )}
+        {acceptedMapMode && ["accepted", "in_progress"].includes(request.status) && (
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 20, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: palette.line, gap: 10 }}>
+            <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "right" }}>خيارات الرحلة والتعديل بموافقة الطرفين</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>تغيير الوجهة</Text>
+              </TouchableOpacity>
+              {request.type === "taxi" && request.vehicle_category !== "large" && (
+                <>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة محطة</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>ذهاب وإياب / توقف</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+            {tripChangeProposal && (
+              <View style={{ borderRadius: 14, padding: 11, backgroundColor: "#F7F9FC", gap: 8 }}>
+                <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" }}>
+                  {tripChangeProposal.status === "pending"
+                    ? tripChangeProposal.target_user === user?.id ? "طلب تعديل بانتظار قرارك" : "طلب التعديل مرسل للطرف الآخر"
+                    : tripChangeProposal.status === "approved" ? "تمت الموافقة، بانتظار اعتماد الطريق"
+                    : tripChangeProposal.status === "applied" ? "تم اعتماد تعديل الرحلة"
+                    : tripChangeProposal.status === "rejected" ? "تم رفض تعديل الرحلة" : "انتهت صلاحية طلب التعديل"}
+                </Text>
+                {tripChangeProposal.status === "pending" && tripChangeProposal.target_user === user?.id && (
+                  <View style={{ flexDirection: "row", gap: 8 }}>
+                    <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("rejected"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: "#FDECEC", alignItems: "center" }}>
+                      <Text style={{ color: "#B42332", fontSize: 11, fontWeight: "900" }}>رفض</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("approved"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: "#087653", alignItems: "center" }}>
+                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>{tripChangeBusy ? "جارٍ التنفيذ…" : "موافقة"}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                {tripChangeProposal.status === "approved" && tripChangeProposal.target_user === user?.id && (
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void retryFinalizeTripChange(); }} style={{ padding: 10, borderRadius: 11, backgroundColor: "#087653", alignItems: "center" }}>
+                    <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>إعادة اعتماد الطريق والسعر</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+          </View>
+        )}
         {otherProfile && !["completed", "cancelled"].includes(request.status) && (
           <View style={[styles.personCard, request.type === "taxi" && isActive && styles.personCardCompact]}>
             <View style={[styles.personAvatar, request.type === "taxi" && isActive && { width: 38, height: 38, borderRadius: 13 }]}>
@@ -2557,6 +2699,32 @@ export default function RequestDetail() {
             </View>
           </View>
         )}
+        <Modal visible={tripChangePickerVisible} animationType="slide" onRequestClose={() => setTripChangePickerVisible(false)}>
+          <View style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: insets.top }}>
+            <View style={{ paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              <TouchableOpacity onPress={() => setTripChangePickerVisible(false)} style={{ padding: 8 }}><Text style={{ color: palette.muted, fontSize: 13, fontWeight: "900" }}>إغلاق</Text></TouchableOpacity>
+              <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900" }}>{tripChangePickerKind === "destination" ? "حدد الوجهة الجديدة" : "حدد المحطة الإضافية"}</Text>
+            </View>
+            <View style={{ flex: 1, minHeight: 280 }}>
+              <MapView style={{ flex: 1 }} initialRegion={{
+                latitude: tripChangePickedPoint?.latitude ?? Number(request?.pickup_lat ?? 32.0259),
+                longitude: tripChangePickedPoint?.longitude ?? Number(request?.pickup_lng ?? 44.3462),
+                latitudeDelta: 0.025, longitudeDelta: 0.025,
+              }} onPress={(point) => setTripChangePickedPoint(point)}>
+                {tripChangePickedPoint && <Marker coordinate={tripChangePickedPoint} pinColor="#E45B32" />}
+              </MapView>
+              <View pointerEvents="none" style={{ position: "absolute", top: 12, alignSelf: "center", backgroundColor: "rgba(16,35,63,0.92)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+                <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "900" }}>اضغط على الخريطة لتثبيت الموقع</Text>
+              </View>
+            </View>
+            <View style={{ padding: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 10 }}>
+              <TextInput value={tripChangeLabel} onChangeText={setTripChangeLabel} placeholder="اسم الموقع أو المحطة" placeholderTextColor="#94A3B8" style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 13, paddingVertical: 12, color: palette.ink, textAlign: "right" }} />
+              <TouchableOpacity disabled={tripChangeBusy || !tripChangePickedPoint} onPress={() => { void confirmTripChangeLocation(); }} style={{ backgroundColor: tripChangeBusy ? "#94A3B8" : palette.brand, borderRadius: 14, padding: 14, alignItems: "center" }}>
+                <Text style={{ color: "#FFFFFF", fontWeight: "900", fontSize: 13 }}>{tripChangeBusy ? "جارٍ إرسال الطلب…" : "إرسال التعديل للطرف الآخر"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
       </View>
     </KeyboardAvoidingView>
   );
