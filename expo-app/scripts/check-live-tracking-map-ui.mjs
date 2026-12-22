@@ -67,3 +67,32 @@ assert.match(screen, /تكسي اقتصادي/, "provider tracking must distingu
 assert.match(screen, /تكسي متميز/, "provider tracking must distinguish premium taxi");
 assert.match(screen, /تكسي فاخر/, "provider tracking must distinguish luxury taxi");
 console.log("Live tracking map regression checks passed.");
+
+assert.match(screen, /transparent=\{false\} animationType="slide"/, "trip options must open as a full-screen page like the reference");
+assert.match(screen, /tripOptionsDraftRoundTrip/, "round-trip selection must remain a draft until confirmation");
+assert.match(screen, /tripOptionsDraftStopMinutes/, "stop duration must remain a draft until confirmation");
+assert.match(screen, /setTripOptionsDraftRoundTrip\(\(value\) => !value\)/, "round-trip switch must toggle without submitting immediately");
+assert.match(screen, /setTripOptionsDraftStopMinutes\(\(value\) => value === minutes \? null : minutes\)/, "stop selection must be staged without submitting immediately");
+assert.match(screen, /accessibilityLabel="إنهاء خيارات الرحلة"/, "options screen must provide a close/back action");
+assert.match(screen, /تأكيد/, "options screen must provide a separate confirmation action");
+assert.match(screen, /إنهاء/, "options screen must provide a discard/finish action");
+assert.match(screen, /extra_minutes: tripOptionsDraftStopMinutes \?\? 0/, "confirmation must submit the selected stop duration");
+assert.match(screen, /request\.vehicle_category === "large" \? "خيارات التحميل والتوقف"/, "large transport providers must have stop options");
+
+assert.match(screen, /tripOptionsDraftWorkHours/, "Usta work-hour extension must be staged before confirmation");
+assert.match(screen, /extra_work_hours: tripOptionsDraftWorkHours \?\? 0/, "Usta work-hour extension must be submitted only through confirmation");
+assert.match(screen, /خيارات العمل الميداني/, "Usta must use the full-screen field-work options page");
+assert.match(screen, /إضافة موقع عمل إضافي/, "Usta options must provide an additional work-site action");
+
+assert.match(screen, /kia-cargo-3d\.png/, "large cargo category must use its real 3D vehicle artwork");
+assert.match(screen, /kia-passenger-iraqi-3d\.png/, "Kia passenger category must use its real 3D vehicle artwork");
+assert.match(screen, /usta-technician-3d\.png/, "Usta category must use its real 3D technician artwork");
+assert.match(screen, /captain-car-3d\.png/, "taxi category must use its real 3D vehicle artwork");
+
+assert.match(screen, /تغيير الوجهة/, "trip options must provide a destination change action");
+assert.match(screen, /الوجهة الثانية/, "taxi trip options must provide a second destination action");
+assert.match(screen, /إضافة نقطة تحميل أو تنزيل/, "large transport trip options must provide a loading/unloading point action");
+
+assert.match(screen, /title === "نقطة انطلاق الزبون" \? "الانطلاق"/, "pickup marker must show the reference start label");
+assert.match(screen, /dotColor = kind === "provider" \? "#087653" : "#F28C28"/, "customer pickup marker must use the orange pin from the reference");
+assert.match(screen, /backgroundColor: "#FFFFFF".*borderRadius: 13/, "pickup label must render as a rounded white bubble");

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import {
   View,
@@ -205,17 +206,18 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
 }
 
 function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordinate: Coordinates; title: string; kind?: "customer" | "provider" }) {
-  const main = kind === "provider" ? "#087653" : "#1769D2";
-  const light = kind === "provider" ? "#9CF3D2" : "#BFE2FF";
-  return <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 1 }} tracksViewChanges>
-    <Svg width={54} height={64} viewBox="0 0 108 128">
-      <SvgEllipse cx="54" cy="118" rx="22" ry="7" fill="#0B1724" opacity={0.22}/>
-      <SvgPath d="M54 6C28 6 8 26 8 52C8 84 54 112 54 112C54 112 100 84 100 52C100 26 80 6 54 6Z" fill={main} stroke="#FFFFFF" strokeWidth="6"/>
-      <SvgEllipse cx="39" cy="29" rx="17" ry="8" fill="#FFFFFF" opacity={0.24}/>
-      <SvgCircle cx="54" cy="51" r="24" fill="#FFFFFF" stroke={light} strokeWidth="4"/>
-      <SvgCircle cx="54" cy="51" r="11" fill={main}/><SvgCircle cx="50" cy="47" r="4" fill="#FFFFFF" opacity={0.8}/>
-    </Svg>
-  </Marker>;
+  const label = title === "نقطة انطلاق الزبون" ? "الانطلاق" : title;
+  const dotColor = kind === "provider" ? "#087653" : "#F28C28";
+  return (
+    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 1 }} tracksViewChanges>
+      <View style={{ alignItems: "center", justifyContent: "center", gap: 5 }}>
+        <View style={{ backgroundColor: "#FFFFFF", borderRadius: 13, borderWidth: 1, borderColor: "#E7E9ED", paddingHorizontal: 12, paddingVertical: 7, minWidth: 82, alignItems: "center", shadowColor: "#101828", shadowOpacity: 0.16, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+          <Text style={{ color: "#252A34", fontSize: 12, fontWeight: "900" }}>{label}</Text>
+        </View>
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: dotColor, borderWidth: 3, borderColor: "#FFFFFF", shadowColor: "#101828", shadowOpacity: 0.2, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 5 }} />
+      </View>
+    </Marker>
+  );
 }
 
 function ServicePhotoMarker({ coordinate, imageSource, title }: { coordinate: Coordinates; imageSource: any; title: string }) {
@@ -249,6 +251,7 @@ function DestinationMarker({ coordinate }: { coordinate: Coordinates }) {
 export default function RequestDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, roles, activeRole } = useAuth();
+  const insets = useSafeAreaInsets();
   const [request, setRequest] = useState<RequestRecord | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
   const [otherProfile, setOtherProfile] = useState<{ full_name: string | null; avatar_url: string | null; phone: string | null } | null>(null);
@@ -276,6 +279,9 @@ export default function RequestDetail() {
   const [tripChangePickedPoint, setTripChangePickedPoint] = useState<Coordinates | null>(null);
   const [tripChangeLabel, setTripChangeLabel] = useState("");
   const [tripOptionsVisible, setTripOptionsVisible] = useState(false);
+  const [tripOptionsDraftRoundTrip, setTripOptionsDraftRoundTrip] = useState(false);
+  const [tripOptionsDraftStopMinutes, setTripOptionsDraftStopMinutes] = useState<number | null>(null);
+  const [tripOptionsDraftWorkHours, setTripOptionsDraftWorkHours] = useState<0.5 | 1 | 2 | null>(null);
   const trackingSheetPanResponder = useRef(PanResponder.create({
     // Claim vertical drags on the sheet handle before the parent ScrollView does.
     onMoveShouldSetPanResponderCapture: (_event, gesture) =>
@@ -1404,7 +1410,7 @@ export default function RequestDetail() {
   function openTripChangePicker(kind: "destination" | "second_destination") {
     if (!request) return;
     setTripChangePickerKind(kind);
-    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : "محطة إضافية");
+    setTripChangeLabel(kind === "destination" ? String(request.dest_text || "الوجهة الجديدة") : request.type === "service" ? "موقع عمل إضافي" : request.vehicle_category === "large" ? "نقطة تحميل أو تنزيل إضافية" : "محطة إضافية");
     const lat = Number(request.dest_lat ?? request.pickup_lat);
     const lng = Number(request.dest_lng ?? request.pickup_lng);
     setTripChangePickedPoint(Number.isFinite(lat) && Number.isFinite(lng) ? { latitude: lat, longitude: lng } : null);
@@ -1424,6 +1430,10 @@ export default function RequestDetail() {
   }
   function openTripOptions() {
     if (tripChangeBusy || tripChangePending) return;
+    setTripOptionsDraftRoundTrip(request?.trip_type === "round_trip");
+    setTripOptionsDraftWorkHours(null);
+    const currentMinutes = Number(request?.extra_minutes ?? 0);
+    setTripOptionsDraftStopMinutes(Number.isInteger(currentMinutes) && currentMinutes >= 0 && currentMinutes <= 120 && currentMinutes % 5 === 0 ? currentMinutes : 0);
     setTripOptionsVisible(true);
   }
   async function respondToTripChange(decision: "approved" | "rejected") {
@@ -2161,11 +2171,9 @@ export default function RequestDetail() {
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة محطة</Text>
                   </TouchableOpacity>
-                  {request.vehicle_category !== "large" && (
-                    <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
-                      <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>ذهاب وإياب / توقف</Text>
-                    </TouchableOpacity>
-                  )}
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>{request.vehicle_category === "large" ? "خيارات التحميل والتوقف" : "خيارات الرحلة"}</Text>
+                  </TouchableOpacity>
                 </>
               )}
               {request.type === "taxi" && request.vehicle_category === "large" && (
@@ -2173,17 +2181,9 @@ export default function RequestDetail() {
             )}
             {request.type === "service" && (
                 <>
-                  <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب التعديل موافقة الطرف الآخر، والسعر المتفق عليه لا يتغير بهذا الطلب.</Text>
-                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
-                    <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة موقع عمل ثانٍ</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => Alert.alert("تمديد مدة العمل", "اختر المدة الإضافية. لن تُعتمد إلا بعد موافقة الطرف الآخر.", [
-                    { text: "30 دقيقة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 0.5 }); } },
-                    { text: "ساعة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 1 }); } },
-                    { text: "ساعتان", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 2 }); } },
-                    { text: "إلغاء", style: "cancel" },
-                  ])} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
-                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>تمديد مدة العمل</Text>
+                  <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب تعديل موقع العمل أو تمديد الوقت موافقة الطرف الآخر.</Text>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>خيارات العمل الميداني</Text>
                   </TouchableOpacity>
                 </>
               )}
@@ -2887,38 +2887,113 @@ export default function RequestDetail() {
             </View>
           </View>
         )}
-        <Modal visible={tripOptionsVisible} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setTripOptionsVisible(false)}>
-          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(9,20,36,0.48)" }}>
-            <TouchableOpacity activeOpacity={1} onPress={() => setTripOptionsVisible(false)} style={{ flex: 1 }} />
-            <View style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 25, borderTopRightRadius: 25, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 20, gap: 12 }}>
-              <View style={{ alignSelf: "center", width: 42, height: 5, borderRadius: 4, backgroundColor: "#D5DCE6", marginBottom: 4 }} />
-              <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "right" }}>خيارات الرحلة</Text>
-              <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 19, textAlign: "right" }}>اختر التعديل المطلوب. سيصل للطرف الآخر للموافقة، ولن يتغير المسار أو السعر قبل اعتماده.</Text>
-              <View style={{ backgroundColor: "#F6F8FB", borderRadius: 13, padding: 12, gap: 4 }}>
-                <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الأجرة الحالية</Text>
-                <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "right" }}>{Number(request.customer_payable ?? request.price_estimate ?? 0).toLocaleString("en-US")} د.ع</Text>
-                <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الأجرة الجديدة تُحسب من المسار الفعلي والتعرفة المعتمدة بعد الموافقة.</Text>
+        <Modal visible={tripOptionsVisible} transparent={false} animationType="slide" statusBarTranslucent onRequestClose={() => setTripOptionsVisible(false)}>
+          <View style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 12) }}>
+            <View style={{ paddingHorizontal: 18, paddingVertical: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#EEF0F3" }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="إنهاء خيارات الرحلة" onPress={() => setTripOptionsVisible(false)} style={{ padding: 8 }}>
+                <Text style={{ color: palette.muted, fontSize: 24, fontWeight: "700" }}>←</Text>
+              </TouchableOpacity>
+              <Text style={{ color: palette.ink, fontSize: 21, fontWeight: "900", textAlign: "right" }}>{request.type === "service" ? "خيارات الخدمة" : request.vehicle_category === "large" ? "خيارات النقل" : "خيارات الرحلة"}</Text>
+            </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 18, gap: 16 }}>
+              <View style={{ alignItems: "center", paddingVertical: 12, gap: 10 }}>
+                <View style={{ width: 220, height: 132, borderRadius: 24, backgroundColor: "#F5F7FA", alignItems: "center", justifyContent: "center" }}>
+                  <Image
+                    source={request.type === "service"
+                      ? require("../../assets/markers/usta-technician-3d.png")
+                      : request.vehicle_category === "large"
+                        ? request.vehicle_type === "kia_passenger"
+                          ? require("../../assets/markers/kia-passenger-iraqi-3d.png")
+                          : require("../../assets/markers/kia-cargo-3d.png")
+                        : require("../../assets/markers/captain-car-3d.png")}
+                    style={{ width: 205, height: 122 }}
+                    resizeMode="contain"
+                    accessibilityLabel="أيقونة ثلاثية الأبعاد للفئة الحالية"
+                  />
+                </View>
+                <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "900" }}>
+                  {request.type === "service" ? (request.services?.name_ar || request.work_description || "فني") : request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "كيه راكب" : "كيه حمل") : request.vehicle_category === "premium" ? "متميز" : request.vehicle_category === "luxury" ? "فاخر" : "اقتصادي"}
+                </Text>
               </View>
-              <View style={{ flexDirection: "row", gap: 10 }}>
-                <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); void submitTripChange("trip_options", { trip_type: "one_way" }); }} style={{ flex: 1, borderWidth: 1, borderColor: palette.line, borderRadius: 14, padding: 13, alignItems: "center" }}>
-                  <Text style={{ color: palette.ink, fontWeight: "900" }}>ذهاب فقط</Text>
-                  <Text style={{ color: palette.muted, fontSize: 10, marginTop: 4 }}>مسار واحد</Text>
-                </TouchableOpacity>
-                <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); void submitTripChange("trip_options", { trip_type: "round_trip" }); }} style={{ flex: 1, backgroundColor: "#EAF2FF", borderWidth: 1, borderColor: "#B8D0F7", borderRadius: 14, padding: 13, alignItems: "center" }}>
-                  <Text style={{ color: "#174EA6", fontWeight: "900" }}>ذهاب وإياب</Text>
-                  <Text style={{ color: "#426A9D", fontSize: 10, marginTop: 4 }}>رحلة عودة</Text>
-                </TouchableOpacity>
+              <View style={{ backgroundColor: "#FFF8F3", borderRadius: 14, padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
+                <Text style={{ fontSize: 25 }}>📱</Text>
+                <Text style={{ flex: 1, color: "#B84B3F", fontSize: 13, fontWeight: "800", textAlign: "right", lineHeight: 21 }}>
+                  {request.type === "service" ? (isCustomer ? "قم بإخبار الفني قبل إضافة أي خيارات." : "قم بإخبار الزبون قبل إضافة أي خيارات.") : isCustomer ? "قم بإخبار السائق قبل إضافة أي خيارات." : "قم بإخبار الزبون قبل إضافة أي خيارات."}
+                </Text>
               </View>
-              <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "900", textAlign: "right" }}>مدة التوقف</Text>
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                {([5, 10, 15] as const).map((minutes) => (
-                  <TouchableOpacity key={minutes} disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); void submitTripChange("trip_options", { extra_minutes: minutes }); }} style={{ flex: 1, backgroundColor: "#F2F5F9", borderRadius: 12, paddingVertical: 13, alignItems: "center" }}>
-                    <Text style={{ color: palette.ink, fontWeight: "900" }}>{minutes} دقائق</Text>
+              {request.type === "service" ? (
+                <>
+                  <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "900", textAlign: "right" }}>خيارات العمل الميداني</Text>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); openTripChangePicker("second_destination"); }} style={{ minHeight: 66, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 12 }}>
+                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                      <Text style={{ color: palette.muted, fontSize: 24 }}>📍</Text>
+                      <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "800" }}>إضافة موقع عمل إضافي</Text>
+                    </View>
+                    <Text style={{ color: palette.muted, fontSize: 22 }}>‹</Text>
                   </TouchableOpacity>
-                ))}
+                  <View style={{ paddingVertical: 8, gap: 10 }}>
+                    <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900", textAlign: "right" }}>تمديد وقت الصيانة</Text>
+                    <View style={{ flexDirection: "row", gap: 9 }}>
+                      {([0.5, 1, 2] as const).map((hours) => (
+                        <TouchableOpacity key={hours} accessibilityRole="button" accessibilityState={{ selected: tripOptionsDraftWorkHours === hours }} onPress={() => setTripOptionsDraftWorkHours((value) => value === hours ? null : hours)} style={{ flex: 1, borderRadius: 13, paddingVertical: 14, alignItems: "center", backgroundColor: tripOptionsDraftWorkHours === hours ? "#EAF2FF" : "#F2F3F5", borderWidth: 1, borderColor: tripOptionsDraftWorkHours === hours ? "#174EA6" : "#E5E7EB" }}>
+                          <Text style={{ color: tripOptionsDraftWorkHours === hours ? "#174EA6" : palette.ink, fontWeight: "900" }}>{hours === 0.5 ? "30 دقيقة" : hours === 1 ? "ساعة" : "ساعتان"}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <Text style={{ color: palette.ink, fontSize: 18, fontWeight: "900", textAlign: "right" }}>{request.vehicle_category === "large" ? "خيارات التحميل والتنزيل" : "خيارات الرحلة"}</Text>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); openTripChangePicker("destination"); }} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
+                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                      <Text style={{ color: palette.muted, fontSize: 23 }}>📍</Text>
+                      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: "800" }}>تغيير الوجهة</Text>
+                    </View>
+                    <Text style={{ color: palette.muted, fontSize: 22 }}>‹</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => { setTripOptionsVisible(false); openTripChangePicker("second_destination"); }} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
+                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                      <Text style={{ color: palette.muted, fontSize: 23 }}>➕</Text>
+                      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: "800" }}>{request.vehicle_category === "large" ? "إضافة نقطة تحميل أو تنزيل" : "الوجهة الثانية"}</Text>
+                    </View>
+                    <Text style={{ color: palette.muted, fontSize: 22 }}>‹</Text>
+                  </TouchableOpacity>
+                  {request.vehicle_category !== "large" && (
+                    <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: tripOptionsDraftRoundTrip }} onPress={() => setTripOptionsDraftRoundTrip((value) => !value)} style={{ minHeight: 72, borderBottomWidth: 1, borderBottomColor: "#E7E9ED", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 12 }}>
+                      <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
+                        <Text style={{ color: palette.muted, fontSize: 24 }}>⇄</Text>
+                        <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "800" }}>رحلة ذهاب وإياب</Text>
+                      </View>
+                      <View style={{ width: 48, height: 28, borderRadius: 16, backgroundColor: tripOptionsDraftRoundTrip ? "#174EA6" : "#D7D9DD", padding: 3, justifyContent: "center", alignItems: tripOptionsDraftRoundTrip ? "flex-end" : "flex-start" }}>
+                        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#FFFFFF" }} />
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                  <View style={{ paddingVertical: 8, gap: 10 }}>
+                    <Text style={{ color: palette.ink, fontSize: 16, fontWeight: "900", textAlign: "right" }}>{request.vehicle_category === "large" ? "مدة التوقف للتحميل أو التنزيل" : "التوقف في الطريق"}</Text>
+                    <View style={{ flexDirection: "row", gap: 9 }}>
+                      {([0, 5, 10, 15] as const).map((minutes) => (
+                        <TouchableOpacity key={minutes} accessibilityRole="button" accessibilityState={{ selected: tripOptionsDraftStopMinutes === minutes }} onPress={() => setTripOptionsDraftStopMinutes((value) => value === minutes ? null : minutes)} style={{ flex: 1, borderRadius: 13, paddingVertical: 14, alignItems: "center", backgroundColor: tripOptionsDraftStopMinutes === minutes ? "#EAF2FF" : "#F2F3F5", borderWidth: 1, borderColor: tripOptionsDraftStopMinutes === minutes ? "#174EA6" : "#E5E7EB" }}>
+                          <Text style={{ color: tripOptionsDraftStopMinutes === minutes ? "#174EA6" : palette.ink, fontWeight: "900" }}>{minutes === 0 ? "بدون توقف" : `${minutes} دقائق`}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                </>
+              )}
+              <View style={{ backgroundColor: "#F6F7F9", borderRadius: 14, padding: 14, gap: 5 }}>
+                <Text style={{ color: palette.muted, fontSize: 11, textAlign: "right" }}>مبلغ الرحلة الحالي</Text>
+                <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "900", textAlign: "right" }}>{(request.customer_payable ?? request.price_estimate ?? request.customer_price) != null ? Number(request.customer_payable ?? request.price_estimate ?? request.customer_price).toLocaleString("en-US") + " دينار" : request.pricing_mode === "negotiable" ? "قابل للتفاوض" : "غير محدد"}</Text>
+                <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right", lineHeight: 17 }}>{request.type === "service" ? "تمديد وقت العمل أو إضافة موقع لا يُعتمد إلا بعد موافقة الطرف الآخر." : "السعر النهائي يُعاد احتسابه وفق المسار والتعرفة المعتمدة بعد موافقة الطرف الآخر."}</Text>
               </View>
-              <TouchableOpacity onPress={() => setTripOptionsVisible(false)} style={{ padding: 12, alignItems: "center" }}>
-                <Text style={{ color: palette.muted, fontWeight: "800" }}>إغلاق</Text>
+            </ScrollView>
+            <View style={{ borderTopWidth: 1, borderTopColor: "#E9EBEF", paddingHorizontal: 18, paddingTop: 13, paddingBottom: 8, flexDirection: "row", gap: 12 }}>
+              <TouchableOpacity disabled={tripChangeBusy} onPress={() => setTripOptionsVisible(false)} style={{ flex: 1, borderRadius: 13, paddingVertical: 15, alignItems: "center", backgroundColor: "#F0F1F3" }}>
+                <Text style={{ color: palette.muted, fontSize: 15, fontWeight: "800" }}>إنهاء</Text>
+              </TouchableOpacity>
+              <TouchableOpacity disabled={tripChangeBusy || (request.type === "service" ? tripOptionsDraftWorkHours == null : request.vehicle_category === "large" ? (tripOptionsDraftStopMinutes ?? 0) === Number(request.extra_minutes ?? 0) : (tripOptionsDraftRoundTrip ? request.trip_type === "round_trip" : (request.trip_type ?? "one_way") === "one_way") && (tripOptionsDraftStopMinutes ?? 0) === Number(request.extra_minutes ?? 0))} onPress={() => { const payload: TripChangePayload = request.type === "service" ? { extra_work_hours: tripOptionsDraftWorkHours ?? 0 } : { ...(request.vehicle_category === "large" ? {} : { trip_type: tripOptionsDraftRoundTrip ? "round_trip" : "one_way" }), extra_minutes: tripOptionsDraftStopMinutes ?? 0 }; setTripOptionsVisible(false); void submitTripChange("trip_options", payload); }} style={{ flex: 1, borderRadius: 13, paddingVertical: 15, alignItems: "center", backgroundColor: tripChangeBusy ? "#A9B7D0" : "#1717E8" }}>
+                <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "900" }}>{tripChangeBusy ? "جارٍ الإرسال…" : "تأكيد"}</Text>
               </TouchableOpacity>
             </View>
           </View>
