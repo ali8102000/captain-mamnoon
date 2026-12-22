@@ -177,19 +177,24 @@ AS $$
 DECLARE
   v_proposal public.trip_change_proposals%ROWTYPE;
   v_request public.service_requests%ROWTYPE;
+  v_request_id uuid;
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'unauthorized'; END IF;
   IF _decision NOT IN ('approved','rejected') THEN RAISE EXCEPTION 'invalid_trip_change_decision'; END IF;
+  SELECT request_id INTO v_request_id FROM public.trip_change_proposals WHERE id = _proposal_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'trip_change_proposal_unavailable'; END IF;
+  SELECT * INTO v_request FROM public.service_requests WHERE id = v_request_id FOR UPDATE;
+  IF NOT FOUND OR v_request.status::text NOT IN ('accepted','in_progress')
+     OR NOT (v_request.customer_id = auth.uid() OR v_request.provider_id = auth.uid()) THEN
+    RAISE EXCEPTION 'trip_change_request_unavailable';
+  END IF;
   SELECT * INTO v_proposal FROM public.trip_change_proposals
-  WHERE id = _proposal_id FOR UPDATE;
+  WHERE id = _proposal_id AND request_id = v_request_id FOR UPDATE;
   IF NOT FOUND OR v_proposal.target_user <> auth.uid() OR v_proposal.status <> 'pending'
      OR v_proposal.expires_at <= now() THEN
     RAISE EXCEPTION 'trip_change_proposal_unavailable';
   END IF;
-  SELECT * INTO v_request FROM public.service_requests
-  WHERE id = v_proposal.request_id FOR UPDATE;
-  IF NOT FOUND OR v_request.status::text NOT IN ('accepted','in_progress')
-     OR NOT (v_request.customer_id = auth.uid() OR v_request.provider_id = auth.uid()) THEN
+  IF NOT (v_request.customer_id = auth.uid() OR v_request.provider_id = auth.uid()) THEN
     RAISE EXCEPTION 'trip_change_request_unavailable';
   END IF;
   UPDATE public.trip_change_proposals
@@ -215,18 +220,20 @@ AS $$
 DECLARE
   v_proposal public.trip_change_proposals%ROWTYPE;
   v_request public.service_requests%ROWTYPE;
+  v_request_id uuid;
   v_payload jsonb;
 BEGIN
-  SELECT * INTO v_proposal FROM public.trip_change_proposals
-  WHERE id = _proposal_id FOR UPDATE;
-  IF NOT FOUND OR v_proposal.status <> 'approved' OR v_proposal.expires_at <= now() THEN
-    RAISE EXCEPTION 'approved_trip_change_unavailable';
-  END IF;
-  SELECT * INTO v_request FROM public.service_requests
-  WHERE id = v_proposal.request_id FOR UPDATE;
+  SELECT request_id INTO v_request_id FROM public.trip_change_proposals WHERE id = _proposal_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'approved_trip_change_unavailable'; END IF;
+  SELECT * INTO v_request FROM public.service_requests WHERE id = v_request_id FOR UPDATE;
   IF NOT FOUND OR v_request.status::text NOT IN ('accepted','in_progress')
      OR v_request.provider_id IS NULL THEN
     RAISE EXCEPTION 'trip_change_request_unavailable';
+  END IF;
+  SELECT * INTO v_proposal FROM public.trip_change_proposals
+  WHERE id = _proposal_id AND request_id = v_request_id FOR UPDATE;
+  IF NOT FOUND OR v_proposal.status <> 'approved' OR v_proposal.expires_at <= now() THEN
+    RAISE EXCEPTION 'approved_trip_change_unavailable';
   END IF;
   v_payload := v_proposal.payload;
 
