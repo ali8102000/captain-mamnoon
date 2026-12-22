@@ -89,8 +89,11 @@ BEGIN
     RAISE EXCEPTION 'trip_change_not_participant';
   END IF;
 
-  SELECT array_agg(key) INTO v_keys FROM jsonb_object_keys(_payload) AS key;
+  SELECT array_agg(k) INTO v_keys FROM jsonb_object_keys(_payload) AS keys(k);
   IF v_request.type::text = 'service' THEN
+    IF v_request.provider_role IS DISTINCT FROM 'worker' THEN
+      RAISE EXCEPTION 'trip_change_requires_usta_provider';
+    END IF;
     IF _change_type <> 'trip_options'
        OR NOT (v_keys <@ ARRAY['extra_work_hours','extra_stops']::text[]) THEN
       RAISE EXCEPTION 'invalid_service_change_fields';
@@ -229,6 +232,9 @@ BEGIN
   v_payload := v_proposal.payload;
 
   IF v_request.type::text = 'service' THEN
+    IF v_request.provider_role IS DISTINCT FROM 'worker' THEN
+      RAISE EXCEPTION 'trip_change_requires_usta_provider';
+    END IF;
     IF v_payload ? 'extra_work_hours' THEN
       UPDATE public.service_requests
       SET work_hours = coalesce(work_hours,0) + (v_payload->>'extra_work_hours')::numeric,
