@@ -26,4 +26,7 @@ assert.match(screen, /accessibilityLabel="خيارات أمان الرحلة"/, 
 assert.match(screen, /Share\.share\(/, "safety menu must share the current trip location");
 assert.match(screen, /router\.push\("\/support"\)/, "safety menu must provide a support route");
 
+assert.match(screen, /وقت الوصول المتوقع/, "provider tracking card must show the ETA");
+assert.match(screen, /المبلغ المستحق من الزبون/, "provider tracking card must show the customer fare when available");
+
 console.log("Live tracking map regression checks passed.");
