@@ -201,7 +201,7 @@ async function finalizeApprovedTripChange(user:any,admin:any,proposalId:string):
     return json({error:"طلب التعديل غير موجود أو لم تتم الموافقة عليه من الطرف الآخر."},403);
   }
   const {data:request,error:requestError}=await admin.from("service_requests")
-    .select("id,customer_id,provider_id,type,status,vehicle_category,pickup_lat,pickup_lng,dest_lat,dest_lng,extra_stops,trip_type,extra_minutes,taxi_urgency_enabled,work_hours")
+    .select("id,customer_id,provider_id,provider_role,type,status,vehicle_category,pickup_lat,pickup_lng,dest_lat,dest_lng,extra_stops,trip_type,extra_minutes,taxi_urgency_enabled,work_hours")
     .eq("id",proposal.request_id).maybeSingle();
   if(requestError||!request) return json({error:"تعذّر تحميل بيانات الرحلة."},503);
   if(!["accepted","in_progress"].includes(String(request.status))||!request.provider_id) {
@@ -209,6 +209,7 @@ async function finalizeApprovedTripChange(user:any,admin:any,proposalId:string):
   }
   const payload=proposal.payload??{};
   if(request.type==="service") {
+    if(request.provider_role!=="worker") return json({error:"تعديلات مواقع العمل والمدة متاحة لطلبات الأسطة فقط.",code:"TRIP_CHANGE_REQUIRES_USTA"},403);
     const hasWorkHours=Object.prototype.hasOwnProperty.call(payload,"extra_work_hours");
     const hasExtraSites=Object.prototype.hasOwnProperty.call(payload,"extra_stops");
     const addedHours=hasWorkHours?Number(payload.extra_work_hours):0;
