@@ -2962,15 +2962,17 @@ export default function RequestDetail() {
                       ))}
                     </View>
                   </View>
-                  <TouchableOpacity disabled={tripChangeBusy || tripChangePending} onPress={() => setSelectedTripType(value => value === "round_trip" ? "one_way" : "round_trip")} style={{ minHeight: 76, borderBottomWidth: 1, borderBottomColor: "#E6E7E9", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 }}>
-                    <View style={{ width: 48, height: 27, borderRadius: 15, backgroundColor: selectedTripType === "round_trip" ? "#174EA6" : "#BFC3C8", justifyContent: "center", padding: 3, alignItems: selectedTripType === "round_trip" ? "flex-end" : "flex-start" }}>
-                      <View style={{ width: 21, height: 21, borderRadius: 11, backgroundColor: "#FFFFFF" }} />
-                    </View>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-                      <Text style={{ color: "#292D35", fontSize: 17 }}>رحلة ذهاب وإياب</Text>
-                      <Text style={{ color: "#737982", fontSize: 24 }}>⇄</Text>
-                    </View>
-                  </TouchableOpacity>
+                  {request.vehicle_category !== "large" && (
+                    <TouchableOpacity disabled={tripChangeBusy || tripChangePending} onPress={() => setSelectedTripType(value => value === "round_trip" ? "one_way" : "round_trip")} style={{ minHeight: 76, borderBottomWidth: 1, borderBottomColor: "#E6E7E9", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 }}>
+                      <View style={{ width: 48, height: 27, borderRadius: 15, backgroundColor: selectedTripType === "round_trip" ? "#174EA6" : "#BFC3C8", justifyContent: "center", padding: 3, alignItems: selectedTripType === "round_trip" ? "flex-end" : "flex-start" }}>
+                        <View style={{ width: 21, height: 21, borderRadius: 11, backgroundColor: "#FFFFFF" }} />
+                      </View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                        <Text style={{ color: "#292D35", fontSize: 17 }}>رحلة ذهاب وإياب</Text>
+                        <Text style={{ color: "#737982", fontSize: 24 }}>⇄</Text>
+                      </View>
+                    </TouchableOpacity>
+                  )}
                 </>
               )}
             </ScrollView>
@@ -2988,7 +2990,9 @@ export default function RequestDetail() {
                   onPress={() => {
                     const payload: TripChangePayload = request.type === "service"
                       ? { extra_work_hours: selectedWorkHours }
-                      : { trip_type: selectedTripType, extra_minutes: selectedStopMinutes };
+                      : request.vehicle_category === "large"
+                        ? { extra_minutes: selectedStopMinutes }
+                        : { trip_type: selectedTripType, extra_minutes: selectedStopMinutes };
                     setTripOptionsVisible(false);
                     void submitTripChange("trip_options", payload);
                   }}
