@@ -2969,7 +2969,7 @@ export default function RequestDetail() {
               )}
               <View style={{ backgroundColor: "#F6F7F9", borderRadius: 14, padding: 14, gap: 5 }}>
                 <Text style={{ color: palette.muted, fontSize: 11, textAlign: "right" }}>مبلغ الرحلة الحالي</Text>
-                <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "900", textAlign: "right" }}>{request.customer_payable ?? request.price_estimate ?? request.customer_price != null ? Number(request.customer_payable ?? request.price_estimate ?? request.customer_price).toLocaleString("en-US") + " دينار" : request.pricing_mode === "negotiable" ? "قابل للتفاوض" : "غير محدد"}</Text>
+                <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "900", textAlign: "right" }}>{(request.customer_payable ?? request.price_estimate ?? request.customer_price) != null ? Number(request.customer_payable ?? request.price_estimate ?? request.customer_price).toLocaleString("en-US") + " دينار" : request.pricing_mode === "negotiable" ? "قابل للتفاوض" : "غير محدد"}</Text>
                 <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right", lineHeight: 17 }}>{request.type === "service" ? "تمديد وقت العمل أو إضافة موقع لا يُعتمد إلا بعد موافقة الطرف الآخر." : "السعر النهائي يُعاد احتسابه وفق المسار والتعرفة المعتمدة بعد موافقة الطرف الآخر."}</Text>
               </View>
             </ScrollView>
