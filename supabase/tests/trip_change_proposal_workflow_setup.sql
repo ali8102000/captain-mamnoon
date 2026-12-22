@@ -37,3 +37,4 @@ CREATE TABLE public.service_requests (
   fare_breakdown jsonb,
   is_intercity boolean NOT NULL DEFAULT false
 );
+\nGRANT SELECT ON public.service_requests TO authenticated;\n
