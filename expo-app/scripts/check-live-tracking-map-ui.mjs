@@ -41,4 +41,5 @@ assert.match(screen, /maxHeight: "50%"/, "tracking sheet must match the referenc
 assert.match(screen, /top: 210, zIndex: 30/, "recenter control must not overlap the safety button");
 assert.match(screen, /gap: 56/, "home and safety buttons must use the reference vertical spacing");
 
+assert.match(screen, /minHeight: "46%"/, "collapsed tracking sheet must occupy approximately the lower half of the reference screen");
 console.log("Live tracking map regression checks passed.");
