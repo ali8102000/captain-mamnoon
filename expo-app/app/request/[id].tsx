@@ -206,17 +206,18 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
 }
 
 function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordinate: Coordinates; title: string; kind?: "customer" | "provider" }) {
-  const main = kind === "provider" ? "#087653" : "#1769D2";
-  const light = kind === "provider" ? "#9CF3D2" : "#BFE2FF";
-  return <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 1 }} tracksViewChanges>
-    <Svg width={54} height={64} viewBox="0 0 108 128">
-      <SvgEllipse cx="54" cy="118" rx="22" ry="7" fill="#0B1724" opacity={0.22}/>
-      <SvgPath d="M54 6C28 6 8 26 8 52C8 84 54 112 54 112C54 112 100 84 100 52C100 26 80 6 54 6Z" fill={main} stroke="#FFFFFF" strokeWidth="6"/>
-      <SvgEllipse cx="39" cy="29" rx="17" ry="8" fill="#FFFFFF" opacity={0.24}/>
-      <SvgCircle cx="54" cy="51" r="24" fill="#FFFFFF" stroke={light} strokeWidth="4"/>
-      <SvgCircle cx="54" cy="51" r="11" fill={main}/><SvgCircle cx="50" cy="47" r="4" fill="#FFFFFF" opacity={0.8}/>
-    </Svg>
-  </Marker>;
+  const label = title === "نقطة انطلاق الزبون" ? "الانطلاق" : title;
+  const dotColor = kind === "provider" ? "#087653" : "#F28C28";
+  return (
+    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 1 }} tracksViewChanges>
+      <View style={{ alignItems: "center", justifyContent: "center", gap: 5 }}>
+        <View style={{ backgroundColor: "#FFFFFF", borderRadius: 13, borderWidth: 1, borderColor: "#E7E9ED", paddingHorizontal: 12, paddingVertical: 7, minWidth: 82, alignItems: "center", shadowColor: "#101828", shadowOpacity: 0.16, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+          <Text style={{ color: "#252A34", fontSize: 12, fontWeight: "900" }}>{label}</Text>
+        </View>
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: dotColor, borderWidth: 3, borderColor: "#FFFFFF", shadowColor: "#101828", shadowOpacity: 0.2, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 5 }} />
+      </View>
+    </Marker>
+  );
 }
 
 function ServicePhotoMarker({ coordinate, imageSource, title }: { coordinate: Coordinates; imageSource: any; title: string }) {
