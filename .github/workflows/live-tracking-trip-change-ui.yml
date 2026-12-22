@@ -1,0 +1,29 @@
+name: Live tracking and trip change UI contract
+on:
+  pull_request:
+    paths:
+      - "expo-app/app/request/[id].tsx"
+      - "expo-app/src/components/mamnoon-map.tsx"
+      - "expo-app/src/lib/trip-change.ts"
+      - "expo-app/scripts/check-live-tracking-map-ui.mjs"
+      - ".github/workflows/live-tracking-trip-change-ui.yml"
+  push:
+    branches: [main]
+    paths:
+      - "expo-app/app/request/[id].tsx"
+      - "expo-app/src/components/mamnoon-map.tsx"
+      - "expo-app/src/lib/trip-change.ts"
+      - "expo-app/scripts/check-live-tracking-map-ui.mjs"
+      - ".github/workflows/live-tracking-trip-change-ui.yml"
+permissions:
+  contents: read
+jobs:
+  tracking-ui-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify tracking, map picking, approvals, and Usta work-site flows
+        run: node expo-app/scripts/check-live-tracking-map-ui.mjs
