@@ -26,6 +26,10 @@ assert.match(map, /onPress\?: \(coordinate: MamnoonCoordinate\) => void/, "map m
 assert.match(screen, /enableTreasureMagnifier=\{false\}/, "provider apps must never overlay treasure artwork on geographic tracking maps");
 assert.match(screen, /submitTripChangeProposal/, "tracking UI must submit trip change proposals through the client helper");
 assert.match(screen, /trip_change_proposals/, "tracking UI must subscribe to trip change proposals");
+assert.match(screen, /const tripChangePending = tripChangeProposal\?\.status === "pending"/, "pending trip changes must respect their expiry timestamp");
+assert.match(screen, /tripChangeExpiresAt > dispatchClock/, "expired pending proposals must stop blocking new changes in real time");
+assert.match(screen, /tripChangeExpired/, "expired proposals must be shown as expired instead of pending");
+assert.match(screen, /if \(tripChangeBusy \|\| tripChangePending\) return;/, "only a genuinely unexpired proposal may block trip options");
 assert.match(finalizer, /provider_role,type,status/, "trusted finalizer must load the provider role for service requests");
 assert.match(finalizer, /request\.provider_role!==\"worker\"[\s\S]{0,160}TRIP_CHANGE_REQUIRES_USTA/,
   "only an assigned Usta provider may finalize service work-site or duration changes");
