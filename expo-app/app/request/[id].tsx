@@ -2167,11 +2167,9 @@ export default function RequestDetail() {
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة محطة</Text>
                   </TouchableOpacity>
-                  {request.vehicle_category !== "large" && (
-                    <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                       <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>ذهاب وإياب / توقف</Text>
                     </TouchableOpacity>
-                  )}
                 </>
               )}
               {request.type === "taxi" && request.vehicle_category === "large" && (
@@ -2183,13 +2181,8 @@ export default function RequestDetail() {
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة موقع عمل ثانٍ</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity disabled={tripChangeBusy} onPress={() => Alert.alert("تمديد مدة العمل", "اختر المدة الإضافية. لن تُعتمد إلا بعد موافقة الطرف الآخر.", [
-                    { text: "30 دقيقة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 0.5 }); } },
-                    { text: "ساعة", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 1 }); } },
-                    { text: "ساعتان", onPress: () => { void submitTripChange("trip_options", { extra_work_hours: 2 }); } },
-                    { text: "إلغاء", style: "cancel" },
-                  ])} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
-                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>تمديد مدة العمل</Text>
+                  <TouchableOpacity disabled={tripChangeBusy || tripChangePending} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                    <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>خيارات العمل والمدة</Text>
                   </TouchableOpacity>
                 </>
               )}
