@@ -5,6 +5,7 @@ import {
   View,
   Text,
   Image,
+  Share,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -54,6 +55,7 @@ import { palette, radius } from "@/styles/theme";
 import { callMamnoonMapsApi } from "@/lib/maps-api";
 import { callMamnoonPhone } from "@/lib/contact-actions";
 import { submitTripChangeProposal, respondToTripChangeProposal, finalizeApprovedTripChange, type TripChangeKind, type TripChangePayload } from "@/lib/trip-change";
+import { snapCoordinateToRoute, updateGpsKalman, type GpsKalmanState } from "@/lib/live-location-filter";
 
 let liveLocationChannelSequence = 0;
 
@@ -162,42 +164,44 @@ type ChatMessage = {
   sender_id: string;
   content: string;
   created_at: string;
+  read_at?: string | null;
 };
 
 
-function TaxiCarMarker({ coordinate, heading }: { coordinate: Coordinates; heading?: number | null; imageSource?: any; imageUri?: string }) {
+function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coordinates; heading?: number | null; imageSource?: any }) {
   const lastCoordinateRef = useRef(coordinate);
   const rotation = useSharedValue(Number.isFinite(heading) ? Number(heading) : 0);
+
   useEffect(() => {
     const previous = lastCoordinateRef.current;
-    const movedMeters = Math.hypot((coordinate.latitude - previous.latitude) * 111320, (coordinate.longitude - previous.longitude) * 111320 * Math.cos(coordinate.latitude * Math.PI / 180));
+    const movedMeters = Math.hypot(
+      (coordinate.latitude - previous.latitude) * 111320,
+      (coordinate.longitude - previous.longitude) * 111320 * Math.cos(coordinate.latitude * Math.PI / 180),
+    );
     let nextHeading = heading != null && Number.isFinite(heading) ? Number(heading) : null;
     if (nextHeading == null && movedMeters > 1.5) {
-      const p1 = previous.latitude * Math.PI / 180, p2 = coordinate.latitude * Math.PI / 180;
+      const p1 = previous.latitude * Math.PI / 180;
+      const p2 = coordinate.latitude * Math.PI / 180;
       const dl = (coordinate.longitude - previous.longitude) * Math.PI / 180;
-      nextHeading = (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360;
+      const y = Math.sin(dl) * Math.cos(p2);
+      const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+      nextHeading = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
     lastCoordinateRef.current = coordinate;
     if (nextHeading == null) return;
-    const delta = ((nextHeading - rotation.value + 540) % 360) - 180;
-    rotation.value = withTiming(rotation.value + delta, { duration: 700, easing: Easing.out(Easing.cubic) });
+    const current = rotation.value;
+    const delta = ((nextHeading - current + 540) % 360) - 180;
+    rotation.value = withTiming(current + delta, { duration: 700, easing: Easing.out(Easing.cubic) });
   }, [coordinate.latitude, coordinate.longitude, heading, rotation]);
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: String(rotation.value) + "deg" }] }));
-  return <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
-    <Animated.View style={[{ width: 62, height: 48, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
-      <Svg width={62} height={48} viewBox="0 0 124 96">
-        <SvgEllipse cx="62" cy="82" rx="43" ry="8" fill="#0B1724" opacity={0.25}/>
-        <SvgRect x="20" y="20" width="12" height="54" rx="5" fill="#17212B"/><SvgRect x="92" y="20" width="12" height="54" rx="5" fill="#17212B"/>
-        <SvgPath d="M17 55L25 37Q31 31 42 29L51 13Q54 8 62 8Q70 8 73 13L82 29Q94 31 99 38L107 55L103 72Q62 85 21 72Z" fill="#FBBF24" stroke="#7C4309" strokeWidth="3"/>
-        <SvgPath d="M38 31L48 15Q62 11 76 15L86 31Z" fill="#31566B" stroke="#EAF7FF" strokeWidth="2"/>
-        <SvgPath d="M34 36L90 36L96 54L28 54Z" fill="#F4B52E" stroke="#A85C08" strokeWidth="2"/>
-        <SvgPath d="M31 57L93 57L91 68Q62 77 33 68Z" fill="#C96A08"/>
-        <SvgRect x="53" y="3" width="18" height="8" rx="3" fill="#FFF8E1" stroke="#A16207" strokeWidth="2"/>
-        <SvgEllipse cx="27" cy="72" rx="7" ry="8" fill="#101820" stroke="#A8B3BE" strokeWidth="2"/><SvgEllipse cx="97" cy="72" rx="7" ry="8" fill="#101820" stroke="#A8B3BE" strokeWidth="2"/>
-        <SvgPath d="M24 56L33 56M91 56L100 56" stroke="#FFF7D6" strokeWidth="4" strokeLinecap="round"/>
-      </Svg>
-    </Animated.View>
-  </Marker>;
+
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.value}deg` }] }));
+  return (
+    <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
+      <Animated.View style={[{ width: 82, height: 82, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
+        <Image source={imageSource ?? require("../../assets/markers/captain-car-3d.png")} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
+      </Animated.View>
+    </Marker>
+  );
 }
 
 function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordinate: Coordinates; title: string; kind?: "customer" | "provider" }) {
@@ -216,9 +220,9 @@ function LocationTargetMarker({ coordinate, title, kind = "customer" }: { coordi
 
 function ServicePhotoMarker({ coordinate, imageSource, title }: { coordinate: Coordinates; imageSource: any; title: string }) {
   return (
-    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-      <View style={styles.requestPhotoMarker}>
-        <Image source={imageSource} style={styles.requestPhotoMarkerImage} resizeMode="cover" />
+    <Marker coordinate={coordinate} title={title} anchor={{ x: 0.5, y: 0.72 }} tracksViewChanges>
+      <View style={{ width: 78, height: 88, alignItems: "center", justifyContent: "center" }}>
+        <Image source={imageSource} style={{ width: 78, height: 88 }} resizeMode="contain" accessible accessibilityLabel="فني ممنون ثلاثي الأبعاد" />
       </View>
     </Marker>
   );
@@ -285,6 +289,7 @@ export default function RequestDetail() {
     },
   })).current;
   const [otherLocation, setOtherLocation] = useState<Coordinates | null>(null);
+  const otherLocationKalmanRef = useRef<GpsKalmanState | null>(null);
   const [providerRoutePoints, setProviderRoutePoints] = useState<Coordinates[]>([]);
   const [roadRoutePoints, setRoadRoutePoints] = useState<Coordinates[]>([]);
   const [roadTrafficSegments, setRoadTrafficSegments] = useState<{ startIndex: number; endIndex: number; speed: string }[]>([]);
@@ -297,6 +302,7 @@ export default function RequestDetail() {
   const lastRoadRouteRequestRef = useRef<{ routeKey: string; latitude: number; longitude: number; requestedAt: number } | null>(null);
   const lastRoutePointRef = useRef<{ latitude: number; longitude: number; timestamp: number } | null>(null);
   const [driverEtaMinutes, setDriverEtaMinutes] = useState<number | null>(null);
+  const [providerCommission, setProviderCommission] = useState<{ rate: number | null; amount: number | null }>({ rate: null, amount: null });
   const [freshnessClock, setFreshnessClock] = useState(Date.now());
   const lastEtaRequestRef = useRef<{ latitude: number; longitude: number; requestedAt: number } | null>(null);
   const etaSequenceRef = useRef(0);
@@ -365,6 +371,7 @@ export default function RequestDetail() {
       .subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
   }, [request?.id, request?.status, user?.id]);
+  const unreadMessageCount = messages.filter((message) => message.sender_id !== user?.id && !message.read_at).length;
   const canAccept = Boolean(
     request &&
     (request.type === "service" ? Boolean(activeOffer) : !request.provider_id) &&
@@ -377,13 +384,40 @@ export default function RequestDetail() {
     request && (isProvider || isCustomer) && isActive &&
     (request.type === "taxi" || request.type === "service")
   );
-  const providerLiveLocation = isCustomer ? otherLocation : myLocation;
+  const routeMatchedOtherLocation = isCustomer && otherLocation ? snapCoordinateToRoute(otherLocation, roadRoutePoints, 40) : otherLocation;
+  const providerLiveLocation = isCustomer ? routeMatchedOtherLocation : myLocation;
   // Keep the provider's request details expanded across realtime status refreshes.
   useEffect(() => {
     setTrackingSheetExpanded(false);
   }, [request?.id]);
   const driverLocationFresh = Boolean(providerLiveLocation?.updatedAt && Number.isFinite(Date.parse(providerLiveLocation.updatedAt)) && freshnessClock - Date.parse(providerLiveLocation.updatedAt) < 25000);
   const currentUserId = user?.id;
+  useEffect(() => {
+    let active = true;
+    setProviderCommission({ rate: null, amount: null });
+    if (!isProvider || !request?.id || !user?.id || !["accepted", "in_progress"].includes(request.status)) {
+      return () => { active = false; };
+    }
+    // Read only this provider's ledger row; applied rate metadata is server-authored.
+    void supabase
+      .from("account_wallet_transactions")
+      .select("amount_iqd, metadata")
+      .eq("user_id", user.id)
+      .eq("provider_reference", request.id)
+      .eq("provider", "mamnoon")
+      .eq("transaction_type", "deduction")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        const rate = Number((data.metadata as Record<string, unknown> | null)?.commission_rate_percent);
+        const amount = Math.abs(Number(data.amount_iqd));
+        setProviderCommission({
+          rate: Number.isFinite(rate) ? rate : null,
+          amount: Number.isFinite(amount) ? amount : null,
+        });
+      });
+    return () => { active = false; };
+  }, [isProvider, request?.id, request?.status, user?.id]);
   useEffect(() => {
     lastRoutePointRef.current = null;
     lastRoadRouteRequestRef.current = null;
@@ -693,7 +727,7 @@ export default function RequestDetail() {
     }
     const { data, error } = await supabase
       .from("messages")
-      .select("id, chat_id, sender_id, content, created_at, sender:profiles(full_name)")
+      .select("id, chat_id, sender_id, content, created_at, read_at, sender:profiles(full_name)")
       .eq("chat_id", chatId)
       .order("created_at", { ascending: true });
     if (!error) setMessages((data ?? []) as ChatMessage[]);
@@ -758,6 +792,11 @@ export default function RequestDetail() {
           }
           void loadMessages();
         },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` },
+        () => { void loadMessages(); },
       )
       .subscribe();
     loadMessages();
@@ -902,6 +941,7 @@ export default function RequestDetail() {
   }, [isActive, id]);
 
   useEffect(() => {
+    otherLocationKalmanRef.current = null;
     if (!isActive || !currentUserId) {
       setOtherLocation(null);
       return;
@@ -909,14 +949,36 @@ export default function RequestDetail() {
     const otherId = isCustomer ? currentProviderId : currentCustomerId;
     if (!otherId) return;
 
-    supabase
+    const applyOtherLocation = (
+      latitude: number,
+      longitude: number,
+      heading: number | null | undefined,
+      updatedAt: string | undefined,
+      accuracyMeters = 15,
+    ) => {
+      const filtered = updateGpsKalman(
+        otherLocationKalmanRef.current,
+        { latitude, longitude, heading, updatedAt },
+        accuracyMeters,
+      );
+      if (!filtered) return;
+      otherLocationKalmanRef.current = filtered.state;
+      setOtherLocation({
+        latitude: filtered.position.latitude,
+        longitude: filtered.position.longitude,
+        heading: filtered.position.heading,
+        updatedAt: filtered.position.updatedAt ?? undefined,
+      });
+    };
+
+    void supabase
       .from("live_locations")
-.select("user_id, lat, lng, heading, updated_at")
+      .select("user_id, lat, lng, heading, updated_at")
       .eq("request_id", id)
       .eq("user_id", otherId)
       .maybeSingle()
       .then(({ data }) => {
-        if (data) setOtherLocation({ latitude: data.lat, longitude: data.lng, heading: data.heading, updatedAt: data.updated_at });
+        if (data) applyOtherLocation(data.lat, data.lng, data.heading, data.updated_at);
       });
 
     const channel = supabase
@@ -930,14 +992,36 @@ export default function RequestDetail() {
           filter: `request_id=eq.${id}`,
         },
         (payload) => {
-          const row = payload.new as { user_id?: string; lat?: number; lng?: number; heading?: number | null; updated_at?: string };
+          const row = payload.new as { user_id?: string; lat?: number; lng?: number; heading?: number | null; updated_at?: string; provider_role?: string | null };
           if (
             row.user_id === otherId &&
-            (isCustomer || (row as any).provider_role === request?.provider_role) &&
+            (isCustomer || row.provider_role === request?.provider_role) &&
             typeof row.lat === "number" &&
             typeof row.lng === "number"
           ) {
-            setOtherLocation({ latitude: row.lat, longitude: row.lng, heading: row.heading, updatedAt: row.updated_at });
+            applyOtherLocation(row.lat, row.lng, row.heading, row.updated_at);
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "trip_location_points",
+          filter: `request_id=eq.${id}`,
+        },
+        (payload) => {
+          const row = payload.new as { user_id?: string; role?: string; provider_role?: string | null; lat?: number; lng?: number; heading?: number | null; accuracy_m?: number | null; recorded_at?: string };
+          const expectedRole = isCustomer ? "provider" : "customer";
+          if (
+            row.user_id === otherId &&
+            row.role === expectedRole &&
+            (isCustomer || row.provider_role === request?.provider_role) &&
+            typeof row.lat === "number" &&
+            typeof row.lng === "number"
+          ) {
+            applyOtherLocation(row.lat, row.lng, row.heading, row.recorded_at, Number(row.accuracy_m ?? 15));
           }
         },
       )
@@ -954,6 +1038,7 @@ export default function RequestDetail() {
     currentProviderId,
     currentCustomerId,
     currentUserId,
+    request?.provider_role,
   ]);
 
   useEffect(() => {
@@ -1938,9 +2023,13 @@ export default function RequestDetail() {
                 )}
                 {driverLocationFresh && (isProvider ? myLocation : otherLocation) && (
                   <TaxiCarMarker
-                    coordinate={(isProvider ? myLocation : otherLocation)!}
-                    heading={(isProvider ? myLocation : otherLocation)?.heading}
-                    imageSource={undefined}
+                    coordinate={(isProvider ? myLocation : routeMatchedOtherLocation)!}
+                    heading={(isProvider ? myLocation : routeMatchedOtherLocation)?.heading}
+                    imageSource={request.vehicle_category === "large"
+                      ? request.vehicle_type === "kia_passenger"
+                        ? require("../../assets/markers/kia-passenger-iraqi-3d.png")
+                        : require("../../assets/markers/kia-cargo-3d.png")
+                      : require("../../assets/markers/captain-car-3d.png")}
                   />
                 )}
                 {(isProvider ? otherLocation : myLocation) && (
@@ -1958,7 +2047,7 @@ export default function RequestDetail() {
                 {driverLocationFresh && (isProvider ? myLocation : otherLocation) && (
                   <ServicePhotoMarker
                     coordinate={(isProvider ? myLocation : otherLocation)!}
-                    imageSource={SERVICE_IMAGES[request.services?.slug ?? ""] ?? service_general}
+                    imageSource={require("../../assets/markers/usta-technician-3d.png")}
                     title={request.services?.name_ar || "مقدم الخدمة"}
                   />
                 )}
@@ -1972,10 +2061,33 @@ export default function RequestDetail() {
             )}
           </MapView>
         )}
-        {acceptedMapMode && (
+                {acceptedMapMode && (
+          <View pointerEvents="box-none" style={{ position: "absolute", top: 26, left: 16, right: 16, zIndex: 40, flexDirection: "row", justifyContent: "space-between" }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="الملف الشخصي" onPress={() => router.push("/profile")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+              <Svg width={25} height={25} viewBox="0 0 24 24"><SvgPath d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-1.5A4.5 4.5 0 0 1 8.5 15h7a4.5 4.5 0 0 1 4.5 4.5V21Z" fill="none" stroke="#667085" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+            </TouchableOpacity>
+            <View style={{ alignItems: "center", gap: 56 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="العودة إلى الرئيسية دون إلغاء الطلب" onPress={() => router.push("/home")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+                <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6" fill="none" stroke="#667085" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="خيارات أمان الرحلة" onPress={() => Alert.alert("أمان الرحلة", "اختر الإجراء المطلوب", [
+                { text: "مشاركة موقع الرحلة الحالي", onPress: () => {
+                  const location = isCustomer ? otherLocation ?? myLocation : myLocation ?? otherLocation;
+                  if (!location) { Alert.alert("الموقع غير متاح", "انتظر تحديث موقع الرحلة ثم حاول مجدداً."); return; }
+                  void Share.share({ message: `موقع رحلة ممنون: https://maps.google.com/?q=${location.latitude},${location.longitude}` });
+                }},
+                { text: "التواصل مع الدعم", onPress: () => router.push("/support") },
+                { text: "إغلاق", style: "cancel" },
+              ])} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
+                <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="M12 2.5 19 5v5.6c0 4.5-2.8 8.5-7 10.9-4.2-2.4-7-6.4-7-10.9V5l7-2.5Z" fill="none" stroke="#0B8BCB" strokeWidth={2} strokeLinejoin="round"/><SvgPath d="m9 11.5 2 2 4-4" fill="none" stroke="#0B8BCB" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+{acceptedMapMode && (
           <TouchableOpacity
             onPress={() => setMapFollowEnabled(true)}
-            style={{ position: "absolute", right: 16, top: 122, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
+            style={{ position: "absolute", right: 16, top: 210, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
             accessibilityLabel="إعادة تتبع موقع المركبة"
           >
             <Text style={{ color: "#0B63CE", fontSize: 26, fontWeight: "900" }}>◎</Text>
@@ -2631,6 +2743,7 @@ export default function RequestDetail() {
             </TouchableOpacity>
             {isProvider && otherProfile && !["completed", "cancelled"].includes(request.status) && (
               <View style={styles.collapsedCustomerCard}>
+                <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "center", marginBottom: 4 }}>{request.type === "taxi" ? `${request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "كيا راكب" : "كيا حمل") : request.vehicle_category === "economy" ? "تكسي اقتصادي" : request.vehicle_category === "premium" ? "تكسي متميز" : request.vehicle_category === "luxury" ? "تكسي فاخر" : "تكسي"} — ${request.pickup_text}` : `${request.services?.name_ar || "خدمة ميدانية"} — ${request.pickup_text}`}</Text>
                 <View style={styles.collapsedCustomerIdentity}>
                   <View style={styles.collapsedCustomerAvatar}>
                     {otherProfile.avatar_url && !avatarLoadFailed
@@ -2651,9 +2764,28 @@ export default function RequestDetail() {
                   )}
                   {!!chatId && (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="مراسلة الزبون" onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })} style={styles.collapsedCustomerChat}>
-                      <Text style={styles.collapsedCustomerActionText}>مراسلة الزبون</Text>
+                      <Text style={styles.collapsedCustomerActionText}>مراسلة الزبون</Text>{unreadMessageCount > 0 && <View style={{ position: "absolute", top: -5, right: -5, minWidth: 19, height: 19, borderRadius: 10, backgroundColor: "#DC2626", alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 1.5, borderColor: "#FFFFFF" }}><Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "900" }}>{unreadMessageCount > 9 ? "9+" : unreadMessageCount}</Text></View>}
                     </TouchableOpacity>
                   )}
+                </View>
+                <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: palette.line, gap: 7 }}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>وقت الوصول المتوقع</Text>
+                    <Text style={{ color: palette.brand, fontSize: 12, fontWeight: "900" }}>{driverEtaMinutes != null ? `${driverEtaMinutes} دقيقة` : "جارٍ حساب الوصول"}</Text>
+                  </View>
+                  {(request.customer_price ?? request.price_estimate ?? activeOffer?.proposed_price) != null && (
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                      <Text style={{ color: palette.muted, fontSize: 12, fontWeight: "700" }}>المبلغ المستحق من الزبون</Text>
+                      <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "900" }}>{Number(request.customer_price ?? request.price_estimate ?? activeOffer?.proposed_price).toLocaleString("ar-IQ")} د.ع</Text>
+                    </View>
+                  )}
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "700" }}>عمولة ممنون</Text>
+                    <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "900" }}>
+                      {providerCommission.rate != null ? `${providerCommission.rate.toLocaleString("ar-IQ")}%` : "غير متاحة بعد"}
+                      {providerCommission.amount != null ? ` · ${providerCommission.amount.toLocaleString("ar-IQ")} د.ع` : ""}
+                    </Text>
+                  </View>
                 </View>
               </View>
             )}
@@ -2827,8 +2959,8 @@ const styles = StyleSheet.create({
   containerMap: { backgroundColor: "transparent" },
   fullScreenTrackingMap: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
   headerOnMap: { backgroundColor: "rgba(255,255,255,0.94)", borderBottomColor: "rgba(15,23,42,0.10)", elevation: 4 },
-  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "38%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
-  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: 70, backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
+  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "50%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
+  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: "46%", maxHeight: "50%", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
   collapsedSheetTouch: { gap: 8 },
   collapsedCustomerCard: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.line, gap: 9 },
   collapsedCustomerIdentity: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
