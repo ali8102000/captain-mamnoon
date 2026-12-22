@@ -1,6 +1,9 @@
 name: Trip change proposal SQL tests
 
 on:
+  push:
+    branches:
+      - fix/trip-change-proposal-backend-20261222
   pull_request:
     paths:
       - "supabase/migrations/**"
