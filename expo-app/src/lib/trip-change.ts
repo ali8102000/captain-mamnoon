@@ -40,7 +40,7 @@ export async function submitTripChangeProposal(
   });
   if (error) throw error;
   if (typeof data !== "string" || !data) throw new Error("تعذّر إنشاء طلب تعديل الرحلة.");
-  return data as TripChangeFinalizationResult;
+  return data;
 }
 
 export async function finalizeApprovedTripChange(proposalId: string): Promise<TripChangeFinalizationResult> {
@@ -49,7 +49,7 @@ export async function finalizeApprovedTripChange(proposalId: string): Promise<Tr
   });
   if (error) throw error;
   if (!data?.success) throw new Error(data?.error || "تعذّر اعتماد تعديل الرحلة.");
-  return data;
+  return data as TripChangeFinalizationResult;
 }
 
 export async function respondToTripChangeProposal(
