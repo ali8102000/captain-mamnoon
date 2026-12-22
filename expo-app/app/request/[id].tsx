@@ -1937,8 +1937,8 @@ export default function RequestDetail() {
                 <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6" fill="none" stroke="#667085" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="خيارات أمان الرحلة" onPress={() => Alert.alert("أمان الرحلة", "اختر الإجراء المطلوب", [
-                { text: "مشاركة موقعي الحالي", onPress: () => {
-                  const location = myLocation ?? otherLocation;
+                { text: "مشاركة موقع الرحلة الحالي", onPress: () => {
+                  const location = isCustomer ? otherLocation ?? myLocation : myLocation ?? otherLocation;
                   if (!location) { Alert.alert("الموقع غير متاح", "انتظر تحديث موقع الرحلة ثم حاول مجدداً."); return; }
                   void Share.share({ message: `موقع رحلة ممنون: https://maps.google.com/?q=${location.latitude},${location.longitude}` });
                 }},
