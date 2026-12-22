@@ -336,6 +336,11 @@ export default function RequestDetail() {
   const weeklyRatingNoticeRef = useRef<string | null>(null);
   const isProvider = (request?.provider_id === user?.id && request?.provider_role === activeRole) || (activeRole === "worker" && serviceProviders.some((member) => member.provider_id === user?.id));
   const isCustomer = request?.customer_id === user?.id;
+  const tripChangeExpiresAt = Date.parse(tripChangeProposal?.expires_at ?? "");
+  const tripChangePending = tripChangeProposal?.status === "pending" &&
+    (!Number.isFinite(tripChangeExpiresAt) || tripChangeExpiresAt > dispatchClock);
+  const tripChangeExpired = tripChangeProposal?.status === "expired" ||
+    (tripChangeProposal?.status === "pending" && Number.isFinite(tripChangeExpiresAt) && tripChangeExpiresAt <= dispatchClock);
   const extraStopsRouteKey = JSON.stringify(request?.extra_stops ?? []);
   useEffect(() => {
     if (!request?.id || !user?.id || !["accepted", "in_progress"].includes(request.status)) {
@@ -1333,7 +1338,7 @@ export default function RequestDetail() {
     await submitTripChange("second_destination", { extra_stops: [...existingStops, { label, ...point }] });
   }
   function openTripOptions() {
-    if (tripChangeBusy || tripChangeProposal?.status === "pending") return;
+    if (tripChangeBusy || tripChangePending) return;
     setTripOptionsVisible(true);
   }
   async function respondToTripChange(decision: "approved" | "rejected") {
@@ -2083,7 +2088,7 @@ export default function RequestDetail() {
                     : tripChangeProposal.status === "applied" ? "تم اعتماد تعديل الرحلة"
                     : tripChangeProposal.status === "rejected" ? "تم رفض تعديل الرحلة" : "انتهت صلاحية طلب التعديل"}
                 </Text>
-                {tripChangeProposal.status === "pending" && tripChangeProposal.target_user === user?.id && (
+                {tripChangePending && tripChangeProposal.target_user === user?.id && (
                   <View style={{ flexDirection: "row", gap: 8 }}>
                     <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("rejected"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: "#FDECEC", alignItems: "center" }}>
                       <Text style={{ color: "#B42332", fontSize: 11, fontWeight: "900" }}>رفض</Text>
