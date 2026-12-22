@@ -2897,7 +2897,18 @@ export default function RequestDetail() {
             <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 18, gap: 16 }}>
               <View style={{ alignItems: "center", paddingVertical: 12, gap: 10 }}>
                 <View style={{ width: 220, height: 132, borderRadius: 24, backgroundColor: "#F5F7FA", alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 76 }}>{request.type === "service" ? "🛠️" : request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "🚐" : "🚚") : "🚘"}</Text>
+                  <Image
+                    source={request.type === "service"
+                      ? require("../../assets/markers/usta-technician-3d.png")
+                      : request.vehicle_category === "large"
+                        ? request.vehicle_type === "kia_passenger"
+                          ? require("../../assets/markers/kia-passenger-iraqi-3d.png")
+                          : require("../../assets/markers/kia-cargo-3d.png")
+                        : require("../../assets/markers/captain-car-3d.png")}
+                    style={{ width: 205, height: 122 }}
+                    resizeMode="contain"
+                    accessibilityLabel="أيقونة ثلاثية الأبعاد للفئة الحالية"
+                  />
                 </View>
                 <Text style={{ color: palette.ink, fontSize: 20, fontWeight: "900" }}>
                   {request.type === "service" ? (request.services?.name_ar || request.work_description || "فني") : request.vehicle_category === "large" ? (request.vehicle_type === "kia_passenger" ? "كيه راكب" : "كيه حمل") : request.vehicle_category === "premium" ? "متميز" : request.vehicle_category === "luxury" ? "فاخر" : "اقتصادي"}
