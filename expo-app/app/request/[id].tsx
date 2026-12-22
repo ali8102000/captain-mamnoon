@@ -2037,6 +2037,7 @@ export default function RequestDetail() {
               )}
               {request.type === "service" && (
                 <>
+                  <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>يتطلب التعديل موافقة الزبون، والسعر المتفق عليه لا يتغير بهذا الطلب.</Text>
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة موقع عمل ثانٍ</Text>
                   </TouchableOpacity>
