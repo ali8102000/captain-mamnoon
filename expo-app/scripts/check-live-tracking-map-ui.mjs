@@ -88,3 +88,7 @@ assert.match(screen, /kia-cargo-3d\.png/, "large cargo category must use its rea
 assert.match(screen, /kia-passenger-iraqi-3d\.png/, "Kia passenger category must use its real 3D vehicle artwork");
 assert.match(screen, /usta-technician-3d\.png/, "Usta category must use its real 3D technician artwork");
 assert.match(screen, /captain-car-3d\.png/, "taxi category must use its real 3D vehicle artwork");
+
+assert.match(screen, /تغيير الوجهة/, "trip options must provide a destination change action");
+assert.match(screen, /الوجهة الثانية/, "taxi trip options must provide a second destination action");
+assert.match(screen, /إضافة نقطة تحميل أو تنزيل/, "large transport trip options must provide a loading/unloading point action");
