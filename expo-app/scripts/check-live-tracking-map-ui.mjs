@@ -37,4 +37,8 @@ assert.match(screen, /updateGpsKalman/, "remote GPS updates must pass through th
 assert.match(screen, /trip_location_points/, "live tracking must consume timestamped route points with GPS accuracy");
 assert.match(screen, /accuracy_m/, "Kalman measurement noise must use the reported GPS accuracy");
 assert.match(screen, /snapCoordinateToRoute/, "nearby GPS fixes must be matched to the active road route");
+assert.match(screen, /maxHeight: "50%"/, "tracking sheet must match the reference half-screen proportion");
+assert.match(screen, /top: 210, zIndex: 30/, "recenter control must not overlap the safety button");
+assert.match(screen, /gap: 56/, "home and safety buttons must use the reference vertical spacing");
+
 console.log("Live tracking map regression checks passed.");
