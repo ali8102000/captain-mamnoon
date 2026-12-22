@@ -49,5 +49,7 @@ jobs:
         run: node scripts/check-provider-home-safe-area.mjs
       - name: Live treasure magnifier regression checks
         run: yarn test:live-treasure-magnifier
+      - name: Trip change proposal UI regression checks
+        run: yarn test:live-tracking-map
       - name: TypeScript validation
         run: yarn tsc --noEmit
