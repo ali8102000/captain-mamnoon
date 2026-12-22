@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import {
   View,
@@ -249,6 +250,7 @@ function DestinationMarker({ coordinate }: { coordinate: Coordinates }) {
 export default function RequestDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, roles, activeRole } = useAuth();
+  const insets = useSafeAreaInsets();
   const [request, setRequest] = useState<RequestRecord | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
   const [otherProfile, setOtherProfile] = useState<{ full_name: string | null; avatar_url: string | null; phone: string | null } | null>(null);
