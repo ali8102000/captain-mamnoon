@@ -31,6 +31,8 @@ assert.match(screen, /extra_work_hours/, "Usta duration extension must use the b
 assert.match(screen, /round_trip/, "taxi trip options must support round trips");
 assert.match(tripChangeClient, /respond_trip_change_proposal/, "counterparty decisions must use the guarded Supabase RPC");
 assert.match(tripChangeClient, /finalizeChange/, "approved changes must be finalized through the trusted pricing Edge Function");
+assert.match(tripChangeClient, /TripChangeFinalizationResult/, "trip change finalization must expose a typed result contract");
+assert.doesNotMatch(tripChangeClient, /Promise<any>/, "trip change helper must not leak untyped results");
 assert.match(screen, /const routeIntermediates = request\?\.type === "service" && hasServiceWorkSites/, "Usta routes must include approved work sites in order");
 assert.match(screen, /tripStarted\s*\?\s*serviceStops\.map/, "taxi extra stops must be used only after the trip starts");
 assert.match(screen, /serviceStops\[serviceStops\.length - 1\]/, "Usta route must target the newest approved work site");
