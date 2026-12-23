@@ -17,7 +17,8 @@
     "test:live-road-routing": "node scripts/check-live-road-routing.mjs",
     "test:animated-splash": "node scripts/check-animated-splash.mjs",
     "test:live-tracking-map": "node scripts/check-live-tracking-map-ui.mjs",
-    "test:live-treasure-magnifier": "node scripts/check-live-treasure-magnifier.mjs"
+    "test:live-treasure-magnifier": "node scripts/check-live-treasure-magnifier.mjs",
+    "test:fcm-config": "node scripts/check-fcm-config.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/tajawal": "0.4.1",
