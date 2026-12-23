@@ -29,6 +29,7 @@
         "backgroundColor": "#0107FA"
       },
       "package": "com.mamnoon.captain",
+      "googleServicesFile": "./google-services.json",
       "config": {},
       "permissions": [
         "ACCESS_FINE_LOCATION",
