@@ -43,6 +43,13 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
+      - name: Install stable Android SDK 37.0
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
 
