@@ -33,7 +33,7 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      Appearance.setColorScheme(mode === "system" ? null : mode);
+      Appearance.setColorScheme(mode === "system" ? "unspecified" : mode);
     } catch (error) {
       console.warn("[theme] Could not apply saved appearance; using system default:", error);
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { APP_VARIANT } from "@/lib/app-variant";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Image, Modal,
@@ -776,18 +776,18 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: "800", color: palette.muted, textAlign: "center" },
   chipTextActive: { color: palette.brand },
   input: { minHeight: 54, borderWidth: 1, borderColor: palette.line, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14, fontSize: 14, color: palette.ink, backgroundColor: palette.surface, textAlign: "right" },
-  photoButton: { minHeight: 112, borderWidth: 1, borderStyle: "dashed", borderColor: "#16A34A", borderRadius: radius.lg, backgroundColor: palette.surface, alignItems: "center", justifyContent: "center", padding: 12 },
-  photoText: { color: "#15803D", fontWeight: "900", textAlign: "center" },
+  photoButton: { minHeight: 112, borderWidth: 1, borderStyle: "dashed", borderColor: "#2563EB", borderRadius: radius.lg, backgroundColor: palette.surface, alignItems: "center", justifyContent: "center", padding: 12 },
+  photoText: { color: "#1D4ED8", fontWeight: "900", textAlign: "center" },
   preview: { width: 150, height: 110, borderRadius: radius.md, resizeMode: "cover" },
-  approvedActionButton: { minHeight: 58, paddingHorizontal: 18, paddingVertical: 15, borderRadius: radius.lg, borderWidth: 2, borderColor: "#15803D", backgroundColor: "#16A34A", alignItems: "center", justifyContent: "center", shadowColor: "#166534", shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
+  approvedActionButton: { minHeight: 58, paddingHorizontal: 18, paddingVertical: 15, borderRadius: radius.lg, borderWidth: 2, borderColor: "#1D4ED8", backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", shadowColor: "#166534", shadowOpacity: 0.18, shadowRadius: 6, elevation: 3 },
   approvedActionButtonDisabled: { opacity: 0.65 },
   approvedActionText: { color: "#FFFFFF", fontSize: 15, fontWeight: "900", textAlign: "center" },
   photoConfirmOverlay: { flex: 1, backgroundColor: "rgba(15, 23, 42, 0.55)", alignItems: "center", justifyContent: "center", padding: 24 },
   photoConfirmCard: { width: "100%", maxWidth: 380, backgroundColor: "#FFFFFF", borderRadius: 20, borderWidth: 2, borderColor: "#16A34A", padding: 20, gap: 12, alignItems: "center" },
-  photoConfirmTitle: { color: "#14532D", fontSize: 20, fontWeight: "900" },
+  photoConfirmTitle: { color: "#1E40AF", fontSize: 20, fontWeight: "900" },
   photoConfirmText: { color: "#334155", fontSize: 14, lineHeight: 23, textAlign: "center" },
   photoConfirmPreview: { width: 190, height: 135, borderRadius: 12, resizeMode: "cover" },
-  photoConfirmAccept: { width: "100%", minHeight: 52, borderRadius: 12, borderWidth: 2, borderColor: "#15803D", backgroundColor: "#16A34A", alignItems: "center", justifyContent: "center" },
+  photoConfirmAccept: { width: "100%", minHeight: 52, borderRadius: 12, borderWidth: 2, borderColor: "#1D4ED8", backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center" },
   photoConfirmAcceptText: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
   photoConfirmCancel: { width: "100%", minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC", alignItems: "center", justifyContent: "center" },
   photoConfirmCancelText: { color: "#475569", fontSize: 14, fontWeight: "800" },

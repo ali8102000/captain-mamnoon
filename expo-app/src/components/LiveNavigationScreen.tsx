@@ -450,14 +450,14 @@ export default function LiveNavigationScreen(props: Props) {
 
   return (
     <View style={styles.root}>
-      <Map style={StyleSheet.absoluteFillObject} mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json" attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
+      <Map style={StyleSheet.absoluteFill} mapStyle={providerMode ? "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" : "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"} attribution logo compass compassPosition={{ top: 115, right: 18 }} onRegionDidChange={(event: any) => { if (event?.nativeEvent?.userInteraction) setFollowMode(false); }}>
         <Camera ref={cameraRef} initialViewState={{ center: [props.pickup.longitude, props.pickup.latitude], zoom: 14, pitch: 0 }} />
         {progressGeoJson.features.length > 0 && (<GeoJSONSource id="mamnoon-route-completed" data={progressGeoJson as any}><Layer id="mamnoon-route-completed-line" type="line" style={{ lineColor: "#8AA69B", lineWidth: 5, lineCap: "round", lineJoin: "round" }} /></GeoJSONSource>)}
         {routeGeoJson.features.length > 0 && (
           <GeoJSONSource id="mamnoon-route" data={routeGeoJson as any}>
-            <Layer id="mamnoon-route-halo" type="line" style={{ lineColor: "#064E3B", lineWidth: 16, lineOpacity: 0.16, lineCap: "round", lineJoin: "round" }} />
-            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
-            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: "#16865D", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-halo" type="line" style={{ lineColor: providerMode ? "#2563EB" : "#064E3B", lineWidth: 16, lineOpacity: providerMode ? 0.24 : 0.16, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-outline" type="line" style={{ lineColor: providerMode ? "#111827" : "#FFFFFF", lineWidth: 11, lineCap: "round", lineJoin: "round" }} />
+            <Layer id="mamnoon-route-line" type="line" style={{ lineColor: providerMode ? "#3B82F6" : "#16865D", lineWidth: 7, lineCap: "round", lineJoin: "round" }} />
           </GeoJSONSource>
         )}
         {trafficGeoJson.features.length > 0 && (
@@ -473,32 +473,32 @@ export default function LiveNavigationScreen(props: Props) {
         {live && <Marker lngLat={[live.longitude, live.latitude]} anchor="center"><View style={[styles.vehicle, { transform: [{ rotate: String(heading) + "deg" }] }]}><Provider3DVehicle role={props.role} /></View></Marker>}
       </Map>
 
-      <View style={styles.topPill}>
-        <Text style={styles.topMain}>{serviceWork ? "الخدمة قيد التنفيذ" : `${eta} دقيقة`}</Text>
-        <Text style={styles.topSub}>{serviceWork ? "الملاحة متوقفة" : `${(distance / 1000).toFixed(1)} كم • ${maneuver || street || "جاري تحديد الطريق"}`}</Text>
+      <View style={[styles.topPill, providerMode && styles.providerTopPill]}>
+        <Text style={[styles.topMain, providerMode && styles.providerTopMain]}>{serviceWork ? "الخدمة قيد التنفيذ" : `${eta} دقيقة`}</Text>
+        <Text style={[styles.topSub, providerMode && styles.providerTopSub]}>{serviceWork ? "الملاحة متوقفة" : `${(distance / 1000).toFixed(1)} كم • ${maneuver || street || "جاري تحديد الطريق"}`}</Text>
       </View>
-      <Pressable style={styles.backButton} onPress={() => Linking.openURL("mamnoon://")}>
+      <Pressable style={[styles.backButton, providerMode && styles.providerControl]}  onPress={() => Linking.openURL("mamnoon://")}>
         <Text style={styles.buttonText}>‹</Text>
       </Pressable>
-      <Pressable style={[styles.recenter, { bottom: sheetHeight + 16 }]} onPress={recenter}><Text style={styles.buttonText}>{followMode ? "◎" : "⌖"}</Text></Pressable>
+      <Pressable style={[styles.recenter, providerMode && styles.providerControl, { bottom: sheetHeight + 16 }]}  onPress={recenter}><Text style={styles.buttonText}>{followMode ? "◎" : "⌖"}</Text></Pressable>
 
       <Animated.View
         {...panResponder.panHandlers}
-        style={[styles.sheet, { height: sheetHeight, transform: [{ translateY: pan }] }]}
+        style={[styles.sheet, providerMode && styles.providerSheet, { height: sheetHeight, transform: [{ translateY: pan }] }]}
       >
-        <View style={styles.handle} />
-        <Text style={styles.sheetTitle}>{ROLE_TITLE[props.role]}</Text>
-        <Text style={styles.status}>{serviceWork ? "وصل الأسطة — جاري تنفيذ الخدمة" : phase === "to_destination" ? "بدأت مرحلة التوصيل" : "بالطريق إلى موقع الزبون"}</Text>
-        <Text style={styles.detail}>{props.role === "customer" ? (props.providerName ?? "المزود") : (props.customerName ?? "الزبون")}</Text>
-        {!!street && <Text style={styles.detail}>الشارع الحالي: {street}</Text>}
+        <View style={[styles.handle, providerMode && styles.providerHandle]} />
+        <Text style={[styles.sheetTitle, providerMode && styles.providerSheetTitle]}>{ROLE_TITLE[props.role]}</Text>
+        <Text style={[styles.status, providerMode && styles.providerStatus]}>{serviceWork ? "وصل الأسطة — جاري تنفيذ الخدمة" : phase === "to_destination" ? "بدأت مرحلة التوصيل" : "بالطريق إلى موقع الزبون"}</Text>
+        <Text style={[styles.detail, providerMode && styles.providerDetail]}>{props.role === "customer" ? (props.providerName ?? "المزود") : (props.customerName ?? "الزبون")}</Text>
+        {!!street && <Text style={[styles.detail, providerMode && styles.providerDetail]}>الشارع الحالي: {street}</Text>}
         <View style={styles.actions}>
-          {!!props.phone && <Pressable style={styles.secondary} onPress={() => Linking.openURL(`tel:${props.phone}`)}><Text style={styles.actionText}>اتصال</Text></Pressable>}
-          <Pressable style={styles.secondary} onPress={() => setExpanded(v => !v)}><Text style={styles.actionText}>{expanded ? "تصغير" : "التفاصيل"}</Text></Pressable>
-          {providerMode && <Pressable style={styles.secondary} onPress={openWaze}><Text style={styles.actionText}>افتح الاتجاهات في Waze</Text></Pressable>}
-          {providerMode && !serviceWork && <Pressable style={styles.primary} onPress={onArrived}><Text style={styles.actionText}>{props.role === "usta" ? "وصلت — بدء التنفيذ" : phase === "to_destination" ? "إنهاء الرحلة" : "وصلت لموقع الاستلام"}</Text></Pressable>}
-          {serviceWork && <Pressable style={styles.primary} onPress={() => props.onWorkshopDestination?.(props.destination)}><Text style={styles.actionText}>التوجه لوجهة ثانية / ورشة</Text></Pressable>}
+          {!!props.phone && <Pressable style={[styles.secondary, providerMode && styles.providerSecondary]} onPress={() => Linking.openURL(`tel:${props.phone}`)}><Text style={styles.actionText}>اتصال</Text></Pressable>}
+          <Pressable style={[styles.secondary, providerMode && styles.providerSecondary]} onPress={() => setExpanded(v => !v)}><Text style={styles.actionText}>{expanded ? "تصغير" : "التفاصيل"}</Text></Pressable>
+          {providerMode && <Pressable style={[styles.secondary, providerMode && styles.providerSecondary]} onPress={openWaze}><Text style={styles.actionText}>افتح الاتجاهات في Waze</Text></Pressable>}
+          {providerMode && !serviceWork && <Pressable style={[styles.primary, providerMode && styles.providerPrimary]} onPress={onArrived}><Text style={styles.actionText}>{props.role === "usta" ? "وصلت — بدء التنفيذ" : phase === "to_destination" ? "إنهاء الرحلة" : "وصلت لموقع الاستلام"}</Text></Pressable>}
+          {serviceWork && <Pressable style={[styles.primary, providerMode && styles.providerPrimary]} onPress={() => props.onWorkshopDestination?.(props.destination)}><Text style={styles.actionText}>التوجه لوجهة ثانية / ورشة</Text></Pressable>}
         </View>
-        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!!error && <Text style={[styles.error, providerMode && styles.providerError]}>{error}</Text>}
         {busy && <ActivityIndicator />}
       </Animated.View>
     </View>
@@ -506,7 +506,7 @@ export default function LiveNavigationScreen(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFillObject, backgroundColor: "#eef2f7" },
+  root: { ...StyleSheet.absoluteFill, backgroundColor: "#eef2f7" },
   topPill: { position: "absolute", top: Platform.OS === "ios" ? 58 : 28, alignSelf: "center", width: "82%", backgroundColor: "#fff", borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18, elevation: 7, alignItems: "center" },
   topMain: { color: "#111827", fontSize: 20, fontWeight: "800" },
   topSub: { color: "#475569", fontSize: 12, marginTop: 3, textAlign: "center" },
@@ -520,6 +520,18 @@ const styles = StyleSheet.create({
   detail: { fontSize: 13, color: "#475569", marginTop: 7, textAlign: "right" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 16, justifyContent: "flex-end" },
   primary: { backgroundColor: "#166534", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  providerTopPill: { backgroundColor: "#111827", borderColor: "#334155", borderWidth: 1 },
+  providerTopMain: { color: "#F8FAFC" },
+  providerTopSub: { color: "#CBD5E1" },
+  providerControl: { backgroundColor: "#111827", borderWidth: 1, borderColor: "#334155" },
+  providerSheet: { backgroundColor: "#111827", borderTopColor: "#334155", borderTopWidth: 1 },
+  providerHandle: { backgroundColor: "#64748B" },
+  providerSheetTitle: { color: "#F8FAFC" },
+  providerStatus: { color: "#60A5FA" },
+  providerDetail: { color: "#CBD5E1" },
+  providerSecondary: { backgroundColor: "#263244", borderWidth: 1, borderColor: "#3B4B61" },
+  providerPrimary: { backgroundColor: "#2563EB" },
+  providerError: { color: "#FCA5A5" },
   secondary: { backgroundColor: "#e2e8f0", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12 },
   actionText: { color: "#fff", fontWeight: "700" },
   pin: { backgroundColor: "#fff", borderRadius: 18, padding: 6, elevation: 4 },

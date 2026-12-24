@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -89,7 +90,7 @@ export default function MamnoonChatThread({
   const { language } = useLanguage();
   const effectivePlaceholder = placeholder ?? (language === "en" ? "Write a message..." : language === "ku" ? "نامەیەک بنووسە..." : "اكتب رسالة...");
   const effectiveEmptyText = emptyText ?? (language === "en" ? "Start the conversation 👋" : language === "ku" ? "گفتوگۆ دەست پێ بکە 👋" : "ابدأ المحادثة 👋");
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const groupedMessages = useMemo(() => {
     let previousDay = "";
     return messages.map((message) => {

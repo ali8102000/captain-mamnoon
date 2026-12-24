@@ -55,6 +55,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "@maplibre/maplibre-react-native",
       "expo-font",
       "expo-secure-store",
+      "expo-status-bar",
+      "expo-image",
       [
         "expo-build-properties",
         {

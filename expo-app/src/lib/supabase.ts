@@ -246,7 +246,7 @@ if (Platform.OS !== "web") {
   };
 
   AppState.addEventListener("change", syncAuthRefreshWithAppState);
-  syncAuthRefreshWithAppState(AppState.currentState);
+  syncAuthRefreshWithAppState(AppState.currentState ?? null);
 }
 
 export async function authProxy<T>(path: string, body: Record<string, unknown>): Promise<T> {
