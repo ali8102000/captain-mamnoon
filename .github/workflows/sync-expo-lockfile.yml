@@ -2,7 +2,7 @@ name: Sync Expo dependency lockfile
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/sdk58-stable-20261224]
     paths:
       - "expo-app/package.json"
       - "expo-app/app.config.ts"
@@ -18,19 +18,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
       - uses: oven-sh/setup-bun@v2
-      - name: Resolve Expo dependencies and update lockfile
+      - name: Resolve Expo SDK dependencies and update lockfile
         working-directory: expo-app
-        run: bun install
-      - name: Commit updated lockfile to main
         run: |
+          set -euo pipefail
+          bun install
+          if [ "$GITHUB_REF_NAME" = "release/sdk58-stable-20261224" ]; then
+            CI=1 bunx expo install --fix
+          fi
+          bun install
+          bunx expo-doctor
+      - name: Commit updated Expo manifest and lockfile
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add expo-app/bun.lock
+          git add expo-app/package.json expo-app/bun.lock
           if git diff --cached --quiet; then
-            echo "Expo lockfile is already current."
+            echo "Expo manifest and lockfile are already current."
             exit 0
           fi
-          git commit -m "chore: sync Expo Bun dependency lockfile"
-          git push origin main
+          git commit -m "chore: align Expo SDK dependencies and Bun lockfile"
+          git push origin "HEAD:$GITHUB_REF_NAME"
