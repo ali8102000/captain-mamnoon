@@ -50,4 +50,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore: align Expo SDK dependencies and Bun lockfile"
-          git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          target="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git fetch origin "$target"
+          git rebase FETCH_HEAD
+          git push origin "HEAD:$target"
