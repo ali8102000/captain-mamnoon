@@ -24,9 +24,9 @@
   },
   "dependencies": {
     "@expo-google-fonts/tajawal": "0.4.1",
-    "@expo/dom-webview": "~59.0.0",
-    "@expo/log-box": "^59.0.3",
-    "@expo/metro-runtime": "~59.0.3",
+    "@expo/dom-webview": "~58.0.2",
+    "@expo/log-box": "~58.0.16",
+    "@expo/metro-runtime": "~58.0.19",
     "@maplibre/maplibre-react-native": "11.4.0",
     "@supabase/supabase-js": "^2.119.0",
     "expo": "^58.0.0",
