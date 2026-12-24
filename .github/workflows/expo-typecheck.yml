@@ -24,15 +24,13 @@ jobs:
         working-directory: expo-app
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: yarn
-          cache-dependency-path: expo-app/yarn.lock
       - name: Install dependencies
         run: |
-          yarn install
-          yarn install --frozen-lockfile
+          bun install --frozen-lockfile
       - name: Verify all native screens use MapLibre
         run: |
           if grep -R -n 'react-native-maps' app src --include='*.ts' --include='*.tsx'; then
@@ -40,18 +38,22 @@ jobs:
             exit 1
           fi
       - name: Run live road-routing regression checks
-        run: yarn test:live-road-routing
+        run: bun run test:live-road-routing
       - name: Live traffic overlay regression checks
         run: node scripts/check-live-traffic-overlay.mjs
       - name: Run animated splash regression checks
-        run: yarn test:animated-splash
+        run: bun run test:animated-splash
       - name: Provider home Android safe-area regression checks
         run: node scripts/check-provider-home-safe-area.mjs
       - name: Live treasure magnifier regression checks
-        run: yarn test:live-treasure-magnifier
+        run: bun run test:live-treasure-magnifier
       - name: Trip change proposal UI regression checks
-        run: yarn test:live-tracking-map
+        run: bun run test:live-tracking-map
       - name: Live tracking UI and GPS regression checks
-        run: yarn test:live-tracking-map
+        run: bun run test:live-tracking-map
+      - name: Firebase messaging configuration contract
+        run: bun run test:fcm-config
+      - name: Request loader safety regression checks
+        run: bun run test:request-loader-safety
       - name: TypeScript validation
-        run: yarn tsc --noEmit
+        run: bunx tsc --noEmit
