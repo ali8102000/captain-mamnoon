@@ -61,8 +61,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         "expo-build-properties",
         {
           android: {
-            compileSdkVersion: 37,
-            targetSdkVersion: 37,
+            compileSdkVersion: 36,
+            targetSdkVersion: 36,
           },
         },
       ],
