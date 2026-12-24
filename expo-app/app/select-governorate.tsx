@@ -68,20 +68,20 @@ export default function SelectGovernorateScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.pageCanvas },
+  page: { flex: 1, backgroundColor: "#0B1220" },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 54, paddingBottom: 34, alignItems: "stretch" },
   logo: { width: 70, height: 70, borderRadius: 23, backgroundColor: palette.brand, alignSelf: "center", alignItems: "center", justifyContent: "center", elevation: 7, shadowColor: palette.brand, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
   logoText: { color: "#fff", fontSize: 39, fontWeight: "900" },
-  brand: { color: palette.ink, fontSize: 26, fontWeight: "900", textAlign: "center", marginTop: 9 },
-  title: { color: palette.ink, fontSize: 25, fontWeight: "900", textAlign: "center", marginTop: 28 },
-  subtitle: { color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: "center", marginTop: 8, marginBottom: 20 },
+  brand: { color: "#F8FAFC", fontSize: 26, fontWeight: "900", textAlign: "center", marginTop: 9 },
+  title: { color: "#F8FAFC", fontSize: 25, fontWeight: "900", textAlign: "center", marginTop: 28 },
+  subtitle: { color: "#CBD5E1", fontSize: 14, lineHeight: 24, textAlign: "center", marginTop: 8, marginBottom: 20 },
   gpsButton: { minHeight: 54, borderRadius: radius.lg, backgroundColor: palette.brand, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderWidth: 1, borderColor: palette.gold, marginBottom: 22 },
   gpsIcon: { color: "#fff", fontSize: 25, fontWeight: "900" },
   gpsText: { color: "#fff", fontSize: 15, fontWeight: "900" },
-  sectionTitle: { color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "right", marginBottom: 11 },
+  sectionTitle: { color: "#E2E8F0", fontSize: 14, fontWeight: "900", textAlign: "right", marginBottom: 11 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  city: { width: "31.5%", minHeight: 50, flexGrow: 1, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface, paddingHorizontal: 9, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  city: { width: "31.5%", minHeight: 50, flexGrow: 1, borderRadius: 14, borderWidth: 1, borderColor: "#334155", backgroundColor: "#111827", paddingHorizontal: 9, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   cityDot: { color: palette.gold, fontSize: 8 },
-  cityName: { color: palette.ink, fontSize: 13, fontWeight: "800" },
-  note: { color: palette.muted, fontSize: 11, textAlign: "center", marginTop: 19 },
+  cityName: { color: "#F8FAFC", fontSize: 13, fontWeight: "800" },
+  note: { color: "#94A3B8", fontSize: 11, textAlign: "center", marginTop: 19 },
 });

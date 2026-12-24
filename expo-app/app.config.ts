@@ -55,12 +55,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "@maplibre/maplibre-react-native",
       "expo-font",
       "expo-secure-store",
+      "expo-status-bar",
+      "expo-image",
       [
         "expo-build-properties",
         {
           android: {
-            compileSdkVersion: 36,
-            targetSdkVersion: 36,
+            compileSdkVersion: 37,
+            targetSdkVersion: 37,
           },
         },
       ],

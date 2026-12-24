@@ -41,3 +41,8 @@ dist-ssr
 *.keystore
 *.pem
 *.p12
+
+# Local Expo development state
+.expo/
+/expo-app/android/
+/expo-app/ios/

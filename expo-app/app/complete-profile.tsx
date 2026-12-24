@@ -72,12 +72,12 @@ export default function CompleteProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: palette.pageCanvas },
+  safe: { flex: 1, backgroundColor: "#0B1220" },
   flex: { flex: 1 },
   content: { flex: 1, width: "100%", maxWidth: 480, alignSelf: "center", justifyContent: "center", paddingHorizontal: space.xl },
-  title: { color: palette.ink, fontSize: 24, fontWeight: "900", textAlign: "center", marginBottom: 12 },
-  description: { color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: "center", marginBottom: 30 },
-  label: { color: palette.ink, fontSize: 14, fontWeight: "800", marginBottom: 10 },
-  input: { minHeight: 60, borderRadius: 12, paddingHorizontal: 16, textAlign: "right", fontSize: 16, borderColor: palette.line, backgroundColor: palette.surfaceSoft },
+  title: { color: "#F8FAFC", fontSize: 24, fontWeight: "900", textAlign: "center", marginBottom: 12 },
+  description: { color: "#CBD5E1", fontSize: 14, lineHeight: 24, textAlign: "center", marginBottom: 30 },
+  label: { color: "#E2E8F0", fontSize: 14, fontWeight: "800", marginBottom: 10 },
+  input: { minHeight: 60, borderRadius: 12, paddingHorizontal: 16, textAlign: "right", fontSize: 16, borderColor: "#475569", backgroundColor: "#1E293B", color: "#F8FAFC" },
   submit: { width: "100%", minHeight: 56, borderRadius: 12, marginTop: 20 },
 });

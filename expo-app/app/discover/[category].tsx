@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase } from "@/lib/supabase";
@@ -64,7 +64,7 @@ export default function DiscoverCategoryScreen() {
   const [error, setError] = useState("");
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const categoryScrollRef = useRef<ScrollView | null>(null);
+  const categoryScrollRef = useRef<ScrollViewInstance | null>(null);
   const categoryScrollX = useRef(0);
   const categoryScrollMax = useRef(0);
   const loadSequenceRef = useRef(0);
@@ -238,6 +238,6 @@ export default function DiscoverCategoryScreen() {
         <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "right" }}>{business.business_name}</Text><Text style={{ color: palette.muted, fontSize: 12, textAlign: "right" }}>📍 {business.city} · {business.address}</Text>{distanceLabel(business.promotion_latitude, business.promotion_longitude) ? <Text style={{ color: palette.brand, fontSize: 11, fontWeight: "900", textAlign: "right" }}>{distanceLabel(business.promotion_latitude, business.promotion_longitude)}</Text> : null}{business.description ? <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right" }}>{business.description}</Text> : null}<View style={{ alignSelf: "flex-start", marginTop: 4, borderWidth: 1.5, borderColor: palette.brand, backgroundColor: palette.brandSoft, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }}><Text style={{ color: palette.brand, fontSize: 10, fontWeight: "900" }}>اطلب الآن ←</Text></View>
       </Pressable>;
     })()}
-    ListFooterComponent={hasMore ? <Pressable disabled={loadingMore} onPress={loadMore} style={{ backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.brand, borderRadius: radius.lg, padding: 14, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}><Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 نتيجة إضافية"}</Text></Pressable> : null}
+    ListFooterComponent={hasMore ? <Pressable disabled={loadingMore} onPress={loadMore} style={{ backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.brand, borderRadius: radius.lg, padding: 14, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}><Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 نتيجة إضافية"}</Text></Pressable> : undefined}
   />;
 }

@@ -11,6 +11,7 @@ import {
   Alert,
   Modal,
   TextInput,
+  type TextInputInstance,
   ActivityIndicator,
   Image,
   BackHandler,
@@ -315,7 +316,7 @@ export default function NewRequest() {
   const [searchingPlaces, setSearchingPlaces] = useState(false);
   const [placeSearchError, setPlaceSearchError] = useState<string | null>(null);
   const [focusSearchAfterProvince, setFocusSearchAfterProvince] = useState(false);
-  const placeSearchInputRef = useRef<TextInput>(null);
+  const placeSearchInputRef = useRef<TextInputInstance>(null);
   const regionChangeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userPannedMapRef = useRef(false);
   const mapRef = useRef<MapViewHandle | null>(null);
@@ -1362,7 +1363,7 @@ export default function NewRequest() {
         <ActiveRequestConfirmModal request={activeRequestPreview} visible={activeRequestPromptVisible} choice={activeRequestChoice} busy={busy} onChoice={setActiveRequestChoice} onConfirm={() => void confirmActiveRequestChoice()} onClose={() => setActiveRequestPromptVisible(false)} />
         <MapView
           ref={mapRef}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           provider={PROVIDER_GOOGLE}
           initialRegion={region}
           testID="mamnoon-taxi-map"
@@ -1372,7 +1373,6 @@ export default function NewRequest() {
           showsUserLocation
           showsMyLocationButton={false}
           loadingEnabled
-          enableTreasureMagnifier
         >
           {mapMode === "destination" && pickupCoords && (
             <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
@@ -1929,7 +1929,6 @@ export default function NewRequest() {
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
-            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker
@@ -1970,7 +1969,7 @@ export default function NewRequest() {
         <View style={styles.expandedMapScreen}>
           <MapView
             ref={mapRef}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             provider={PROVIDER_GOOGLE}
             initialRegion={region}
             onPanDrag={() => { userPannedMapRef.current = true; }}
@@ -1978,7 +1977,6 @@ export default function NewRequest() {
             showsUserLocation
             showsMyLocationButton={false}
             loadingEnabled
-            enableTreasureMagnifier
           >
             {nearbyWorkers.map((worker) => (
               <Marker

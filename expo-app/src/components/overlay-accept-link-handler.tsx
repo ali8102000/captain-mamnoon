@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 export function OverlayAcceptLinkHandler() {
   const handled = useRef(new Set<string>());
   useEffect(() => {
-    const handleUrl = async (url: string | null) => {
+    const handleUrl = async (url: string | null | undefined) => {
       if (!url || !url.includes("accept=1")) return;
       const match = url.match(/request\/([0-9a-f-]{36})/i);
       const requestId = match?.[1];

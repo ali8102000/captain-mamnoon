@@ -55,7 +55,7 @@ type MapViewProps = {
 function TreasurePaperOverlay() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg style={StyleSheet.absoluteFillObject} viewBox="0 0 400 800" preserveAspectRatio="none">
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 400 800" preserveAspectRatio="none">
         <Defs>
           <Pattern id="parchmentFibers" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
             <Path d="M4 9 q7 -2 13 0 M28 5 q5 1 9 -1 M51 14 q6 -3 12 -1 M12 32 q8 1 14 -1 M39 28 q5 -2 10 0 M4 55 q7 -2 13 1 M31 49 q8 2 14 -1 M55 62 q4 -2 9 -1"
@@ -101,7 +101,7 @@ const paperOverlayStyles = StyleSheet.create({
   bottomEdge: { position: "absolute", bottom: 0, left: 0, right: 0, height: 34 },
   leftEdge: { position: "absolute", top: 0, bottom: 0, left: 0, width: 18 },
   rightEdge: { position: "absolute", top: 0, bottom: 0, right: 0, width: 18 },
-  outerFrame: { ...StyleSheet.absoluteFillObject, borderWidth: 2, borderColor: "rgba(113,78,37,0.52)" },
+  outerFrame: { ...StyleSheet.absoluteFill, borderWidth: 2, borderColor: "rgba(113,78,37,0.52)" },
   innerFrame: { position: "absolute", top: 5, right: 5, bottom: 5, left: 5, borderWidth: 1, borderColor: "rgba(173,133,73,0.46)" },
   compassBadge: { position: "absolute", top: 16, left: 17, width: 35, height: 43, alignItems: "center", justifyContent: "center" },
   compassRose: { color: "#6E4D27", fontSize: 28, lineHeight: 30, fontWeight: "600" },
@@ -220,7 +220,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint, mapChildr
           <View style={magnifierStyles.brassFrame}>
           <View style={magnifierStyles.glass}>
             <NativeMap
-              style={StyleSheet.absoluteFillObject}
+              style={StyleSheet.absoluteFill}
               androidView="texture"
               mapStyle="https://tiles.openfreemap.org/styles/liberty"
               attribution={false}
@@ -428,11 +428,11 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
   }, [region?.latitude, region?.longitude, region?.longitudeDelta]);
 
   return (
-    <View style={style ?? StyleSheet.absoluteFillObject}>
+    <View style={style ?? StyleSheet.absoluteFill}>
     <NativeMap
       ref={mapRef}
       testID={testID}
-      style={StyleSheet.absoluteFillObject}
+      style={StyleSheet.absoluteFill}
       mapStyle="https://tiles.openfreemap.org/styles/liberty"
       androidView="texture"
       contentInset={mapPadding}

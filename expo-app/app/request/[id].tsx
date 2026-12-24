@@ -1,5 +1,12 @@
+﻿import mamnoonLogo from "../../assets/mamnoon-logo.png";
+import captainCar3d from "../../assets/markers/captain-car-3d.png";
+import ustaTechnician3d from "../../assets/markers/usta-technician-3d.png";
+import kiaCargo3d from "../../assets/markers/kia-cargo-3d.png";
+import kiaPassenger3d from "../../assets/markers/kia-passenger-iraqi-3d.png";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { runRequestLoader } from "@/lib/request-loader-safety";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import {
@@ -10,6 +17,7 @@ import {
   StyleSheet,
   ScrollView,
   TextInput,
+  type ScrollViewInstance,
   TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
@@ -199,7 +207,7 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
   return (
     <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
       <Animated.View style={[{ width: 82, height: 82, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
-        <Image source={imageSource ?? require("../../assets/markers/captain-car-3d.png")} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
+        <Image source={imageSource ?? captainCar3d} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
       </Animated.View>
     </Marker>
   );
@@ -344,7 +352,7 @@ export default function RequestDetail() {
   const [taxiUrgencyBusy, setTaxiUrgencyBusy] = useState(false);
   const [activeOffer, setActiveOffer] = useState<any>(null);
   const [serviceProviders, setServiceProviders] = useState<any[]>([]);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const weeklyRatingNoticeRef = useRef<string | null>(null);
   const isProvider = (request?.provider_id === user?.id && request?.provider_role === activeRole) || (activeRole === "worker" && serviceProviders.some((member) => member.provider_id === user?.id));
   const isCustomer = request?.customer_id === user?.id;
@@ -538,6 +546,7 @@ export default function RequestDetail() {
   }, []);
 
   const loadRequest = useCallback(async () => {
+    await runRequestLoader(async () => {
     const { data, error } = await (supabase as any)
       .from("service_requests")
       .select(
@@ -650,8 +659,13 @@ export default function RequestDetail() {
     } else {
       setShowRating(false);
     }
-    const {data:gatewayStatus,error:gatewayStatusError}=await supabase.functions.invoke("zaincash-config-status",{body:{}});
-    setPaymentGatewayEnabled(!gatewayStatusError&&gatewayStatus?.ready===true);
+    try {
+      const { data: gatewayStatus, error: gatewayStatusError } = await supabase.functions.invoke("zaincash-config-status", { body: {} });
+      setPaymentGatewayEnabled(!gatewayStatusError && gatewayStatus?.ready === true);
+    } catch (gatewayError) {
+      console.warn("[payment] gateway status unavailable:", gatewayError);
+      setPaymentGatewayEnabled(false);
+    }
     if (data?.vehicle_category === "large") {
       if (data.customer_id === user?.id && ["pending", "searching"].includes(data.status)) {
         const { data: bids } = await (supabase as any)
@@ -687,6 +701,11 @@ export default function RequestDetail() {
       setMyLargeOffer(null);
     }
     setLoading(false);
+    }, (error) => {
+      console.warn("[request] request details refresh failed:", error);
+    }, () => {
+      setLoading(false);
+    });
   }, [id, user?.id, roles]);
 
   useEffect(() => {
@@ -2037,9 +2056,9 @@ export default function RequestDetail() {
                     heading={(isProvider ? myLocation : routeMatchedOtherLocation)?.heading}
                     imageSource={request.vehicle_category === "large"
                       ? request.vehicle_type === "kia_passenger"
-                        ? require("../../assets/markers/kia-passenger-iraqi-3d.png")
-                        : require("../../assets/markers/kia-cargo-3d.png")
-                      : require("../../assets/markers/captain-car-3d.png")}
+                        ? kiaPassenger3d
+                        : kiaCargo3d
+                      : captainCar3d}
                   />
                 )}
                 {(isProvider ? otherLocation : myLocation) && (
@@ -2057,7 +2076,7 @@ export default function RequestDetail() {
                 {driverLocationFresh && (isProvider ? myLocation : otherLocation) && (
                   <ServicePhotoMarker
                     coordinate={(isProvider ? myLocation : otherLocation)!}
-                    imageSource={require("../../assets/markers/usta-technician-3d.png")}
+                    imageSource={ustaTechnician3d}
                     title={request.services?.name_ar || "مقدم الخدمة"}
                   />
                 )}
@@ -2900,12 +2919,12 @@ export default function RequestDetail() {
                 <View style={{ width: 220, height: 132, borderRadius: 24, backgroundColor: "#F5F7FA", alignItems: "center", justifyContent: "center" }}>
                   <Image
                     source={request.type === "service"
-                      ? require("../../assets/markers/usta-technician-3d.png")
+                      ? ustaTechnician3d
                       : request.vehicle_category === "large"
                         ? request.vehicle_type === "kia_passenger"
-                          ? require("../../assets/markers/kia-passenger-iraqi-3d.png")
-                          : require("../../assets/markers/kia-cargo-3d.png")
-                        : require("../../assets/markers/captain-car-3d.png")}
+                          ? kiaPassenger3d
+                          : kiaCargo3d
+                        : captainCar3d}
                     style={{ width: 205, height: 122 }}
                     resizeMode="contain"
                     accessibilityLabel="أيقونة ثلاثية الأبعاد للفئة الحالية"
@@ -3032,10 +3051,10 @@ export default function RequestDetail() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.pageCanvas },
   containerMap: { backgroundColor: "transparent" },
-  fullScreenTrackingMap: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
-  headerOnMap: { backgroundColor: "rgba(255,255,255,0.94)", borderBottomColor: "rgba(15,23,42,0.10)", elevation: 4 },
-  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "50%", backgroundColor: "rgba(255,255,255,0.96)", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
-  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: "46%", maxHeight: "50%", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.98)", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
+  fullScreenTrackingMap: { ...StyleSheet.absoluteFill, zIndex: 0 },
+  headerOnMap: { backgroundColor: "rgba(15,23,42,0.96)", borderBottomColor: "#334155", elevation: 4 },
+  requestScrollOnMap: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "50%", backgroundColor: "#111827", borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 8 },
+  collapsedTrackingSheet: { position: "absolute", left: 0, right: 0, bottom: 0, minHeight: "46%", maxHeight: "50%", justifyContent: "space-between", backgroundColor: "#111827", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, elevation: 12, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: -3 } },
   collapsedSheetTouch: { gap: 8 },
   collapsedCustomerCard: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.line, gap: 9 },
   collapsedCustomerIdentity: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
@@ -3048,19 +3067,19 @@ const styles = StyleSheet.create({
   collapsedCustomerChat: { flex: 2, minHeight: 40, borderRadius: 13, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center" },
   collapsedCustomerActionText: { color: palette.brand, fontSize: 12, fontWeight: "900" },
   collapsedSheetRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  collapsedSheetTitle: { color: palette.ink, fontSize: 12, fontWeight: "900" },
-  collapsedSheetStatus: { color: palette.muted, fontSize: 11, fontWeight: "700", flex: 1, textAlign: "right" },
+  collapsedSheetTitle: { color: "#F8FAFC", fontSize: 12, fontWeight: "900" },
+  collapsedSheetStatus: { color: "#CBD5E1", fontSize: 11, fontWeight: "700", flex: 1, textAlign: "right" },
   collapsedSheetArrow: { color: palette.brand, fontSize: 23, fontWeight: "900", marginTop: -5 },
   expandedSheetHandle: { alignItems: "center", paddingTop: 9, paddingBottom: 5 },
-  sheetHandleBar: { width: 42, height: 5, borderRadius: 3, backgroundColor: "#94A3B8" },
-  sheetHandleText: { color: palette.muted, fontSize: 9, fontWeight: "700", marginTop: 4 },
-  mapLiveBadge: { flexDirection: "row", alignItems: "center", alignSelf: "center", gap: 7, marginTop: 10, marginBottom: 3, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.96)", borderWidth: 1, borderColor: palette.line, elevation: 3 },
+  sheetHandleBar: { width: 42, height: 5, borderRadius: 3, backgroundColor: "#64748B" },
+  sheetHandleText: { color: "#94A3B8", fontSize: 9, fontWeight: "700", marginTop: 4 },
+  mapLiveBadge: { flexDirection: "row", alignItems: "center", alignSelf: "center", gap: 7, marginTop: 10, marginBottom: 3, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 20, backgroundColor: "rgba(30,41,59,0.96)", borderWidth: 1, borderColor: "#475569", elevation: 3 },
   mapLiveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.success },
-  mapLiveBadgeTitle: { color: palette.ink, fontSize: 11, fontWeight: "900" },
-  mapLiveBadgeText: { color: palette.muted, fontSize: 10, fontWeight: "700" },
+  mapLiveBadgeTitle: { color: "#F8FAFC", fontSize: 11, fontWeight: "900" },
+  mapLiveBadgeText: { color: "#CBD5E1", fontSize: 10, fontWeight: "700" },
   requestScroll: { flex: 1 },
   requestScrollContent: { flexGrow: 1, paddingBottom: 28 },
-  navigationPanel: { marginHorizontal: 16, marginBottom: 12, padding: 12, borderRadius: 16, backgroundColor: palette.brandSoft, borderWidth: 1, borderColor: palette.brand, alignItems: "center", gap: 8 },
+  navigationPanel: { marginHorizontal: 16, marginBottom: 12, padding: 12, borderRadius: 16, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#3B82F6", alignItems: "center", gap: 8 },
   navigationAppsRow: { flexDirection: "row", width: "100%", gap: 8, marginTop: 4 },
   navigationApp: { flex: 1, minHeight: 74, paddingVertical: 8, borderRadius: 13, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, alignItems: "center", justifyContent: "center", gap: 5 },
   navigationAppIcon: { width: 30, height: 30 },
@@ -3070,33 +3089,33 @@ const styles = StyleSheet.create({
   backBtn: { fontSize: 24, color: palette.brand, fontWeight: "900" },
   headerTitle: { fontSize: 17, fontWeight: "900", color: palette.ink },
   acceptedHint: { fontSize: 9, fontWeight: "800", color: palette.success, marginTop: 2 },
-  personCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: palette.surface, borderRadius: radius.lg, padding: 15, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: palette.line },
+  personCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#1E293B", borderRadius: radius.lg, padding: 15, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: palette.line },
   personCardCompact: { padding: 8, gap: 8, marginTop: 7 },
   personAvatar: { width: 56, height: 56, borderRadius: 18, overflow: "hidden", backgroundColor: palette.brand, alignItems: "center", justifyContent: "center" },
   personAvatarImage: { width: "100%", height: "100%" },
   personAvatarText: { color: palette.white, fontSize: 23, fontWeight: "900" },
-  personName: { color: palette.ink, fontSize: 15, fontWeight: "900" },
-  personPhone: { color: palette.muted, fontSize: 12, marginTop: 3 },
-  personRole: { color: palette.brand, fontSize: 11, fontWeight: "900", marginTop: 3 },
+  personName: { color: "#F8FAFC", fontSize: 15, fontWeight: "900" },
+  personPhone: { color: "#CBD5E1", fontSize: 12, marginTop: 3 },
+  personRole: { color: "#60A5FA", fontSize: 11, fontWeight: "900", marginTop: 3 },
   personQuickActions: { flexDirection: "row", gap: 9, marginTop: 10, flexWrap: "wrap" },
   personQuickButton: { minHeight: 44, minWidth: 118, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center", elevation: 2 },
   personCallButton: { backgroundColor: "#168653" },
   personChatButton: { backgroundColor: palette.brand },
   personQuickButtonText: { color: "#FFFFFF", fontWeight: "900", fontSize: 13 },
-  vehicleIdentityCard: { marginTop: 9, padding: 10, borderRadius: 11, backgroundColor: "#F1F6FA", borderWidth: 1, borderColor: "#D8E4EE", gap: 3 },
-  vehicleIdentityTitle: { color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" },
-  vehicleIdentityText: { color: palette.ink, fontSize: 12, fontWeight: "800", textAlign: "right" },
-  vehicleIdentityPlate: { color: palette.muted, fontSize: 11, textAlign: "right" },
-  infoCard: { backgroundColor: palette.surface, borderRadius: radius.lg, padding: 17, margin: 16, borderWidth: 1, borderColor: palette.line },
+  vehicleIdentityCard: { marginTop: 9, padding: 10, borderRadius: 11, backgroundColor: "#0F172A", borderWidth: 1, borderColor: "#475569", gap: 3 },
+  vehicleIdentityTitle: { color: "#F8FAFC", fontSize: 11, fontWeight: "900", textAlign: "right" },
+  vehicleIdentityText: { color: "#E2E8F0", fontSize: 12, fontWeight: "800", textAlign: "right" },
+  vehicleIdentityPlate: { color: "#CBD5E1", fontSize: 11, textAlign: "right" },
+  infoCard: { backgroundColor: "#1E293B", borderRadius: radius.lg, padding: 17, margin: 16, borderWidth: 1, borderColor: palette.line },
   taxiInfoCard: { padding: 9, marginTop: 8, marginBottom: 8 },
   vehicleDetailsText: { fontSize: 11, color: palette.muted, marginTop: 3, textAlign: "right" },
-  paymentCompact: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginHorizontal: 16, marginTop: 7, marginBottom: 7, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface },
+  paymentCompact: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginHorizontal: 16, marginTop: 7, marginBottom: 7, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: "#475569", backgroundColor: "#1E293B" },
   paymentCompactTitle: { fontSize: 11, fontWeight: "900", color: palette.ink, textAlign: "right" },
   paymentCompactHint: { fontSize: 9, color: palette.muted, marginTop: 2, textAlign: "right" },
   paymentCompactButton: { minHeight: 36, backgroundColor: palette.brand, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
   paymentCompactButtonText: { color: palette.white, fontWeight: "900", fontSize: 11 },
-  trackingCard: { backgroundColor: palette.surface, borderRadius: radius.lg, padding: 13, marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: palette.line },
-  trackingTitle: { fontSize: 15, fontWeight: "900", color: palette.ink, marginBottom: 10 },
+  trackingCard: { backgroundColor: "#1E293B", borderRadius: radius.lg, padding: 13, marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: palette.line },
+  trackingTitle: { fontSize: 15, fontWeight: "900", color: "#F8FAFC", marginBottom: 10 },
   trackingMap: { height: 220, borderRadius: radius.md },
   trackingMapTaxi: { height: 340 },
   endpointPin: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(37,99,235,0.18)", borderWidth: 1.5, borderColor: "rgba(37,99,235,0.45)", elevation: 7 },
@@ -3133,16 +3152,16 @@ const styles = StyleSheet.create({
   largeOfferAcceptText: { color: palette.white, fontWeight: "900", fontSize: 13 },
   trackingHint: { fontSize: 12, color: palette.muted, textAlign: "center", marginTop: 8 },
   serviceIllustration: { width: 96, height: 96, borderRadius: radius.lg, marginBottom: 12, backgroundColor: palette.surfaceSoft },
-  infoType: { fontSize: 18, fontWeight: "900", color: palette.ink, marginBottom: 8 },
+  infoType: { fontSize: 18, fontWeight: "900", color: "#F8FAFC", marginBottom: 8 },
   taxiInfoType: { fontSize: 13, marginBottom: 3 },
-  infoRow: { fontSize: 13, color: palette.muted, marginTop: 5 },
+  infoRow: { fontSize: 13, color: "#CBD5E1", marginTop: 5 },
   requestAttachmentImage: { width: "100%", height: 240, alignSelf: "center", borderRadius: radius.md, backgroundColor: palette.surfaceSoft, borderWidth: 1, borderColor: palette.line },
-  infoPrice: { fontSize: 18, fontWeight: "900", color: palette.brand, marginTop: 8 },
+  infoPrice: { fontSize: 18, fontWeight: "900", color: "#60A5FA", marginTop: 8 },
   actionsRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 8 },
   actionBtn: { flex: 1, minHeight: 40, backgroundColor: palette.brand, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  navigationButton: { minHeight: 45, marginHorizontal: 16, marginBottom: 10, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: palette.brandSoft, borderWidth: 1, borderColor: palette.brand, alignItems: "center", justifyContent: "center" },
-  navigationButtonText: { color: palette.brand, fontSize: 14, fontWeight: "900" },
-  navigationButtonHint: { color: palette.muted, fontSize: 10, marginTop: 3 },
+  navigationButton: { minHeight: 45, marginHorizontal: 16, marginBottom: 10, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#3B82F6", alignItems: "center", justifyContent: "center" },
+  navigationButtonText: { color: "#93C5FD", fontSize: 14, fontWeight: "900" },
+  navigationButtonHint: { color: "#CBD5E1", fontSize: 10, marginTop: 3 },
   actionBtnText: { color: palette.white, fontSize: 14, fontWeight: "900" },
   reportCard: { marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: "#D6A936", backgroundColor: palette.surface },
   reportButton: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
@@ -3170,7 +3189,7 @@ const styles = StyleSheet.create({
   msgInput: { flex: 1, borderWidth: 1, borderColor: palette.line, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 11, fontSize: 14, color: palette.ink, backgroundColor: palette.canvas },
   sendBtn: { backgroundColor: palette.brand, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12 },
   sendBtnText: { color: palette.white, fontWeight: "900", fontSize: 14 },
-  cancelOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 80, backgroundColor: "rgba(5,13,27,0.70)", justifyContent: "flex-end", padding: 10 },
+  cancelOverlay: { ...StyleSheet.absoluteFill, zIndex: 80, backgroundColor: "rgba(5,13,27,0.70)", justifyContent: "flex-end", padding: 10 },
   cancelCard: { maxHeight: "88%", backgroundColor: "#F8FAFC", borderRadius: 28, padding: 17, borderWidth: 1, borderColor: "rgba(255,255,255,0.75)", elevation: 24 },
   feedbackHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: "#CBD5E1", alignSelf: "center", marginBottom: 14 },
   feedbackHeader: { flexDirection: "row", alignItems: "center", gap: 11, marginBottom: 14 },
@@ -3200,7 +3219,7 @@ const styles = StyleSheet.create({
   feedbackBackText: { color: "#475569", fontSize: 12, fontWeight: "900" },
   feedbackConfirmButton: { minHeight: 48, flex: 1.4, borderRadius: 15, backgroundColor: "#B42332", alignItems: "center", justifyContent: "center" },
   feedbackConfirmText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
-  ratingOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 81, backgroundColor: "rgba(5,13,27,0.72)", justifyContent: "flex-end", padding: 10 },
+  ratingOverlay: { ...StyleSheet.absoluteFill, zIndex: 81, backgroundColor: "rgba(5,13,27,0.72)", justifyContent: "flex-end", padding: 10 },
   ratingCard: { maxHeight: "90%", backgroundColor: "#F8FAFC", borderRadius: 28, padding: 17, borderWidth: 1, borderColor: "rgba(255,255,255,0.78)", elevation: 24 },
   ratingTitle: { fontSize: 20, fontWeight: "900", color: "#14253D", textAlign: "center", marginTop: 4 },
   ratingSubtitle: { color: "#64748B", fontSize: 10, fontWeight: "700", textAlign: "center", marginTop: 5, marginBottom: 12, lineHeight: 16 },

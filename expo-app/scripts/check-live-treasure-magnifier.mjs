@@ -17,7 +17,7 @@ assert.ok(mapSource.includes("enableTreasureMagnifier && <TreasurePaperOverlay /
 assert.ok(mapSource.includes("top: 76,"), "magnifier toggle must stay clear of the native compass area");
 
 const newRequestMapCount = (requestScreen.match(/enableTreasureMagnifier/g) ?? []).length;
-assert.equal(newRequestMapCount, 3, "taxi, service preview, and expanded service maps must enable the lens");
+assert.equal(newRequestMapCount, 0, "location selection maps must stay clear and must not enable the treasure lens");
 if (trackingScreen.includes("const searchingMapMode = Boolean(")) {
   assert.ok(trackingScreen.includes('isCustomer && ["pending", "searching"].includes(request.status)'), "customer treasure magnifier must be restricted to pending/searching mode");
   assert.ok(trackingScreen.includes("enableTreasureMagnifier={searchingMapMode}"), "customer treasure magnifier must be gated by search mode");

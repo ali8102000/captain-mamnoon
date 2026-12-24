@@ -1,10 +1,14 @@
 import type { ImageSourcePropType } from "react-native";
+import captainCar3d from "../../assets/markers/captain-car-3d.png";
+import ustaTechnician3d from "../../assets/markers/usta-technician-3d.png";
+import kiaCargo3d from "../../assets/markers/kia-cargo-3d.png";
+import kiaPassenger3d from "../../assets/markers/kia-passenger-iraqi-3d.png";
 
 export const PROVIDER_MARKER_ASSETS = {
-  captain: require("../../assets/markers/captain-car-3d.png"),
-  usta: require("../../assets/markers/usta-technician-3d.png"),
-  kiaCargo: require("../../assets/markers/kia-cargo-3d.png"),
-  kiaPassenger: require("../../assets/markers/kia-passenger-iraqi-3d.png"),
+  captain: captainCar3d,
+  usta: ustaTechnician3d,
+  kiaCargo: kiaCargo3d,
+  kiaPassenger: kiaPassenger3d,
 } as const satisfies Record<string, ImageSourcePropType>;
 
 export function providerMarkerImage(

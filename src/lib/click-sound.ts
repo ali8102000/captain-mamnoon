@@ -114,13 +114,27 @@ export function playMessageSound(incoming = true) {
   }
 }
 
+function readStoredSoundPreference(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage?.getItem("mumnun-sound") ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function setSoundEnabled(v: boolean) {
   enabled = v;
-  if (typeof window !== "undefined") window.localStorage.setItem("mumnun-sound", v ? "1" : "0");
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage?.setItem("mumnun-sound", v ? "1" : "0");
+  } catch {
+    // Keep the in-memory preference when browser storage is unavailable.
+  }
 }
+
 export function isSoundEnabled() {
-  if (typeof window === "undefined") return true;
-  const v = window.localStorage.getItem("mumnun-sound");
+  const v = readStoredSoundPreference();
   if (v === "0") {
     enabled = false;
     return false;

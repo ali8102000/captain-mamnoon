@@ -269,7 +269,7 @@ const s = StyleSheet.create({
   empty: { color: palette.muted, textAlign: "center", padding: 24 },
   error: { backgroundColor: palette.dangerSoft, borderRadius: radius.md, padding: 10 }, errorText: { color: palette.danger, fontSize: 11, textAlign: "right" },
   footnote: { color: palette.muted, fontSize: 10, textAlign: "right", lineHeight: 18 },
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 18 },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 18 },
   modal: { backgroundColor: palette.canvas, borderRadius: radius.lg, padding: 17, gap: 10 },
   input: { minHeight: 82, borderWidth: 1, borderColor: palette.line, borderRadius: radius.md, padding: 12, color: palette.ink, backgroundColor: palette.surface },
 });

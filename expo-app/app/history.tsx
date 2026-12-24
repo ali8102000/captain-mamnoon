@@ -202,13 +202,13 @@ export default function HistoryScreen() {
             {[0, 1, 2].map((item) => (
               <View key={item} style={[styles.card, { minHeight: 88 }]}>
                 <View style={{ width: 58, gap: 6 }}>
-                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft }} />
-                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155" }} />
+                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: "#334155" }} />
                 </View>
                 <View style={{ flex: 1, gap: 9 }}>
-                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
-                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
-                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: "#334155" }} />
+                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: "#334155" }} />
+                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: "#334155" }} />
                 </View>
               </View>
             ))}
@@ -275,29 +275,29 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: palette.pageCanvas, paddingHorizontal: 20, paddingTop: 52 },
-  subtitle: { color: palette.muted, fontSize: 11, textAlign: "right", marginTop: -12, marginBottom: 14 },
-  title: { fontSize: 27, fontWeight: "900", color: palette.ink, marginBottom: 20 },
-  offlineNotice: { padding: 11, borderRadius: radius.md, backgroundColor: palette.goldSoft, borderWidth: 1, borderColor: palette.line, marginBottom: 14 },
-  offlineNoticeText: { color: palette.ink, fontSize: 11, fontWeight: "700", textAlign: "right" },
+  container: { flex: 1, backgroundColor: "#0B1220", paddingHorizontal: 20, paddingTop: 52 },
+  subtitle: { color: "#94A3B8", fontSize: 11, textAlign: "right", marginTop: -12, marginBottom: 14 },
+  title: { fontSize: 27, fontWeight: "900", color: "#F8FAFC", marginBottom: 20 },
+  offlineNotice: { padding: 11, borderRadius: radius.md, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#475569", marginBottom: 14 },
+  offlineNoticeText: { color: "#E2E8F0", fontSize: 11, fontWeight: "700", textAlign: "right" },
   tabs: { flexDirection: "row", gap: 8, marginBottom: 16 },
-  tab: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: palette.surfaceSoft, borderWidth: 1, borderColor: palette.line },
-  tabActive: { backgroundColor: palette.brand, borderColor: palette.brand },
-  tabText: { fontSize: 12, fontWeight: "800", color: palette.muted },
+  tab: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#334155" },
+  tabActive: { backgroundColor: "#2563EB", borderColor: "#60A5FA" },
+  tabText: { fontSize: 12, fontWeight: "800", color: "#CBD5E1" },
   tabTextActive: { color: palette.white },
-  card: { flexDirection: "row", alignItems: "center", backgroundColor: palette.surface, borderRadius: radius.lg, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: palette.line, gap: 10 },
+  card: { flexDirection: "row", alignItems: "center", backgroundColor: "#111827", borderRadius: radius.lg, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: "#334155", gap: 10 },
   cardMedia: { width: 58, gap: 5, alignItems: "center" },
-  personAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft },
-  personAvatarFallback: { width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft, alignItems: "center", justifyContent: "center" },
-  workPhoto: { width: 58, height: 48, borderRadius: 8, backgroundColor: palette.surfaceSoft },
-  workPhotoFallback: { width: 58, height: 48, borderRadius: 8, backgroundColor: palette.surfaceSoft, alignItems: "center", justifyContent: "center" },
-  tripCode: { fontSize: 10, color: palette.brand, fontWeight: "900" },
-  cardType: { fontSize: 15, fontWeight: "900", color: palette.ink },
-  cardDate: { fontSize: 11, color: palette.muted, marginTop: 5 },
-  cardPrice: { fontSize: 14, fontWeight: "900", color: palette.brand, marginTop: 5 },
+  personAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155" },
+  personAvatarFallback: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155", alignItems: "center", justifyContent: "center" },
+  workPhoto: { width: 58, height: 48, borderRadius: 8, backgroundColor: "#334155" },
+  workPhotoFallback: { width: 58, height: 48, borderRadius: 8, backgroundColor: "#1E293B", alignItems: "center", justifyContent: "center" },
+  tripCode: { fontSize: 10, color: "#60A5FA", fontWeight: "900" },
+  cardType: { fontSize: 15, fontWeight: "900", color: "#F8FAFC" },
+  cardDate: { fontSize: 11, color: "#94A3B8", marginTop: 5 },
+  cardPrice: { fontSize: 14, fontWeight: "900", color: "#60A5FA", marginTop: 5 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.pill },
   statusText: { fontSize: 11, fontWeight: "900" },
   emptyBox: { alignItems: "center", paddingTop: 60 },
-  emptyTitle: { fontSize: 17, fontWeight: "900", color: palette.ink },
-  emptySub: { fontSize: 12, color: palette.muted, marginTop: 5 },
+  emptyTitle: { fontSize: 17, fontWeight: "900", color: "#F8FAFC" },
+  emptySub: { fontSize: 12, color: "#94A3B8", marginTop: 5 },
 });

@@ -199,7 +199,7 @@ export default function MessagesScreen() {
             onEndReachedThreshold={0.4}
             contentContainerStyle={{ paddingBottom: 104 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ListFooterComponent={loadingMore ? <ChatListSkeleton rows={1} /> : null}
+            ListFooterComponent={loadingMore ? <ChatListSkeleton rows={1} /> : undefined}
           />
         )}
     </View>
@@ -207,21 +207,21 @@ export default function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: palette.pageCanvas, paddingHorizontal: 20, paddingTop: 52 },
-  title: { fontSize: 27, fontWeight: "900", color: palette.ink, marginBottom: 20 },
-  offlineNotice: { padding: 11, borderRadius: radius.md, backgroundColor: palette.goldSoft, borderWidth: 1, borderColor: palette.line, marginBottom: 14 },
-  offlineNoticeText: { color: palette.ink, fontSize: 11, fontWeight: "700", textAlign: "right" },
-  supportButton: { backgroundColor: palette.brand, borderRadius: radius.md, padding: 15, marginBottom: 16 },
+  container: { flex: 1, backgroundColor: "#0B1220", paddingHorizontal: 20, paddingTop: 52 },
+  title: { fontSize: 27, fontWeight: "900", color: "#F8FAFC", marginBottom: 20 },
+  offlineNotice: { padding: 11, borderRadius: radius.md, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#475569", marginBottom: 14 },
+  offlineNoticeText: { color: "#E2E8F0", fontSize: 11, fontWeight: "700", textAlign: "right" },
+  supportButton: { backgroundColor: "#2563EB", borderRadius: radius.md, padding: 15, marginBottom: 16 },
   supportButtonText: { color: palette.white, fontWeight: "900", textAlign: "center" },
-  empty: { textAlign: "center", color: palette.muted, marginTop: 40 },
+  empty: { textAlign: "center", color: "#94A3B8", marginTop: 40 },
   emptyBox: { alignItems: "center", paddingTop: 60 },
-  emptyTitle: { fontSize: 17, fontWeight: "900", color: palette.ink },
-  emptySub: { fontSize: 12, color: palette.muted, marginTop: 5 },
-  chatCard: { flexDirection: "row", alignItems: "center", backgroundColor: palette.surface, borderRadius: radius.lg, padding: 16, marginBottom: 10, gap: 12, borderWidth: 1, borderColor: palette.line },
-  chatAvatar: { width: 48, height: 48, borderRadius: 17, backgroundColor: palette.brand, alignItems: "center", justifyContent: "center" },
+  emptyTitle: { fontSize: 17, fontWeight: "900", color: "#F8FAFC" },
+  emptySub: { fontSize: 12, color: "#94A3B8", marginTop: 5 },
+  chatCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#111827", borderRadius: radius.lg, padding: 16, marginBottom: 10, gap: 12, borderWidth: 1, borderColor: "#334155" },
+  chatAvatar: { width: 48, height: 48, borderRadius: 17, backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center" },
   chatAvatarText: { fontSize: 20, fontWeight: "900", color: palette.white },
-  chatName: { fontSize: 15, fontWeight: "900", color: palette.ink },
-  chatPhone: { fontSize: 11, color: palette.muted, marginTop: 2, writingDirection: "ltr", textAlign: "left" },
-  chatType: { fontSize: 12, color: palette.muted, marginTop: 3 },
-  chatArrow: { fontSize: 20, color: palette.gold },
+  chatName: { fontSize: 15, fontWeight: "900", color: "#F8FAFC" },
+  chatPhone: { fontSize: 11, color: "#94A3B8", marginTop: 2, writingDirection: "ltr", textAlign: "left" },
+  chatType: { fontSize: 12, color: "#CBD5E1", marginTop: 3 },
+  chatArrow: { fontSize: 20, color: "#60A5FA" },
 });
