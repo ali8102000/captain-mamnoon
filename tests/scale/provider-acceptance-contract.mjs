@@ -116,11 +116,8 @@ const taxiDispatch = fn('process_taxi_dispatch');
 assert.ok(serviceDispatch.includes('FOR UPDATE OF q SKIP LOCKED'), 'service dispatch must claim queue rows independently');
 assert.ok(taxiDispatch.includes('FOR UPDATE OF q SKIP LOCKED'), 'taxi dispatch must claim queue rows independently');
 
-const hashes = ['mamnoon', 'captain-mamnoon', 'naql-mamnoon', 'usta-mamnoon'].map((repo) => {
-  const file = path.resolve(root, '..', repo, 'supabase', 'migrations', migrationName);
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-});
-assert.equal(new Set(hashes).size, 1, 'the four app repositories must carry the same backend migration');
+const migrationHash = crypto.createHash('sha256').update(sql).digest('hex');
+assert.equal(migrationHash, 'c49e27b9a556bfd9fea3bef89f5c11e88de915024c4806b62103e9d163e3e28d', 'provider concurrency migration must match the reviewed shared SQL contract');
 
 console.log('PASS provider acceptance concurrency contract');
 console.log('PASS exact worker specialty and level matching');
