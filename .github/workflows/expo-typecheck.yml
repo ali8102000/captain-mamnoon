@@ -53,6 +53,8 @@ jobs:
         run: bun run test:live-tracking-map
       - name: Firebase messaging configuration contract
         run: bun run test:fcm-config
+      - name: Expo SDK dependency alignment
+        run: bun run test:expo-sdk-alignment
       - name: Request loader safety regression checks
         run: bun run test:request-loader-safety
       - name: TypeScript validation
