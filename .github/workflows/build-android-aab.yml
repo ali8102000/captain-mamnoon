@@ -81,6 +81,20 @@ jobs:
         run: |
           bun install --frozen-lockfile
 
+      - name: Use runner-provided JDK instead of Foojay auto-provisioning
+        working-directory: expo-app
+        run: |
+          set -euo pipefail
+          SETTINGS="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$SETTINGS"
+          sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' "$SETTINGS"
+          if grep -q 'foojay-resolver-convention' "$SETTINGS"; then
+            echo "::error::Foojay toolchain resolver was not removed"
+            exit 1
+          fi
+          echo "Using the JDK installed by actions/setup-java."
+
+
       - name: Install Firebase Android configuration
         env:
           FIREBASE_CONFIG_JSON: ${{ secrets.GOOGLE_SERVICES_CAPTAIN }}
