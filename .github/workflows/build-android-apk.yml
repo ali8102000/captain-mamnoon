@@ -225,7 +225,10 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/app-signed.apk" | tee "$RUNNER_TEMP/apk-signature.txt"
           "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$RUNNER_TEMP/app-signed.apk"
           EXPECTED_CERT_NORMALIZED="$(printf '%s' "$EXPECTED_UPLOAD_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          grep -iF "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT_NORMALIZED" "$RUNNER_TEMP/apk-signature.txt" >/dev/null || { echo "::error::Signed APK fingerprint does not match official certificate"; exit 1; }
+          keytool -printcert -jarfile "$RUNNER_TEMP/app-signed.apk" > "$RUNNER_TEMP/signed-apk-certificate.txt"
+          ACTUAL_CERT_NORMALIZED="$(awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}' "$RUNNER_TEMP/signed-apk-certificate.txt")"
+          test -n "$ACTUAL_CERT_NORMALIZED" || { echo "::error::Could not read signed APK certificate"; cat "$RUNNER_TEMP/signed-apk-certificate.txt"; exit 1; }
+          test "$ACTUAL_CERT_NORMALIZED" = "$EXPECTED_CERT_NORMALIZED" || { echo "::error::Signed APK certificate fingerprint mismatch"; echo "Expected: $EXPECTED_CERT_NORMALIZED"; echo "Actual: $ACTUAL_CERT_NORMALIZED"; exit 1; }
           "$BUILD_TOOLS/aapt" dump badging "$RUNNER_TEMP/app-signed.apk" | head -n 3
           mkdir -p app/build/outputs/apk/verified
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
