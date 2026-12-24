@@ -7,6 +7,12 @@ on:
       - "expo-app/package.json"
       - "expo-app/app.config.ts"
       - "expo-app/bun.lock"
+  pull_request:
+    branches: [main]
+    paths:
+      - "expo-app/package.json"
+      - "expo-app/app.config.ts"
+      - "expo-app/bun.lock"
   workflow_dispatch:
 
 permissions:
@@ -18,18 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: oven-sh/setup-bun@v2
       - name: Resolve Expo SDK dependencies and update lockfile
         working-directory: expo-app
         run: |
           set -euo pipefail
           bun install
-          if [ "$GITHUB_REF_NAME" = "release/sdk58-stable-20261224" ]; then
+          if [ -n "$GITHUB_HEAD_REF" ]; then
             CI=1 bunx expo install --fix
           fi
           bun install
           bunx expo-doctor
+          bunx tsc --noEmit
+          bun run test:request-loader-safety
+          bun run test:fcm-config
       - name: Commit updated Expo manifest and lockfile
         run: |
           set -euo pipefail
@@ -41,4 +50,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore: align Expo SDK dependencies and Bun lockfile"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
