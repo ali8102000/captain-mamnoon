@@ -56,7 +56,7 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.mark_service_request_arrived(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.mark_service_request_arrived(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mark_service_request_arrived(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.transition_service_request(
@@ -124,5 +124,5 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.transition_service_request(uuid, public.request_status, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.transition_service_request(uuid, public.request_status, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.transition_service_request(uuid, public.request_status, text) TO authenticated;
