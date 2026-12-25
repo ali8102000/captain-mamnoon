@@ -11,48 +11,27 @@ SET search_path TO 'public'
 AS $function$
 DECLARE
   r public.service_requests%ROWTYPE;
+  v_updated integer := 0;
 BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'unauthorized';
-  END IF;
-
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'unauthorized'; END IF;
   IF NOT COALESCE(_contact_attempted, false) THEN
     RAISE EXCEPTION 'customer_contact_attempt_required';
   END IF;
 
-  SELECT * INTO r
-  FROM public.service_requests
-  WHERE id = _request_id
-  FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'request_not_found';
-  END IF;
-
+  SELECT * INTO r FROM public.service_requests WHERE id = _request_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'request_not_found'; END IF;
   IF r.provider_id IS DISTINCT FROM auth.uid()
-     OR NOT public.has_role(auth.uid(), 'driver') THEN
-    RAISE EXCEPTION 'forbidden';
-  END IF;
-
-  IF r.type::text <> 'taxi'
-     OR COALESCE(r.vehicle_category::text, '') = 'large' THEN
+     OR NOT public.has_role(auth.uid(), 'driver') THEN RAISE EXCEPTION 'forbidden'; END IF;
+  IF r.type::text <> 'taxi' OR COALESCE(r.vehicle_category::text, '') = 'large' THEN
     RAISE EXCEPTION 'taxi_no_show_only';
   END IF;
-
-  IF r.status <> 'accepted' THEN
-    RAISE EXCEPTION 'request_not_eligible_for_no_show';
-  END IF;
-
-  IF r.provider_arrived_at IS NULL THEN
-    RAISE EXCEPTION 'provider_arrival_required';
-  END IF;
-
+  IF r.status <> 'accepted' THEN RAISE EXCEPTION 'request_not_eligible_for_no_show'; END IF;
+  IF r.provider_arrived_at IS NULL THEN RAISE EXCEPTION 'provider_arrival_required'; END IF;
   IF now() < r.provider_arrived_at + interval '5 minutes' THEN
     RAISE EXCEPTION 'no_show_wait_not_elapsed';
   END IF;
 
   PERFORM set_config('mamnoon.allow_provider_request_transition', 'true', true);
-
   UPDATE public.service_requests
   SET status = 'cancelled',
       cancelled_by = auth.uid(),
@@ -60,26 +39,19 @@ BEGIN
   WHERE id = _request_id
     AND status = 'accepted'
     AND provider_id = auth.uid();
-
+  GET DIAGNOSTICS v_updated = ROW_COUNT;
   PERFORM set_config('mamnoon.allow_provider_request_transition', 'false', true);
 
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'request_not_eligible_for_no_show';
-  END IF;
+  IF v_updated = 0 THEN RAISE EXCEPTION 'request_not_eligible_for_no_show'; END IF;
 
-  DELETE FROM public.request_offers
-  WHERE request_id = _request_id;
-
+  DELETE FROM public.request_offers WHERE request_id = _request_id;
   INSERT INTO public.notifications(user_id, type, title, body, link, data)
   VALUES (
-    r.customer_id,
-    'request_cancelled',
-    'أُلغيت الرحلة لعدم الحضور',
-    'أكد الكابتن وصوله وانتظر خمس دقائق وحاول التواصل معك، ثم أُغلغت الرحلة لعدم الحضور.',
+    r.customer_id, 'request_cancelled', 'أُلغيت الرحلة لعدم الحضور',
+    'أكد الكابتن وصوله وانتظر خمس دقائق وحاول التواصل معك، ثم أُلغيت الرحلة لعدم الحضور.',
     '/request/' || _request_id,
     jsonb_build_object('request_id', _request_id, 'reason', 'customer_no_show')
   );
-
   RETURN 'cancelled_no_show';
 END;
 $function$;
