@@ -2121,6 +2121,9 @@ export default function RequestDetail() {
                   details.push(`الموقع الحالي: https://maps.google.com/?q=${location.latitude},${location.longitude}`);
                   void Share.share({ message: details.join("\n") });
                 }},
+                { text: "اتصال طوارئ 911", style: "destructive", onPress: () => {
+                  void Linking.openURL("tel:911").catch(() => Alert.alert("تعذر الاتصال", "افتح تطبيق الهاتف واتصل بالرقم 911."));
+                }},
                 { text: "التواصل مع الدعم", onPress: () => router.push("/support") },
                 { text: "إغلاق", style: "cancel" },
               ])} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 7 }}>
