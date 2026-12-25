@@ -18,10 +18,27 @@ BEGIN
     RAISE EXCEPTION 'customer_contact_attempt_required';
   END IF;
 
-  SELECT * INTO r FROM public.service_requests WHERE id = _request_id FOR UPDATE;
+  SELECT * INTO r FROM public.service_requests WHERE id = _request_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'request_not_found'; END IF;
   IF r.provider_id IS DISTINCT FROM auth.uid()
      OR NOT public.has_role(auth.uid(), 'driver') THEN RAISE EXCEPTION 'forbidden'; END IF;
+  IF r.type::text <> 'taxi' OR COALESCE(r.vehicle_category::text, '') = 'large' THEN
+    RAISE EXCEPTION 'taxi_no_show_only';
+  END IF;
+
+  -- Match the cancellation RPC's payment lock order to avoid racing a ZainCash settlement.
+  PERFORM 1
+  FROM public.payment_transactions
+  WHERE request_id = _request_id
+    AND purpose = 'service_request'
+    AND provider = 'zaincash'
+    AND status IN ('pending','paid')
+  ORDER BY id
+  FOR UPDATE;
+
+  SELECT * INTO r FROM public.service_requests WHERE id = _request_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'request_not_found'; END IF;
+  IF r.provider_id IS DISTINCT FROM auth.uid() THEN RAISE EXCEPTION 'forbidden'; END IF;
   IF r.type::text <> 'taxi' OR COALESCE(r.vehicle_category::text, '') = 'large' THEN
     RAISE EXCEPTION 'taxi_no_show_only';
   END IF;
