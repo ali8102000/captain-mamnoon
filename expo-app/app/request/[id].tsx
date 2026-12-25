@@ -2155,30 +2155,6 @@ export default function RequestDetail() {
                 <Svg width={26} height={26} viewBox="0 0 24 24"><SvgPath d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6" fill="none" stroke="#667085" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="خيارات أمان الرحلة" onPress={() => Alert.alert("أمان الرحلة", "اختر الإجراء المطلوب", [
-                { text: "مشاركة الموقع الحي", onPress: () => {
-                  void (async () => {
-                    const { data, error } = await supabase.functions.invoke("trip-share", {
-                      body: { action: "create", request_id: id },
-                    });
-                    if (error || !data?.share_url) {
-                      Alert.alert("تعذر إنشاء الرابط", "تأكد أن الرحلة مقبولة أو قيد التنفيذ، ثم حاول مرة ثانية.");
-                      return;
-                    }
-                    await Share.share({ message: `رابط متابعة رحلة ممنون:\n${data.share_url}\nينتهي الرابط تلقائياً بعد 6 ساعات.` });
-                  })().catch(() => Alert.alert("تعذر إنشاء الرابط", "صار خطأ أثناء إنشاء رابط المشاركة."));
-                }},
-                { text: "إلغاء رابط المشاركة الحية", style: "destructive", onPress: () => {
-                  void (async () => {
-                    const { error } = await supabase.functions.invoke("trip-share", {
-                      body: { action: "revoke", request_id: id },
-                    });
-                    if (error) {
-                      Alert.alert("تعذر إلغاء الرابط", "حاول مرة ثانية.");
-                      return;
-                    }
-                    Alert.alert("تم إلغاء الرابط", "ما راح يگدر أي شخص يفتح رابط المشاركة السابق.");
-                  })().catch(() => Alert.alert("تعذر إلغاء الرابط", "صار خطأ أثناء إلغاء المشاركة."));
-                }},
                 { text: "مشاركة تفاصيل الرحلة", onPress: () => {
                   const location = isCustomer ? otherLocation ?? myLocation : myLocation ?? otherLocation;
                   if (!location) { Alert.alert("الموقع غير متاح", "انتظر تحديث موقع الرحلة ثم حاول مجدداً."); return; }
