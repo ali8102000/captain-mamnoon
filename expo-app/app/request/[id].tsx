@@ -2268,7 +2268,6 @@ export default function RequestDetail() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.personName}>{otherProfile.full_name || "مستخدم"}</Text>
-              {!!otherProfile.phone && <Text style={styles.personPhone}>{otherProfile.phone}</Text>}
               <View style={styles.personQuickActions}>
                 {!!otherProfile.phone && <TouchableOpacity accessibilityRole="button" accessibilityLabel="اتصال هاتفي بالطرف الآخر" style={[styles.personQuickButton, styles.personCallButton]} onPress={() => callMamnoonPhone(otherProfile.phone!)}><Text style={styles.personQuickButtonText}>📞 اتصال هاتفي</Text></TouchableOpacity>}
                 {!!chatId && !["completed", "cancelled"].includes(request.status) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="فتح المحادثة" style={[styles.personQuickButton, styles.personChatButton]} onPress={() => router.push({ pathname: "/request/chat/[id]", params: { id } })}><Text style={styles.personQuickButtonText}>💬 المحادثة{messages.length ? ` · ${messages.length}` : ""}</Text></TouchableOpacity>}
