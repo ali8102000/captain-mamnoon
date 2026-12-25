@@ -16,7 +16,7 @@ import { useEffect, useRef } from "react";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { ThemePreferenceProvider } from "@/lib/theme-preference";
 import { LanguageProvider } from "@/lib/language-preference";
 import { supabase } from "@/lib/supabase";
@@ -263,6 +263,7 @@ export default function RootLayout() {
         <PushNotificationSetup />
         <BackgroundLocationRecovery />
         <ProviderApprovalGate />
+        <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: palette.canvasSolid }}>
         <View style={{ flex: 1, backgroundColor: palette.canvasSolid }}>
           <ApplicationBackdrop />
           <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
@@ -301,6 +302,7 @@ export default function RootLayout() {
           <OverlayPermissionPrompt />
           <OverlayAcceptLinkHandler />
         </View>
+        </SafeAreaView>
       </AuthProvider>
     </ThemePreferenceProvider>
     </LanguageProvider>
