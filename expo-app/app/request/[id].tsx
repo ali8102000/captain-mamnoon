@@ -1726,7 +1726,7 @@ export default function RequestDetail() {
   function completeRide() {
     if (!request || !isProvider || request.status !== "in_progress" || transitionBusy) return;
     const fare = Number(request.customer_payable ?? request.customer_price ?? request.price_estimate ?? 0);
-    setCashReceivedInput(request.payment_method === "zaincash" ? "0" : String(Math.max(0, Math.round(fare))));
+    setCashReceivedInput(["zaincash","customer_wallet"].includes(request.payment_method ?? "") ? "0" : String(Math.max(0, Math.round(fare))));
     setCashSettlementOpen(true);
   }
 
@@ -1738,7 +1738,7 @@ export default function RequestDetail() {
       Alert.alert("المبلغ غير صحيح", "اكتب المبلغ النقدي الذي استلمته من الزبون.");
       return;
     }
-    if (request.payment_method === "zaincash" && amount !== 0) {
+    if (["zaincash","customer_wallet"].includes(request.payment_method ?? "") && amount !== 0) {
       Alert.alert("الدفع إلكتروني", "هذا الطلب مدفوع إلكترونياً؛ لا تدخل مبلغاً نقدياً.");
       return;
     }
@@ -2646,7 +2646,7 @@ export default function RequestDetail() {
                   <Text style={{ color: palette.muted, fontSize: 13, fontWeight: "800" }}>الأجرة المطلوبة</Text>
                   <Text style={{ color: palette.ink, fontSize: 27, fontWeight: "900" }}>{Number(request.customer_payable ?? request.customer_price ?? request.price_estimate ?? 0).toLocaleString("ar-IQ")} د.ع</Text>
                 </View>
-                {request.payment_method === "zaincash" ? (
+                {["zaincash","customer_wallet"].includes(request.payment_method ?? "") ? (
                   <View style={{ backgroundColor: palette.surfaceSoft, borderRadius: 14, padding: 15 }}>
                     <Text style={{ color: palette.muted, fontSize: 14, fontWeight: "800", textAlign: "center" }}>الطلب مدفوع إلكترونياً، ما تحتاج تستلم مبلغ نقدي.</Text>
                   </View>
