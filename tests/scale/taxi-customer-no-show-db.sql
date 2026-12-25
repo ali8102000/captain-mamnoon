@@ -86,7 +86,7 @@ $$;
 \ir ../../supabase/migrations/20261225100000_attach_taxi_no_show_guard.sql
 
 -- The migration itself must attach the production trigger.
-DO $
+DO $verify$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_trigger
@@ -96,7 +96,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'production taxi cancellation guard trigger is missing';
   END IF;
-END $;
+END $verify$;
 
 INSERT INTO public.service_requests(
   id, customer_id, provider_id, status, type, vehicle_category, provider_arrived_at
