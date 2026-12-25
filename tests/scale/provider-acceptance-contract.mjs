@@ -149,6 +149,8 @@ const noShowCaptainScreen = fs.readFileSync(path.join(root, 'expo-app', 'app', '
 assert.ok(noShowCaptainScreen.includes('rpc("report_taxi_customer_no_show"'), 'captain screen must call the dedicated no-show RPC');
 assert.ok(noShowCaptainScreen.includes('taxiNoShowWaitRemainingSeconds'), 'captain screen must show the server-aligned five-minute wait countdown');
 assert.ok(noShowCaptainScreen.includes('هل انتظرت خمس دقائق بعد تأكيد وصولك وحاولت الاتصال بالزبون؟'), 'captain must confirm waiting and attempting contact before no-show');
+assert.ok(taxiNoShowMigration.includes('mamnoon.allow_provider_taxi_no_show'), 'taxi acceptance guard must allow only the validated provider no-show path');
+assert.ok(taxiNoShowMigration.includes("NEW.cancellation_reason = 'customer_no_show'"), 'cancellation guard must bind the bypass to the no-show reason');
 assert.ok(taxiNoShowFunction.includes('public.payment_transactions'), 'no-show must serialize against ZainCash settlement');
 assert.ok(taxiNoShowFunction.includes('ORDER BY id') && taxiNoShowFunction.includes('FOR UPDATE'), 'no-show must lock pending/paid payment rows before locking the request');
 console.log('PASS captain no-show countdown and confirmation UI');
