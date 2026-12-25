@@ -2103,7 +2103,24 @@ export default function RequestDetail() {
                 { text: "مشاركة موقع الرحلة الحالي", onPress: () => {
                   const location = isCustomer ? otherLocation ?? myLocation : myLocation ?? otherLocation;
                   if (!location) { Alert.alert("الموقع غير متاح", "انتظر تحديث موقع الرحلة ثم حاول مجدداً."); return; }
-                  void Share.share({ message: `موقع رحلة ممنون: https://maps.google.com/?q=${location.latitude},${location.longitude}` });
+                  const details: string[] = ["تفاصيل رحلة ممنون"];
+                  if (isCustomer && otherProfile?.full_name) details.push(`الكابتن: ${otherProfile.full_name}`);
+                  if (isCustomer && vehicleDetails) {
+                    const vehicleLabel = [
+                      vehicleDetails.vehicle_make,
+                      vehicleDetails.vehicle_model,
+                      vehicleDetails.vehicle_color,
+                      vehicleDetails.vehicle_plate ? `اللوحة ${vehicleDetails.vehicle_plate}` : null,
+                    ].filter(Boolean).join(" · ");
+                    if (vehicleLabel) details.push(`السيارة: ${vehicleLabel}`);
+                  }
+                  if (request?.pickup_text) details.push(`الانطلاق: ${request.pickup_text}`);
+                  if (request?.dest_text) details.push(`الوصول: ${request.dest_text}`);
+                  if (request?.type === "taxi" && request.pickup_lat != null && request.pickup_lng != null && request.dest_lat != null && request.dest_lng != null) {
+                    details.push(`مسار الرحلة: https://www.google.com/maps/dir/?api=1&origin=${request.pickup_lat},${request.pickup_lng}&destination=${request.dest_lat},${request.dest_lng}`);
+                  }
+                  details.push(`الموقع الحالي: https://maps.google.com/?q=${location.latitude},${location.longitude}`);
+                  void Share.share({ message: details.join("\\n") });
                 }},
                 { text: "التواصل مع الدعم", onPress: () => router.push("/support") },
                 { text: "إغلاق", style: "cancel" },
