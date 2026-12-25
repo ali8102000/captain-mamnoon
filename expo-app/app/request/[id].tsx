@@ -2169,11 +2169,15 @@ export default function RequestDetail() {
                 }},
                 { text: "إلغاء رابط المشاركة الحية", style: "destructive", onPress: () => {
                   void (async () => {
-                    const { error } = await supabase.functions.invoke("trip-share", {
+                    const { data, error } = await supabase.functions.invoke("trip-share", {
                       body: { action: "revoke", request_id: id },
                     });
                     if (error) {
                       Alert.alert("تعذر إلغاء الرابط", "حاول مرة ثانية.");
+                      return;
+                    }
+                    if (!data?.revoked) {
+                      Alert.alert("ماكو رابط فعال", "ماكو رابط مشاركة حالي حتى نلغيه.");
                       return;
                     }
                     Alert.alert("تم إلغاء الرابط", "ما راح يگدر أي شخص يفتح رابط المشاركة السابق.");
