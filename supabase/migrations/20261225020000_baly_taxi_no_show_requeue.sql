@@ -32,6 +32,7 @@ CREATE POLICY provider_no_show_reports_participant_read
 
 REVOKE INSERT, UPDATE, DELETE ON public.provider_no_show_reports
   FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.provider_no_show_reports TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.provider_report_taxi_customer_no_show(
   _request_id uuid,
