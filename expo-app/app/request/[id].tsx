@@ -2183,7 +2183,7 @@ export default function RequestDetail() {
               {request.type === "taxi" && request.status === "in_progress"
                 ? "الرحلة مستمرة إلى وجهتك"
                 : request.provider_arrived_at
-                  ? "وصل مقدم الخدمة إلى الموقع"
+                  ? request.type === "taxi" ? "وصل الكابتن إلى نقطة الانطلاق" : "وصل مقدم الخدمة إلى الموقع"
                   : driverEtaMinutes != null
                   ? `الوصول المتوقع خلال ${driverEtaMinutes} دقيقة`
                   : driverLocationFresh
