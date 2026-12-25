@@ -126,3 +126,49 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.transition_service_request(uuid, public.request_status, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.transition_service_request(uuid, public.request_status, text) TO authenticated;
+
+
+-- Keep taxi commission timing unchanged: standard taxi commission is charged
+-- when the ride starts, not merely when the captain arrives at pickup.
+-- Services and large-vehicle requests retain their existing arrival milestone.
+CREATE OR REPLACE FUNCTION public.charge_commission_on_provider_milestone()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+BEGIN
+  IF NEW.provider_id IS NULL OR NEW.type::text NOT IN ('taxi', 'service') THEN
+    RETURN NEW;
+  END IF;
+
+  IF (
+    OLD.provider_arrived_at IS NULL
+    AND NEW.provider_arrived_at IS NOT NULL
+    AND (
+      NEW.type::text = 'service'
+      OR (
+        NEW.type::text = 'taxi'
+        AND COALESCE(NEW.vehicle_category::text, '') = 'large'
+      )
+    )
+  ) OR (
+    OLD.status::text IS DISTINCT FROM 'in_progress'
+    AND NEW.status::text = 'in_progress'
+  ) THEN
+    PERFORM public.charge_mamnoon_commission_on_accept(
+      NEW.provider_id,
+      NEW.id,
+      COALESCE(
+        NEW.customer_payable::bigint,
+        NEW.customer_price::bigint,
+        NEW.price_estimate::bigint
+      )
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.charge_commission_on_provider_milestone() FROM PUBLIC, anon, authenticated;
