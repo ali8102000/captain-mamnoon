@@ -1,0 +1,34 @@
+name: Taxi customer no-show database contract
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261225090000_taxi_customer_no_show.sql"
+      - "tests/scale/taxi-customer-no-show-db.sql"
+      - ".github/workflows/taxi-customer-no-show-db-test.yml"
+permissions:
+  contents: read
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mamnoon_no_show_contracts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mamnoon_no_show_contracts"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply migration twice and verify no-show lifecycle
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mamnoon_no_show_contracts
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/scale/taxi-customer-no-show-db.sql
