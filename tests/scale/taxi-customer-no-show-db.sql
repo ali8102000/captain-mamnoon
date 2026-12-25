@@ -82,11 +82,21 @@ $$;
 
 \ir ../../supabase/migrations/20261225090000_taxi_customer_no_show.sql
 \ir ../../supabase/migrations/20261225090000_taxi_customer_no_show.sql
+\ir ../../supabase/migrations/20261225100000_attach_taxi_no_show_guard.sql
+\ir ../../supabase/migrations/20261225100000_attach_taxi_no_show_guard.sql
 
-CREATE TRIGGER trg_test_taxi_cancel_guard
-BEFORE UPDATE OF status ON public.service_requests
-FOR EACH ROW
-EXECUTE FUNCTION public.guard_no_cancel_after_taxi_acceptance();
+-- The migration itself must attach the production trigger.
+DO $verify$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'trg_guard_no_cancel_after_taxi_acceptance'
+      AND tgrelid = 'public.service_requests'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'production taxi cancellation guard trigger is missing';
+  END IF;
+END $verify$;
 
 INSERT INTO public.service_requests(
   id, customer_id, provider_id, status, type, vehicle_category, provider_arrived_at
