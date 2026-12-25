@@ -1697,8 +1697,7 @@ export default function RequestDetail() {
 
   async function startRide() {
     if (!request || !isProvider || request.status !== "accepted" || transitionBusy) return;
-    const arrivalRequired = request.type === "service" ||
-      (request.type === "taxi" && request.vehicle_category === "large");
+    const arrivalRequired = request.type === "service" || request.type === "taxi";
     if (arrivalRequired && !request.provider_arrived_at) {
       Alert.alert("تأكيد الوصول مطلوب", "أكد وصولك إلى موقع الزبون أولاً قبل بدء تنفيذ الطلب.");
       return;
@@ -2621,14 +2620,13 @@ export default function RequestDetail() {
             </TouchableOpacity>
           )}
           {request.status === "accepted" && isProvider &&
-            (request.type !== "taxi" || request.vehicle_category === "large") &&
             !request.provider_arrived_at && (
               <TouchableOpacity style={styles.actionBtn} onPress={markProviderArrived} disabled={transitionBusy}>
-                <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ التأكيد..." : request.vehicle_category === "large" ? "وصلت للزبون" : "وصلت للموقع"}</Text>
+                <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ التأكيد..." : request.type === "taxi" ? "وصلت لمكان الانطلاق" : "وصلت للموقع"}</Text>
               </TouchableOpacity>
           )}
           {request.status === "accepted" && isProvider &&
-            ((request.type === "taxi" && request.vehicle_category !== "large") || !!request.provider_arrived_at) && (
+            !!request.provider_arrived_at && (
               <TouchableOpacity style={styles.actionBtn} onPress={startRide} disabled={transitionBusy}>
                 <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة"}</Text>
               </TouchableOpacity>
