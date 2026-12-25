@@ -1,5 +1,38 @@
 -- Allow a taxi captain to close a confirmed no-show after a server-enforced wait.
 -- The customer must be contacted first; this path is exempt from provider-cancellation penalties.
+CREATE OR REPLACE FUNCTION public.guard_no_cancel_after_taxi_acceptance()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF OLD.type::text = 'taxi'
+     AND OLD.status::text IN ('accepted','in_progress')
+     AND NEW.status::text = 'cancelled'
+     AND auth.uid() IS NOT NULL
+     AND NOT public.has_admin_access(auth.uid()) THEN
+    IF current_setting('mamnoon.allow_provider_taxi_no_show', true) = 'true'
+       AND auth.uid() = OLD.provider_id
+       AND NEW.cancelled_by = auth.uid()
+       AND NEW.cancellation_reason = 'customer_no_show'
+       AND OLD.status::text = 'accepted'
+       AND OLD.provider_arrived_at IS NOT NULL THEN
+      RETURN NEW;
+    END IF;
+
+    IF current_setting('mamnoon.allow_customer_taxi_cancel', true) = 'true'
+       AND auth.uid() = OLD.customer_id
+       AND OLD.status::text = 'accepted' THEN
+      RETURN NEW;
+    END IF;
+
+    RAISE EXCEPTION 'taxi_cancellation_disabled_after_acceptance';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.report_taxi_customer_no_show(
   _request_id uuid,
   _contact_attempted boolean
@@ -49,6 +82,7 @@ BEGIN
   END IF;
 
   PERFORM set_config('mamnoon.allow_provider_request_transition', 'true', true);
+  PERFORM set_config('mamnoon.allow_provider_taxi_no_show', 'true', true);
   UPDATE public.service_requests
   SET status = 'cancelled',
       cancelled_by = auth.uid(),
@@ -57,6 +91,7 @@ BEGIN
     AND status = 'accepted'
     AND provider_id = auth.uid();
   GET DIAGNOSTICS v_updated = ROW_COUNT;
+  PERFORM set_config('mamnoon.allow_provider_taxi_no_show', 'false', true);
   PERFORM set_config('mamnoon.allow_provider_request_transition', 'false', true);
 
   IF v_updated = 0 THEN RAISE EXCEPTION 'request_not_eligible_for_no_show'; END IF;
