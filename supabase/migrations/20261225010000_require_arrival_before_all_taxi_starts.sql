@@ -25,7 +25,11 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  IF v.provider_id IS DISTINCT FROM auth.uid() THEN
+  IF v.provider_id IS DISTINCT FROM auth.uid()
+     AND NOT (
+       v.type::text = 'service'
+       AND public.is_service_request_provider(_request_id, auth.uid())
+     ) THEN
     RAISE EXCEPTION 'forbidden';
   END IF;
 
@@ -91,7 +95,11 @@ BEGIN
     RETURN true;
   END IF;
 
-  IF v.provider_id IS DISTINCT FROM auth.uid() THEN
+  IF v.provider_id IS DISTINCT FROM auth.uid()
+     AND NOT (
+       v.type::text = 'service'
+       AND public.is_service_request_provider(_request_id, auth.uid())
+     ) THEN
     RAISE EXCEPTION 'forbidden';
   END IF;
 
@@ -153,7 +161,9 @@ BEGIN
       )
     )
   ) OR (
-    OLD.status::text IS DISTINCT FROM 'in_progress'
+    NEW.type::text = 'taxi'
+    AND COALESCE(NEW.vehicle_category::text, '') <> 'large'
+    AND OLD.status::text IS DISTINCT FROM 'in_progress'
     AND NEW.status::text = 'in_progress'
   ) THEN
     PERFORM public.charge_mamnoon_commission_on_accept(
