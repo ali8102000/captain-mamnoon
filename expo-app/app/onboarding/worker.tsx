@@ -33,7 +33,6 @@ export default function WorkerOnboarding() {
 
 function WorkerOnboardingScreen() {
   const insets = useSafeAreaInsets();
-  const insets = useSafeAreaInsets();
   const { user, refresh, setActiveRole, roles } = useAuth();
   const [companyName, setCompanyName] = useState("شركة ممنون");
   const [services, setServices] = useState<WorkerService[]>([]);
