@@ -339,6 +339,7 @@ export default function RequestDetail() {
   const [reportBusy, setReportBusy] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [transitionBusy, setTransitionBusy] = useState(false);
+  const [noShowRemainingSeconds, setNoShowRemainingSeconds] = useState(300);
   const [cashSettlementOpen, setCashSettlementOpen] = useState(false);
   const [cashReceivedInput, setCashReceivedInput] = useState("");
   const [paymentGatewayEnabled, setPaymentGatewayEnabled] = useState(false);
@@ -1358,6 +1359,23 @@ export default function RequestDetail() {
   ]);
 
   useEffect(() => {
+    if (!isProvider || request?.type !== "taxi" || !request.provider_arrived_at) {
+      setNoShowRemainingSeconds(300);
+      return;
+    }
+    const updateRemaining = () => {
+      const arrivedAt = new Date(request.provider_arrived_at as string).getTime();
+      const elapsedSeconds = Number.isFinite(arrivedAt)
+        ? Math.max(0, Math.floor((Date.now() - arrivedAt) / 1000))
+        : 0;
+      setNoShowRemainingSeconds(Math.max(0, 300 - elapsedSeconds));
+    };
+    updateRemaining();
+    const timer = setInterval(updateRemaining, 1000);
+    return () => clearInterval(timer);
+  }, [isProvider, request?.type, request?.provider_arrived_at]);
+
+  useEffect(() => {
     setMapFollowEnabled(true);
   }, [id]);
 
@@ -1704,6 +1722,52 @@ export default function RequestDetail() {
     } finally {
       setTransitionBusy(false);
     }
+  }
+
+  function reportCustomerNoShow() {
+    if (!request || !isProvider || request.type !== "taxi" ||
+        request.status !== "accepted" || !request.provider_arrived_at ||
+        noShowRemainingSeconds > 0 || transitionBusy) return;
+
+    Alert.alert(
+      "الزبون لم يحضر",
+      "تأكد أنك انتظرت خمس دقائق كاملة وحاولت الاتصال بالزبون قبل تسجيل عدم الحضور.",
+      [
+        { text: "رجوع", style: "cancel" },
+        {
+          text: "نعم، حاولت الاتصال",
+          style: "destructive",
+          onPress: async () => {
+            setTransitionBusy(true);
+            try {
+              const { error } = await (supabase as any).rpc("provider_report_taxi_customer_no_show", {
+                _request_id: id,
+                _contact_attempted: true,
+                _reason: "لم يحضر الزبون بعد الانتظار خمس دقائق ومحاولة الاتصال به",
+              });
+              if (error) {
+                const raw = String(error.message || "");
+                const message = raw.includes("no_show_wait_period_not_elapsed")
+                  ? "يجب إكمال خمس دقائق من وقت تأكيد الوصول أولاً."
+                  : raw.includes("customer_contact_attempt_required")
+                    ? "يجب محاولة الاتصال بالزبون قبل تسجيل عدم الحضور."
+                    : raw.includes("invalid_no_show_status")
+                      ? "تغيّرت حالة الطلب. حدّث الصفحة وحاول مرة أخرى."
+                      : raw.includes("forbidden")
+                        ? "هذا الطلب غير مرتبط بحسابك."
+                        : "تعذّر تسجيل عدم الحضور. حدّث الطلب وحاول مرة أخرى.";
+                Alert.alert("تعذّر تسجيل الحالة", message);
+                return;
+              }
+              await loadRequest();
+              Alert.alert("تم تسجيل عدم الحضور", "أعدنا الطلب للبحث عن كابتن آخر، ولم تُحتسب عليك غرامة إلغاء.");
+            } finally {
+              setTransitionBusy(false);
+            }
+          },
+        },
+      ],
+    );
   }
 
   async function startRide() {
@@ -2685,9 +2749,26 @@ export default function RequestDetail() {
           )}
           {request.status === "accepted" && isProvider &&
             !!request.provider_arrived_at && (
-              <TouchableOpacity style={styles.actionBtn} onPress={startRide} disabled={transitionBusy}>
-                <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة"}</Text>
-              </TouchableOpacity>
+              <>
+                {request.type === "taxi" && (
+                  noShowRemainingSeconds > 0 ? (
+                    <Text style={[styles.actionBtnText, { textAlign: "center", opacity: 0.75 }]}>
+                      تسجيل عدم الحضور بعد {Math.floor(noShowRemainingSeconds / 60)}:{String(noShowRemainingSeconds % 60).padStart(2, "0")} من الانتظار
+                    </Text>
+                  ) : (
+                    <TouchableOpacity
+                      style={[styles.actionBtn, { backgroundColor: palette.danger }]}
+                      onPress={reportCustomerNoShow}
+                      disabled={transitionBusy}
+                    >
+                      <Text style={styles.actionBtnText}>الزبون لم يحضر؟</Text>
+                    </TouchableOpacity>
+                  )
+                )}
+                <TouchableOpacity style={styles.actionBtn} onPress={startRide} disabled={transitionBusy}>
+                  <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة"}</Text>
+                </TouchableOpacity>
+              </>
           )}
           {isProvider && request.type === "taxi" && request.status === "accepted" &&
             request.provider_arrived_at && taxiNoShowWaitRemainingSeconds > 0 && (
