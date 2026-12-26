@@ -20,7 +20,8 @@
     "test:live-treasure-magnifier": "node scripts/check-live-treasure-magnifier.mjs",
     "test:fcm-config": "node scripts/check-fcm-config.mjs",
     "test:request-loader-safety": "bun test src/lib/request-loader-safety.test.mjs",
-    "test:expo-sdk-alignment": "expo install --check"
+    "test:expo-sdk-alignment": "expo install --check",
+    "test:system-navigation-layout": "bun test src/lib/native-bottom-navigation-layout.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/tajawal": "0.4.1",
