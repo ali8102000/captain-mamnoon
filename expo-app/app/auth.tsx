@@ -4,7 +4,7 @@ import {
   View, Text, StyleSheet, ScrollView, Alert, Pressable, Image,
   KeyboardAvoidingView, Platform, Modal,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { supabase } from "@/lib/supabase";
 import { normalizePhone, isValidPhone, toEnglishDigits } from "@/lib/phone";
@@ -20,6 +20,7 @@ import { BRAND_ROLE_LABEL } from "@/lib/brand-identity";
 type AuthStep = "phone" | "otp";
 
 export default function AuthScreen() {
+  const insets = useSafeAreaInsets();
   const { language } = useLanguage();
   const ui = language === "en" ? { login: "Sign in with phone number", verify: "Verify phone number", enterPhone: "Enter your number and we will send a verification code by SMS.", enterCode: "Enter the verification code sent to your phone.", phone: "Phone number", hint: "Your number will automatically be converted to the international +964 format.", change: "Change phone number", sending: "Continuing...", send: "Send verification code", confirm: "Verify code and sign in", resend: "Resend code", admin: "Admin sign in", adminHint: "This area is restricted to authorized administrators.", email: "Email address", password: "Password", adminButton: "Open admin panel", cancel: "Cancel" } : language === "ku" ? { login: "چوونەژوورەوە بە ژمارەی تەلەفۆن", verify: "پشتڕاستکردنەوەی ژمارەی تەلەفۆن", enterPhone: "ژمارەکەت بنووسە، کۆدی پشتڕاستکردنەوە بە نامەی SMS بۆت دەنێرین.", enterCode: "کۆدی پشتڕاستکردنەوەی نێردراو بۆ تەلەفۆنەکەت بنووسە.", phone: "ژمارەی تەلەفۆن", hint: "ژمارەکەت بە شێوەی نێودەوڵەتی +964 دەگۆڕدرێت.", change: "گۆڕینی ژمارەی تەلەفۆن", sending: "چاوەڕوان بە...", send: "ناردنی کۆدی پشتڕاستکردنەوە", confirm: "پشتڕاستکردنەوە و چوونەژوورەوە", resend: "دووبارە ناردنەوەی کۆد", admin: "چوونەژوورەوەی بەڕێوەبەر", adminHint: "ئەم بەشە تەنها بۆ بەڕێوەبەرانی ڕێگەپێدراوە.", email: "ئیمەیڵ", password: "وشەی نهێنی", adminButton: "کردنەوەی پەڕەی بەڕێوەبەر", cancel: "هەڵوەشاندنەوە" } : { login: "تسجيل الدخول برقم الهاتف", verify: "تأكيد رقم الهاتف", enterPhone: "أدخل رقمك وسنرسل لك رمز تحقق برسالة نصية.", enterCode: "أدخل رمز التحقق الذي وصل برسالة نصية إلى رقمك.", phone: "رقم الهاتف", hint: "سيُحوّل الرقم تلقائياً إلى الصيغة الدولية ‎+964 عند الإرسال", change: "تغيير رقم الهاتف", sending: "جارٍ المتابعة...", send: "إرسال رمز التحقق", confirm: "تأكيد الرمز والدخول", resend: "إعادة إرسال الرمز", admin: "دخول الإدارة", adminHint: "هذه الواجهة مخصصة لحسابات الإدارة المصرّح بها فقط.", email: "البريد الإلكتروني", password: "كلمة المرور", adminButton: "دخول لوحة الإدارة", cancel: "إلغاء" };
   const [step, setStep] = useState<AuthStep>("phone");
@@ -168,7 +169,7 @@ export default function AuthScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 24) + 48 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.brandTop}>
             <Pressable onPress={handleLogoTap} accessibilityRole="image" accessibilityLabel="شعار ممنون">
               {brandMark}
