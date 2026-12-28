@@ -1190,7 +1190,6 @@ function ProviderHome({
   verified,
   toggleAvailable,
   incoming,
-  selectedRole,
 }: {
   role: "driver" | "large_driver" | "worker";
   vehicleType: "kia_cargo" | "kia_passenger" | "bus" | null;
@@ -1201,7 +1200,6 @@ function ProviderHome({
   verified: boolean;
   toggleAvailable: () => void;
   incoming: IncomingRequest[];
-  selectedRole: string | null;
 }) {
   const googleMapsConfigured = Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY) || Constants.expoConfig?.extra?.googleMapsConfigured === true;
   const insets = useSafeAreaInsets();
@@ -1503,6 +1501,7 @@ function LegacyProviderHome({
   companyName,
   toggleAvailable,
   incoming,
+  selectedRole,
 }: {
   available: boolean;
   availabilitySaving: boolean;
@@ -1511,6 +1510,7 @@ function LegacyProviderHome({
   companyName: string;
   toggleAvailable: () => void;
   incoming: IncomingRequest[];
+  selectedRole: string | null;
 }) {
   const mapRef = useRef<MapViewHandle | null>(null);
   const [mapReady, setMapReady] = useState(false);
