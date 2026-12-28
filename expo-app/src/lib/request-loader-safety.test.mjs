@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { runRequestLoader } from "./request-loader-safety.ts";
+import { mergeRequestSnapshot, runRequestLoader } from "./request-loader-safety.ts";
 
 describe("runRequestLoader", () => {
   it("runs the loader and always finishes on success", async () => {
