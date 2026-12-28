@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/auth-context";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { getFreshProviderLocation, startProviderPresenceBackgroundLocation, stopProviderPresenceBackgroundLocation } from "@/lib/background-location";
+import { ActiveCustomerRequestBanner } from "@/components/active-customer-request-banner";
 import { ActiveProviderRequestBanner } from "@/components/active-provider-request-banner";
 import { palette, radius, space } from "@/styles/theme";
 import { Image as ExpoImage } from "expo-image";
@@ -559,6 +560,7 @@ export default function HomeScreen() {
             companyName={companyName}
             toggleAvailable={toggleAvailable}
             incoming={incoming}
+          selectedRole={selectedRole}
           />
         )}
       </ScrollView>
@@ -1188,6 +1190,7 @@ function ProviderHome({
   verified,
   toggleAvailable,
   incoming,
+  selectedRole,
 }: {
   role: "driver" | "large_driver" | "worker";
   vehicleType: "kia_cargo" | "kia_passenger" | "bus" | null;
@@ -1198,6 +1201,7 @@ function ProviderHome({
   verified: boolean;
   toggleAvailable: () => void;
   incoming: IncomingRequest[];
+  selectedRole: string | null;
 }) {
   const googleMapsConfigured = Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY) || Constants.expoConfig?.extra?.googleMapsConfigured === true;
   const insets = useSafeAreaInsets();
