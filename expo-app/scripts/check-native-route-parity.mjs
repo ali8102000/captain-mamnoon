@@ -26,7 +26,7 @@ const routePairs = [
   ["app/welcome.tsx", "../src/routes/welcome.tsx"],
   ["app/onboarding/driver.tsx", "../src/routes/onboarding.driver.tsx"],
   ["app/onboarding/worker.tsx", "../src/routes/onboarding.worker.tsx"],
-  ["app/admin.tsx", "../src/routes/admin.tsx"],
+  ["app/admin/index.tsx", "../src/routes/admin.tsx"],
   ["app/admin/bootstrap.tsx", "../src/routes/admin/bootstrap.tsx"],
   ["app/admin/monitoring.tsx", "../src/routes/admin/monitoring.tsx"],
   ["app/admin/subscriptions.tsx", "../src/routes/admin/subscriptions.tsx"],
