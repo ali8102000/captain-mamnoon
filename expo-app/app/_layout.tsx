@@ -200,8 +200,12 @@ function ProviderApprovalGate() {
   const pathname = usePathname();
   useEffect(() => {
     if (loading || !user || APP_VARIANT === "customer") return;
-    const privileged = roles.some((role) => ["admin", "super_admin", "support", "finance", "moderator"].includes(role));
-    if (privileged || roles.includes(APP_VARIANT)) return;
+    const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+    if (isAdminRoute) {
+      router.replace("/");
+      return;
+    }
+    if (roles.includes(APP_VARIANT)) return;
     const allowedRoutes = ["/", "/index", "/auth", "/auth/callback", "/select-governorate", "/forgot-password", "/reset-password", "/onboarding/worker", "/onboarding/driver", "/support-chat"];
     if (allowedRoutes.some((route) => pathname === route || pathname.startsWith(route + "/"))) return;
     if (APP_VARIANT === "worker") router.replace("/onboarding/worker");
@@ -284,11 +288,6 @@ export default function RootLayout() {
             <Stack.Screen name="friends" />
             <Stack.Screen name="history" />
             <Stack.Screen name="profile" />
-            <Stack.Screen name="admin" />
-            <Stack.Screen name="admin/staff" />
-            <Stack.Screen name="admin/live-map" />
-            <Stack.Screen name="admin/friends" />
-            <Stack.Screen name="admin/notifications" />
             <Stack.Screen name="onboarding/driver" />
             <Stack.Screen name="onboarding/worker" />
             <Stack.Screen name="forgot-password" />

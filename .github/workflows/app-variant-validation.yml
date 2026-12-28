@@ -42,6 +42,26 @@ jobs:
           }
           const variantSource = fs.readFileSync("expo-app/src/lib/app-variant.ts", "utf8");
           const authSource = fs.readFileSync("expo-app/src/lib/auth-context.tsx", "utf8");
+          const layoutSource = fs.readFileSync("expo-app/app/_layout.tsx", "utf8");
+          const adminRouteLayout = fs.readFileSync("expo-app/app/admin/_layout.tsx", "utf8");
+          const adminRootSource = fs.readFileSync("expo-app/app/admin.tsx", "utf8");
+          const authScreenSource = fs.readFileSync("expo-app/app/auth.tsx", "utf8");
+          if (!layoutSource.includes('const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")')) {
+            throw new Error("Provider apps must block all admin routes");
+          }
+          if (layoutSource.includes('if (privileged || roles.includes(APP_VARIANT))')) {
+            throw new Error("Admin roles must not bypass provider-app role isolation");
+          }
+          if (!adminRouteLayout.includes('APP_VARIANT !== "customer"') || !adminRootSource.includes('APP_VARIANT !== "customer"')) {
+            throw new Error("Admin routes must be blocked before rendering in provider apps");
+          }
+          if (layoutSource.includes('<Stack.Screen name="admin"')) {
+            throw new Error("Admin routes must not be registered in provider apps");
+          }
+          if (!authScreenSource.includes('if (APP_VARIANT !== "customer") return;') ||
+              !authScreenSource.includes('{APP_VARIANT === "customer" ? (')) {
+            throw new Error("Admin sign-in entry point must remain customer-only");
+          }
           const indexSource = fs.readFileSync("expo-app/app/index.tsx", "utf8");
           if (!variantSource.includes("Constants.expoConfig?.extra?.appVariant")) throw new Error("Runtime app variant is not wired");
           if (!authSource.includes("filterRolesForApp") || !authSource.includes("isRoleAllowedInApp")) throw new Error("Role isolation is missing from auth context");
