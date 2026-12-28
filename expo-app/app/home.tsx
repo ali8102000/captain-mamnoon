@@ -24,6 +24,7 @@ import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { getFreshProviderLocation, startProviderPresenceBackgroundLocation, stopProviderPresenceBackgroundLocation } from "@/lib/background-location";
 import { ActiveCustomerRequestBanner } from "@/components/active-customer-request-banner";
+import { ActiveProviderRequestBanner } from "@/components/active-provider-request-banner";
 import { palette, radius, space } from "@/styles/theme";
 import { Image as ExpoImage } from "expo-image";
 import { useCompanyBranding } from "@/lib/company-branding";
@@ -1447,6 +1448,9 @@ function ProviderHome({
         <TouchableOpacity onPress={() => router.push("/provider-rewards")} style={providerMapStyles.footerAction} accessibilityRole="button">
           <Text style={providerMapStyles.footerActionText}>المكافآت</Text>
         </TouchableOpacity>
+      </View>
+      <View pointerEvents="box-none" style={{ position: "absolute", left: 14, right: 14, bottom: bottomOffset + 100, zIndex: 20 }}>
+        <ActiveProviderRequestBanner role={role} />
       </View>
     </View>
   );
