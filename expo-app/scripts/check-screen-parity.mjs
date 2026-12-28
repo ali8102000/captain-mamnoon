@@ -25,7 +25,8 @@ for (const section of manifest.adminSections) {
 }
 
 const webAdmin = readWeb("src/routes/admin.tsx");
-const nativeAdmin = read("app/admin.tsx");
+const nativeAdmin = read("app/admin/index.tsx");
+check("admin dashboard route has no file-folder collision", existsNative("app/admin/index.tsx") && !existsNative("app/admin.tsx"), "Keep the dashboard at app/admin/index.tsx beside nested admin routes.");
 const nativeStaffHub = read("app/admin/staff.tsx");
 for (const section of manifest.adminSections) {
   check("web admin section key: " + section.key, webAdmin.includes('key: "' + section.key + '"'), section.label);
