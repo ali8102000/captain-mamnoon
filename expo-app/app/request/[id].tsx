@@ -6,7 +6,7 @@ import kiaPassenger3d from "../../assets/markers/kia-passenger-iraqi-3d.png";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { runRequestLoader } from "@/lib/request-loader-safety";
+import { mergeRequestSnapshot, runRequestLoader } from "@/lib/request-loader-safety";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Linking } from "react-native";
 import {
