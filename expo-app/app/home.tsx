@@ -560,7 +560,6 @@ export default function HomeScreen() {
             companyName={companyName}
             toggleAvailable={toggleAvailable}
             incoming={incoming}
-          selectedRole={selectedRole}
           />
         )}
       </ScrollView>
