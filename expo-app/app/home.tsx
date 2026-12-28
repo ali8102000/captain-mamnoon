@@ -1450,6 +1450,9 @@ function ProviderHome({
           <Text style={providerMapStyles.footerActionText}>المكافآت</Text>
         </TouchableOpacity>
       </View>
+      <View pointerEvents="box-none" style={{ position: "absolute", left: 14, right: 14, bottom: bottomOffset + 100, zIndex: 20 }}>
+        <ActiveProviderRequestBanner role={role} />
+      </View>
     </View>
   );
 }
@@ -1501,7 +1504,6 @@ function LegacyProviderHome({
   companyName,
   toggleAvailable,
   incoming,
-  selectedRole,
 }: {
   available: boolean;
   availabilitySaving: boolean;
@@ -1510,7 +1512,6 @@ function LegacyProviderHome({
   companyName: string;
   toggleAvailable: () => void;
   incoming: IncomingRequest[];
-  selectedRole: string | null;
 }) {
   const mapRef = useRef<MapViewHandle | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -1573,8 +1574,7 @@ function LegacyProviderHome({
       <View style={legacyProviderMapStyles.details}>
         <ProviderMissions />
         <View style={{ paddingHorizontal: 20 }}>
-          <ActiveProviderRequestBanner role={selectedRole} />
-        <IncomingRequestList incoming={incoming} />
+          <IncomingRequestList incoming={incoming} />
         </View>
       </View>
     </View>
