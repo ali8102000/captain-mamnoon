@@ -113,6 +113,7 @@ export default function AdminScreen() {
     try { await load(); } finally { setRefreshing(false); }
   }, [load]);
 
+  if (APP_VARIANT !== "customer") return null;
   if (authLoading || loading) return <View style={s.center}><ActivityIndicator color={palette.brand} size="large"/><Text style={s.muted}>جاري تجهيز مركز الإدارة...</Text></View>;
   if (!authorized) return <View style={s.center}><Text style={s.title}>جارٍ تحويلك إلى القسم المسموح</Text></View>;
 
