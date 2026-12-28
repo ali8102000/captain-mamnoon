@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
+import { APP_VARIANT } from "@/lib/app-variant";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { useCompanyBranding } from "@/lib/company-branding";
@@ -63,6 +64,7 @@ export default function AdminScreen() {
   const [expanded, setExpanded] = useState<string | null>("العمليات والطلبات");
 
   const load = useCallback(async () => {
+    if (APP_VARIANT !== "customer") { router.replace("/"); return; }
     if (!user?.id) { router.replace("/auth"); initialLoadDone.current = true; setLoading(false); return; }
     setLoading(!initialLoadDone.current);
     setStatsLoading(true);
