@@ -11,5 +11,5 @@ assert.ok(component.includes('["accepted", "in_progress"]'), "driver and Naql ac
 assert.ok(component.includes('setInterval(() => void refresh(), 10000)'), "active request recovery must retry after reconnect");
 assert.ok(component.includes('pathname: "/request/[id]"'), "the banner must reopen the canonical request detail route");
 assert.ok(home.includes('import { ActiveProviderRequestBanner } from "@/components/active-provider-request-banner"'));
-assert.ok(home.includes("<ActiveProviderRequestBanner role={selectedRole} />"));
+assert.ok(home.includes("<ActiveProviderRequestBanner role={role} />"));
 console.log("Provider active-request recovery checks passed.");
