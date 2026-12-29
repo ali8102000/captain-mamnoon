@@ -281,6 +281,8 @@ export default function RequestDetail() {
   const [mapFollowEnabled, setMapFollowEnabled] = useState(true);
   const [trackingSheetExpanded, setTrackingSheetExpanded] = useState(false);
   const [trackingSheetCompact, setTrackingSheetCompact] = useState(false);
+  const trackingSheetLevelRef = useRef<"compact" | "default" | "expanded">("default");
+  useEffect(() => { trackingSheetLevelRef.current = trackingSheetCompact ? "compact" : trackingSheetExpanded ? "expanded" : "default"; }, [trackingSheetCompact, trackingSheetExpanded]);
   const [trackingSheetHidden, setTrackingSheetHidden] = useState(false);
   const [tripChangeProposal, setTripChangeProposal] = useState<any | null>(null);
   const [tripChangeBusy, setTripChangeBusy] = useState(false);
@@ -300,12 +302,23 @@ export default function RequestDetail() {
       Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_event, gesture) => {
+      const currentLevel = trackingSheetLevelRef.current;
       if (gesture.dy < -24) {
-        if (trackingSheetCompact) setTrackingSheetCompact(false);
-        else setTrackingSheetExpanded(true);
+        if (currentLevel === "compact") {
+          setTrackingSheetCompact(false);
+          setTrackingSheetExpanded(false);
+        } else {
+          setTrackingSheetExpanded(true);
+          setTrackingSheetCompact(false);
+        }
       } else if (gesture.dy > 24) {
-        if (trackingSheetExpanded) setTrackingSheetExpanded(false);
-        else setTrackingSheetCompact(true);
+        if (currentLevel === "expanded") {
+          setTrackingSheetExpanded(false);
+          setTrackingSheetCompact(false);
+        } else {
+          setTrackingSheetExpanded(false);
+          setTrackingSheetCompact(true);
+        }
       }
     },
   })).current;
