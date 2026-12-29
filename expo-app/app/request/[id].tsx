@@ -2361,7 +2361,7 @@ export default function RequestDetail() {
         {(!acceptedMapMode || !trackingSheetHidden) && (
         <RNAnimated.ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, overflow: "hidden", backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26 }]}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26 }]}
           contentContainerStyle={styles.requestScrollContent}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
