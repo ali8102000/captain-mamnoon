@@ -44,7 +44,8 @@ jobs:
           const authSource = fs.readFileSync("expo-app/src/lib/auth-context.tsx", "utf8");
           const layoutSource = fs.readFileSync("expo-app/app/_layout.tsx", "utf8");
           const adminRouteLayout = fs.readFileSync("expo-app/app/admin/_layout.tsx", "utf8");
-          const adminRootSource = fs.readFileSync("expo-app/app/admin.tsx", "utf8");
+          const adminRootSource = fs.readFileSync("expo-app/app/admin/index.tsx", "utf8");
+          if (fs.existsSync("expo-app/app/admin.tsx")) throw new Error("Duplicate root admin route must not exist");
           const authScreenSource = fs.readFileSync("expo-app/app/auth.tsx", "utf8");
           if (!layoutSource.includes('const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")')) {
             throw new Error("Provider apps must block all admin routes");

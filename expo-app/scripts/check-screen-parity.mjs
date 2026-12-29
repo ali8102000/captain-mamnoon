@@ -25,7 +25,7 @@ for (const section of manifest.adminSections) {
 }
 
 const webAdmin = readWeb("src/routes/admin.tsx");
-const nativeAdmin = read("app/admin.tsx");
+const nativeAdmin = read("app/admin/index.tsx");
 const nativeStaffHub = read("app/admin/staff.tsx");
 for (const section of manifest.adminSections) {
   check("web admin section key: " + section.key, webAdmin.includes('key: "' + section.key + '"'), section.label);
