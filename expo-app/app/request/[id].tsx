@@ -2340,7 +2340,7 @@ export default function RequestDetail() {
         {(!acceptedMapMode || !trackingSheetHidden) && (
         <ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", maxHeight: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", overflow: "hidden" }]}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", maxHeight: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", overflow: "hidden", backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26 }]}
           contentContainerStyle={styles.requestScrollContent}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
