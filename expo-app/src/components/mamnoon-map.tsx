@@ -116,6 +116,7 @@ type TreasureMagnifierProps = {
 };
 
 function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint, mapChildren }: TreasureMagnifierProps) {
+  const colorScheme = useColorScheme();
   const [enabled, setEnabled] = useState(false);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [position, setPosition] = useState({ x: 24, y: 180 });
