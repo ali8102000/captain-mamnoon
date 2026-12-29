@@ -2282,7 +2282,12 @@ export default function RequestDetail() {
             </View>
           </View>
         )}
-{acceptedMapMode && (
+{acceptedMapMode && trackingSheetHidden && (
+          <TouchableOpacity onPress={() => { setTrackingSheetHidden(false); setTrackingSheetExpanded(true); }} accessibilityRole="button" accessibilityLabel="إظهار لوحة التتبع" style={{ position: "absolute", left: 16, bottom: Math.max(insets.bottom, 18) + 12, zIndex: 60, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, backgroundColor: "#0B63CE", elevation: 10 }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "900" }}>إظهار التفاصيل</Text>
+          </TouchableOpacity>
+        )}
+        {acceptedMapMode && (
           <TouchableOpacity
             onPress={() => setMapFollowEnabled(true)}
             style={{ position: "absolute", right: 16, top: 210, zIndex: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6 }}
