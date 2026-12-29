@@ -15,7 +15,7 @@ assert.doesNotMatch(screen, /mamnoonChatGPT\/main\/public\/vehicle-icons/, "trac
 assert.match(screen, /driverEtaMinutes != null/, "customer tracking must display calculated ETA when available");
 assert.match(screen, /Google Routes/, "customer tracking must identify Google route traffic source");
 assert.match(screen, /roadRoutePoints\.length > 1/, "route line must require actual route geometry");
-assert.match(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id\]\)/, "tracking sheet must only reset when the request changes");
+assert.match(screen, /setTrackingSheetExpanded\(false\);\s*setTrackingSheetCompact\(false\);\s*\}, \[request\?\.id\]\)/, "tracking sheet must only reset when the request changes");
 assert.doesNotMatch(screen, /setTrackingSheetExpanded\(false\);\s*\}, \[request\?\.id,\s*request\?\.status\]/, "status refreshes must not collapse the tracking sheet");
 assert.match(screen, /if \(active && !error && data\) setOtherProfile\(data\)/, "transient profile read failures must preserve the last known identity");
 assert.match(screen, /if \(!vehicleError && vehicle\)\s*(?:\{\s*)?setVehicleDetails\(vehicle\);?\s*(?:\})?/, "vehicle details must be retained only after a successful public vehicle read");
@@ -43,7 +43,9 @@ assert.match(screen, /maxHeight: "50%"/, "tracking sheet must match the referenc
 assert.match(screen, /top: 210, zIndex: 30/, "recenter control must not overlap the safety button");
 assert.match(screen, /gap: 56/, "home and safety buttons must use the reference vertical spacing");
 
-assert.match(screen, /minHeight: "46%"/, "collapsed tracking sheet must occupy approximately the lower half of the reference screen");
+assert.match(screen, /height: trackingSheetCompact \? "12%" : trackingSheetExpanded \? "72%" : "30%"/, "accepted tracking sheet must expose compact, default and expanded snap heights");
+assert.match(screen, /trackingSheetLevelRef\.current/, "tracking gestures must use the latest snap-point state");
+assert.match(screen, /تم القبول • مركبة ممنون • اسحب للأعلى للمزيد/, "compact state must show the accepted-trip summary");
 assert.match(gpsFilter, /measurementVarianceLatitude/, "Kalman filter must weight latitude by GPS measurement accuracy");
 assert.match(gpsFilter, /measurementVarianceLongitude/, "Kalman filter must weight longitude by GPS measurement accuracy");
 assert.match(gpsFilter, /processNoiseMetersSquared/, "Kalman filter must account for vehicle motion between fixes");
