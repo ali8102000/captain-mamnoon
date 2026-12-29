@@ -232,7 +232,7 @@
     },
     {
       "id": "admin-dashboard",
-      "native": "app/admin.tsx",
+      "native": "app/admin/index.tsx",
       "web": "src/routes/admin.tsx",
       "url": "/admin",
       "contexts": [
@@ -287,7 +287,7 @@
       "key": "overview",
       "label": "نظرة عامة",
       "native": [
-        "app/admin.tsx"
+        "app/admin/index.tsx"
       ],
       "web": [
         "src/routes/admin.tsx"
@@ -303,7 +303,7 @@
       "label": "الإحصائيات",
       "native": [
         "app/admin/monitoring.tsx",
-        "app/admin.tsx"
+        "app/admin/index.tsx"
       ],
       "web": [
         "src/routes/admin.tsx",
@@ -398,7 +398,7 @@
       "label": "البلاغات",
       "native": [
         "app/admin/monitoring.tsx",
-        "app/admin.tsx"
+        "app/admin/index.tsx"
       ],
       "web": [
         "src/routes/admin.tsx",
@@ -519,7 +519,7 @@
       "key": "company",
       "label": "إعدادات الشركة",
       "native": [
-        "app/admin.tsx"
+        "app/admin/index.tsx"
       ],
       "web": [
         "src/routes/admin.tsx",
