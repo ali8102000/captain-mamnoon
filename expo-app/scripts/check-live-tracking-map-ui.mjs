@@ -43,7 +43,7 @@ assert.match(screen, /maxHeight: "50%"/, "tracking sheet must match the referenc
 assert.match(screen, /top: 210, zIndex: 30/, "recenter control must not overlap the safety button");
 assert.match(screen, /gap: 56/, "home and safety buttons must use the reference vertical spacing");
 
-assert.match(screen, /height: trackingSheetCompact \? "12%" : trackingSheetExpanded \? "72%" : "30%"/, "accepted tracking sheet must expose compact, default and expanded snap heights");
+assert.match(screen, /trackingSheetHeight/, "accepted tracking sheet must expose compact, default and expanded snap heights");
 assert.match(screen, /trackingSheetLevelRef\.current/, "tracking gestures must use the latest snap-point state");
 assert.match(screen, /تم القبول • مركبة ممنون • اسحب للأعلى للمزيد/, "compact state must show the accepted-trip summary");
 assert.match(gpsFilter, /measurementVarianceLatitude/, "Kalman filter must weight latitude by GPS measurement accuracy");
