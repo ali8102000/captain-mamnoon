@@ -16,6 +16,7 @@ import {
   Share,
   Animated as RNAnimated,
   useWindowDimensions,
+  useColorScheme,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -259,6 +260,7 @@ function DestinationMarker({ coordinate }: { coordinate: Coordinates }) {
 }
 
 export default function RequestDetail() {
+  const colorScheme = useColorScheme();
   const { height: trackingWindowHeight } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, roles, activeRole } = useAuth();
@@ -2361,7 +2363,7 @@ export default function RequestDetail() {
         {(!acceptedMapMode || !trackingSheetHidden) && (
         <RNAnimated.ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26 }]}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: colorScheme === "dark" ? "#0E1824" : "#FCFEFF", borderColor: colorScheme === "dark" ? "#2D3948" : "#E2E8F0", borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: "hidden" }]}
           contentContainerStyle={styles.requestScrollContent}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
@@ -2400,7 +2402,7 @@ export default function RequestDetail() {
           </View>
         )}
         {acceptedMapMode && ["accepted", "in_progress"].includes(request.status) && (isCustomer || request.provider_id === user?.id) && (
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 20, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: palette.line, gap: 10 }}>
+          <View style={{ backgroundColor: colorScheme === "dark" ? "#0E1824" : "#FCFEFF", borderRadius: 20, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: palette.line, gap: 10 }}>
             <Text style={{ color: palette.ink, fontSize: 14, fontWeight: "900", textAlign: "right" }}>خيارات الرحلة والتعديل بموافقة الطرفين</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
