@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { PanResponder, Pressable, StyleSheet, Text, View, useColorScheme, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { clampMagnifierOrigin, getMagnifierSamplePoint, getTreasureMagnifierZoom } from "../lib/treasure-map-geometry.js";
 import Svg, { Circle as SvgCircle, Defs, Path, Pattern, Rect } from "react-native-svg";
@@ -222,7 +222,7 @@ function TreasureMagnifier({ initialCenter, zoom, onCoordinateAtPoint, mapChildr
             <NativeMap
               style={StyleSheet.absoluteFill}
               androidView="texture"
-              mapStyle="https://tiles.openfreemap.org/styles/liberty"
+              mapStyle={colorScheme === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty"}
               attribution={false}
               logo={false}
               compass={false}
@@ -339,6 +339,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
   },
   forwardedRef,
 ) {
+  const colorScheme = useColorScheme();
   const mapRef = useRef<MapRef>(null);
   const cameraRef = useRef<CameraRef>(null);
   const readyRef = useRef(false);
@@ -433,7 +434,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(function MamnoonMapView(
       ref={mapRef}
       testID={testID}
       style={StyleSheet.absoluteFill}
-      mapStyle="https://tiles.openfreemap.org/styles/liberty"
+      mapStyle={colorScheme === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty"}
       androidView="texture"
       contentInset={mapPadding}
       attribution
