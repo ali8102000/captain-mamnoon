@@ -280,6 +280,7 @@ export default function RequestDetail() {
   const [myLocation, setMyLocation] = useState<Coordinates | null>(null);
   const [mapFollowEnabled, setMapFollowEnabled] = useState(true);
   const [trackingSheetExpanded, setTrackingSheetExpanded] = useState(false);
+  const [trackingSheetCompact, setTrackingSheetCompact] = useState(false);
   const [trackingSheetHidden, setTrackingSheetHidden] = useState(false);
   const [tripChangeProposal, setTripChangeProposal] = useState<any | null>(null);
   const [tripChangeBusy, setTripChangeBusy] = useState(false);
@@ -299,8 +300,13 @@ export default function RequestDetail() {
       Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_event, gesture) => {
-      if (gesture.dy < -24) setTrackingSheetExpanded(true);
-      else if (gesture.dy > 24) setTrackingSheetExpanded(false);
+      if (gesture.dy < -24) {
+        if (trackingSheetCompact) setTrackingSheetCompact(false);
+        else setTrackingSheetExpanded(true);
+      } else if (gesture.dy > 24) {
+        if (trackingSheetExpanded) setTrackingSheetExpanded(false);
+        else setTrackingSheetCompact(true);
+      }
     },
   })).current;
   const [otherLocation, setOtherLocation] = useState<Coordinates | null>(null);
@@ -2321,7 +2327,7 @@ export default function RequestDetail() {
         {(!acceptedMapMode || !trackingSheetHidden) && (
         <ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetExpanded ? "72%" : "30%", maxHeight: trackingSheetExpanded ? "72%" : "30%" }]}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", maxHeight: trackingSheetCompact ? "12%" : trackingSheetExpanded ? "72%" : "30%", overflow: "hidden" }]}
           contentContainerStyle={styles.requestScrollContent}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
@@ -2329,15 +2335,17 @@ export default function RequestDetail() {
         >
         {acceptedMapMode && (
           <View style={[styles.expandedSheetHandle, { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14 }]} {...trackingSheetPanResponder.panHandlers}>
-            <TouchableOpacity activeOpacity={0.85} onPress={() => setTrackingSheetExpanded((expanded) => !expanded)} accessibilityRole="button" accessibilityLabel={trackingSheetExpanded ? "طي تفاصيل التتبع" : "توسيع تفاصيل التتبع"} style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 34 }}>
+            <TouchableOpacity activeOpacity={0.85} onPress={() => { if (trackingSheetCompact) setTrackingSheetCompact(false); else setTrackingSheetExpanded((expanded) => !expanded); }} accessibilityRole="button" accessibilityLabel={trackingSheetCompact ? "إظهار تفاصيل التتبع" : trackingSheetExpanded ? "طي تفاصيل التتبع" : "توسيع تفاصيل التتبع"} style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 34 }}>
               <View style={styles.sheetHandleBar} />
-              <Text style={styles.sheetHandleText}>{trackingSheetExpanded ? "اسحب للأسفل لطي التفاصيل" : "اسحب للأعلى لتوسيع التفاصيل"}</Text>
+              <Text style={styles.sheetHandleText}>{trackingSheetCompact ? "تم القبول • مركبة ممنون • اسحب للأعلى للمزيد" : trackingSheetExpanded ? "اسحب للأسفل للعودة للتتبع" : "اسحب للأعلى لعرض تفاصيل الرحلة"}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setTrackingSheetHidden(true)} accessibilityRole="button" accessibilityLabel="إخفاء لوحة التتبع وعرض الخريطة كاملة" style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, backgroundColor: "rgba(11,99,206,0.10)" }}>
               <Text style={{ color: "#0B63CE", fontSize: 12, fontWeight: "900" }}>إخفاء</Text>
             </TouchableOpacity>
           </View>
         )}
+        {!trackingSheetCompact && (
+        <>
         {acceptedMapMode && (
           <View style={styles.mapLiveBadge}>
             <View style={styles.mapLiveDot} />
@@ -2953,6 +2961,8 @@ export default function RequestDetail() {
               </Text>
             ) : null}
           </View>
+        )}
+        </>
         )}
         </ScrollView>
         )}
