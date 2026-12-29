@@ -284,6 +284,7 @@ export default function RequestDetail() {
   const [mapFollowEnabled, setMapFollowEnabled] = useState(true);
   const [trackingSheetExpanded, setTrackingSheetExpanded] = useState(false);
   const [trackingSheetCompact, setTrackingSheetCompact] = useState(false);
+  // The same tracking sheet stays mounted across all three snap points.
   const trackingSheetProgress = useRef(new RNAnimated.Value(0.3)).current;
   const trackingSheetHeight = trackingSheetProgress.interpolate({
     inputRange: [0.12, 0.3, 0.72],
