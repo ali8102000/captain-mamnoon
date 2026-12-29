@@ -424,6 +424,7 @@ export default function RequestDetail() {
   // Keep the provider's request details expanded across realtime status refreshes.
   useEffect(() => {
     setTrackingSheetExpanded(false);
+    setTrackingSheetCompact(false);
   }, [request?.id]);
   const driverLocationFresh = Boolean(providerLiveLocation?.updatedAt && Number.isFinite(Date.parse(providerLiveLocation.updatedAt)) && freshnessClock - Date.parse(providerLiveLocation.updatedAt) < 25000);
   const currentUserId = user?.id;
