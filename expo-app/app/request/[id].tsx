@@ -286,6 +286,7 @@ export default function RequestDetail() {
   const [trackingSheetCompact, setTrackingSheetCompact] = useState(false);
   // The same tracking sheet stays mounted across all three snap points.
   // Height transitions use spring motion at 12%, 30% and 72%.
+  // Gesture changes use the current snap-point ref to avoid stale state.
   const trackingSheetProgress = useRef(new RNAnimated.Value(0.3)).current;
   const trackingSheetHeight = trackingSheetProgress.interpolate({
     inputRange: [0.12, 0.3, 0.72],
