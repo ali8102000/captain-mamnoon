@@ -234,7 +234,6 @@ jobs:
           cp "$RUNNER_TEMP/app-signed.apk" app/build/outputs/apk/verified/Mamnoon-Captain-Official.apk
           echo "Official signing verified: $EXPECTED_UPLOAD_CERT_SHA256"
       - name: Publish direct APK download (GitHub Release)
-        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: captain-official-apk-${{ github.run_number }}-${{ github.run_attempt }}
