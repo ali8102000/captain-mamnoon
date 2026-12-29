@@ -2413,7 +2413,7 @@ export default function RequestDetail() {
                   <TouchableOpacity disabled={tripChangeBusy} onPress={() => openTripChangePicker("second_destination")} style={{ backgroundColor: "#EAF2FF", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: "#174EA6", fontSize: 11, fontWeight: "900" }}>إضافة محطة</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
+                  <TouchableOpacity disabled={tripChangeBusy} onPress={openTripOptions} style={{ backgroundColor: colorScheme === "dark" ? "#192431" : "#F2F5F9", borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11 }}>
                     <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900" }}>{request.vehicle_category === "large" ? "خيارات التحميل والتوقف" : "خيارات الرحلة"}</Text>
                   </TouchableOpacity>
                 </>
@@ -2434,7 +2434,7 @@ export default function RequestDetail() {
               <Text style={{ color: palette.muted, fontSize: 10, textAlign: "right" }}>الكوبونات تُعتمد عند إنشاء الطلب فقط؛ لا نغيّر خصماً مسجلاً بعد قبول الرحلة.</Text>
             )}
             {tripChangeProposal && (
-              <View style={{ borderRadius: 14, padding: 11, backgroundColor: "#F7F9FC", gap: 8 }}>
+              <View style={{ borderRadius: 14, padding: 11, backgroundColor: colorScheme === "dark" ? "#192431" : "#F7F9FC", gap: 8 }}>
                 <Text style={{ color: palette.ink, fontSize: 11, fontWeight: "900", textAlign: "right" }}>
                   {tripChangePending
                     ? tripChangeProposal.target_user === user?.id ? "طلب تعديل بانتظار قرارك" : "طلب التعديل مرسل للطرف الآخر"
@@ -2444,7 +2444,7 @@ export default function RequestDetail() {
                 </Text>
                 {tripChangePending && tripChangeProposal.target_user === user?.id && (
                   <View style={{ flexDirection: "row", gap: 8 }}>
-                    <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("rejected"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: "#FDECEC", alignItems: "center" }}>
+                    <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("rejected"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: colorScheme === "dark" ? "#3A211F" : "#FDECEC", alignItems: "center" }}>
                       <Text style={{ color: "#B42332", fontSize: 11, fontWeight: "900" }}>رفض</Text>
                     </TouchableOpacity>
                     <TouchableOpacity disabled={tripChangeBusy} onPress={() => { void respondToTripChange("approved"); }} style={{ flex: 1, padding: 10, borderRadius: 11, backgroundColor: "#087653", alignItems: "center" }}>
@@ -2524,7 +2524,7 @@ export default function RequestDetail() {
           )}
         </View>
         {isProvider && request.type === "service" && request.status === "searching" && (
-          <View style={{ marginTop: 12, borderRadius: 16, padding: 13, backgroundColor: "#E8F7EF", borderWidth: 1, borderColor: palette.success }}>
+          <View style={{ marginTop: 12, borderRadius: 16, padding: 13, backgroundColor: colorScheme === "dark" ? "#123B3C" : "#E8F7EF", borderWidth: 1, borderColor: palette.success }}>
             <Text style={{ color: palette.ink, fontWeight: "900", textAlign: "right" }}>تم تسجيلك ضمن فريق الطلب</Text>
             <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right", marginTop: 4 }}>الفريق المؤكد: {acceptedPeopleCount} من {request.workers_count ?? 1} · المتبقي: {remainingPeopleCount}</Text>
           </View>
