@@ -57,5 +57,7 @@ jobs:
         run: bun run test:expo-sdk-alignment
       - name: Request loader safety regression checks
         run: bun run test:request-loader-safety
+      - name: Offer card visual parity regression checks
+        run: node scripts/check-offer-card-visual-parity.mjs
       - name: TypeScript validation
         run: bunx tsc --noEmit
