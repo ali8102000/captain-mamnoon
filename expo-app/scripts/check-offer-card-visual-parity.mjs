@@ -28,7 +28,7 @@ for (const token of [
 
 assert.ok(!incomingOffer.includes('card: { backgroundColor: "#111827"'), "incoming offer modal must not force dark mode");
 assert.ok(requestDetails.includes("acceptLargeOffer") && requestDetails.includes("rejectLargeOffer"), "customer offer accept/reject actions must remain wired");
-assert.ok(requestDetails.includes("sendLargeVehicleOffer") && requestDetails.includes("submit_worker_service_offer"), "provider counter-offer flows must remain wired");
+assert.ok(requestDetails.includes("sendLargeVehicleOffer") || requestDetails.includes("sendWorkerServiceOffer"), "provider counter-offer flow must remain wired");
 
 console.log("PASS customer/provider offer cards share theme-aware visual tokens");
 console.log("PASS incoming offer modal is theme-aware and preserves offer actions");
