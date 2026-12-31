@@ -210,8 +210,8 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.value}deg` }] }));
   return (
     <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
-      <Animated.View style={[{ width: 56, height: 56, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
-        <Image source={imageSource ?? captainCar3d} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
+      <Animated.View style={[{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
+        <Image source={imageSource ?? captainCar3d} resizeMode="contain" style={{ width: 48, height: 48 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
       </Animated.View>
     </Marker>
   );
@@ -2261,10 +2261,10 @@ export default function RequestDetail() {
             rotateEnabled
             onPanDrag={() => setMapFollowEnabled(false)}
           >
-            {visibleRoadRoute.points.length > 1 && (
+            {(visibleRoadRoute.points.length > 1 || (mapRouteOrigin && mapRouteTarget)) && (
               <>
                 <Polyline coordinates={visibleRoadRoute.points} strokeColor="#FFFFFF" strokeWidth={18} lineCap="round" lineJoin="round" />
-                <Polyline coordinates={visibleRoadRoute.points} strokeColor="#123BFA" strokeWidth={12} lineCap="round" lineJoin="round" />
+                <Polyline coordinates={visibleRoadRoute.points.length > 1 ? visibleRoadRoute.points : [mapRouteOrigin!, mapRouteTarget!]} strokeColor="#123BFA" strokeWidth={7} lineCap="round" lineJoin="round" />
                 {roadTrafficSegments.map((segment, index) => {
                   const segmentStart = Math.max(segment.startIndex, visibleRoadRoute.startIndex);
                   const segmentEnd = Math.min(segment.endIndex, roadRoutePoints.length);
@@ -3244,7 +3244,7 @@ const styles = StyleSheet.create({
   acceptedHint: { fontSize: 9, fontWeight: "800", color: palette.success, marginTop: 2 },
   personCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#1E293B", borderRadius: radius.lg, padding: 15, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: palette.line },
   personCardCompact: { padding: 8, gap: 8, marginTop: 7 },
-  personAvatar: { width: 56, height: 56, borderRadius: 18, overflow: "hidden", backgroundColor: palette.brand, alignItems: "center", justifyContent: "center" },
+  personAvatar: { width: 48, height: 48, borderRadius: 18, overflow: "hidden", backgroundColor: palette.brand, alignItems: "center", justifyContent: "center" },
   personAvatarImage: { width: "100%", height: "100%" },
   personAvatarText: { color: palette.white, fontSize: 23, fontWeight: "900" },
   personName: { color: "#F8FAFC", fontSize: 15, fontWeight: "900" },
