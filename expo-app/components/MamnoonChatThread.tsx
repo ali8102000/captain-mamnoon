@@ -14,6 +14,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { palette, radius, space } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
 
+const QUICK_REPLY_COLORS = [
+  { backgroundColor: "#E7F0FF", borderColor: "#9CC2FF" },
+  { backgroundColor: "#E5F8F0", borderColor: "#8BD9B7" },
+  { backgroundColor: "#FFF2D9", borderColor: "#F4CB78" },
+  { backgroundColor: "#F4EAFE", borderColor: "#C8A7F0" },
+  { backgroundColor: "#FFE9EC", borderColor: "#F2A6B2" },
+  { backgroundColor: "#E3F7FA", borderColor: "#8ED6E2" },
+];
+
 export type MamnoonThreadMessage = {
   id: string;
   senderId: string;
@@ -192,7 +201,7 @@ export default function MamnoonChatThread({
             <Animated.View key={reply} style={{ transform: [{ scale: shortcutPulse }] }}>
               <TouchableOpacity
                 activeOpacity={0.78}
-                style={[styles.quickReply, styles.quickReplyVariants[quickReplies.indexOf(reply) % styles.quickReplyVariants.length]]}
+                style={[styles.quickReply, QUICK_REPLY_COLORS[quickReplies.indexOf(reply) % QUICK_REPLY_COLORS.length]]}
                 disabled={busy}
                 onPress={() => onSend(reply)}
                 accessibilityRole="button"
@@ -272,14 +281,6 @@ const styles = StyleSheet.create({
   statusRead: { color: "#8DD7FF" },
   quickReplies: { paddingHorizontal: 12, paddingVertical: 9, gap: 9, alignItems: "center" },
   quickReply: { minHeight: 42, borderRadius: 21, borderWidth: 1, paddingHorizontal: 15, paddingVertical: 10, justifyContent: "center", elevation: 2 },
-  quickReplyVariants: [
-    { backgroundColor: "#E7F0FF", borderColor: "#9CC2FF" },
-    { backgroundColor: "#E5F8F0", borderColor: "#8BD9B7" },
-    { backgroundColor: "#FFF2D9", borderColor: "#F4CB78" },
-    { backgroundColor: "#F4EAFE", borderColor: "#C8A7F0" },
-    { backgroundColor: "#FFE9EC", borderColor: "#F2A6B2" },
-    { backgroundColor: "#E3F7FA", borderColor: "#8ED6E2" },
-  ],
   quickReplyText: { color: "#17345C", fontSize: 13, fontWeight: "900" },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, borderTopWidth: 1, borderTopColor: palette.line, backgroundColor: palette.surface, elevation: 8 },
   inputShell: { flex: 1, minHeight: 44, maxHeight: 118, borderWidth: 1, borderColor: palette.line, borderRadius: 22, backgroundColor: palette.canvas, paddingHorizontal: 13, paddingVertical: 5, justifyContent: "center" },
