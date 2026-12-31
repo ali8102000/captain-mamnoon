@@ -210,7 +210,7 @@ function TaxiCarMarker({ coordinate, heading, imageSource }: { coordinate: Coord
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.value}deg` }] }));
   return (
     <Marker coordinate={coordinate} flat anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges>
-      <Animated.View style={[{ width: 82, height: 82, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
+      <Animated.View style={[{ width: 56, height: 56, alignItems: "center", justifyContent: "center" }, animatedStyle]}>
         <Image source={imageSource ?? captainCar3d} resizeMode="contain" style={{ width: 82, height: 82 }} accessible accessibilityLabel="مركبة ممنون ثلاثية الأبعاد" />
       </Animated.View>
     </Marker>
@@ -1220,7 +1220,9 @@ export default function RequestDetail() {
       : null;
     const destination = tripStarted
       ? { latitude: Number(request!.dest_lat), longitude: Number(request!.dest_lng) }
-      : serviceTarget ?? (isCustomer ? myLocation : otherLocation);
+      : serviceTarget ?? (request?.type === "taxi" && request.pickup_lat != null && request.pickup_lng != null
+        ? { latitude: Number(request.pickup_lat), longitude: Number(request.pickup_lng) }
+        : (isCustomer ? myLocation : otherLocation));
     const routeIntermediates = request?.type === "service" && hasServiceWorkSites
       ? request.provider_arrived_at
         ? []
