@@ -2385,7 +2385,7 @@ export default function RequestDetail() {
         <RNAnimated.ScrollView
           ref={scrollRef}
           style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: colorScheme === "dark" ? "#0E1824" : "#FCFEFF", borderColor: colorScheme === "dark" ? "#2D3948" : "#E2E8F0", borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: "hidden" }, acceptedMapMode && { bottom: Math.max(insets.bottom, 18) }]}
-          contentContainerStyle={[styles.requestScrollContent, (acceptedMapMode || searchingMapMode) && { paddingBottom: Math.max(insets.bottom, 18) + 18 }]}
+          contentContainerStyle={[styles.requestScrollContent, acceptedMapMode && { paddingBottom: Math.max(insets.bottom, 18) + 18 }]}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
