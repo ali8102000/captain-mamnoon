@@ -2830,8 +2830,8 @@ export default function RequestDetail() {
                     </TouchableOpacity>
                   )
                 )}
-                <TouchableOpacity style={styles.actionBtn} onPress={startRide} disabled={transitionBusy}>
-                  <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة"}</Text>
+                <TouchableOpacity style={[styles.actionBtn, { backgroundColor: palette.success, borderColor: "#16A34A", borderWidth: 1 }]} onPress={startRide} disabled={transitionBusy} activeOpacity={0.82}>
+                  <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : "✓ "}{!transitionBusy && (request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة")}</Text>
                 </TouchableOpacity>
               </>
           )}
