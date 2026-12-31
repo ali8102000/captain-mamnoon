@@ -2264,7 +2264,7 @@ export default function RequestDetail() {
             {(visibleRoadRoute.points.length > 1 || (mapRouteOrigin && mapRouteTarget)) && (
               <>
                 <Polyline coordinates={visibleRoadRoute.points} strokeColor="#FFFFFF" strokeWidth={18} lineCap="round" lineJoin="round" />
-                <Polyline coordinates={visibleRoadRoute.points.length > 1 ? visibleRoadRoute.points : [mapRouteOrigin!, mapRouteTarget!]} strokeColor="#123BFA" strokeWidth={7} lineCap="round" lineJoin="round" />
+                <Polyline coordinates={visibleRoadRoute.points.length > 1 ? visibleRoadRoute.points : [mapRouteOrigin!, mapRouteTarget!]} strokeColor="#123BFA" strokeWidth={12} lineCap="round" lineJoin="round" />
                 {roadTrafficSegments.map((segment, index) => {
                   const segmentStart = Math.max(segment.startIndex, visibleRoadRoute.startIndex);
                   const segmentEnd = Math.min(segment.endIndex, roadRoutePoints.length);
