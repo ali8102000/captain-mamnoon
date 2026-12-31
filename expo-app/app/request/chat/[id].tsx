@@ -29,8 +29,8 @@ type ChatMessage = {
   read_at?: string | null;
 };
 
-const QUICK_REPLIES_CUSTOMER = ["وصلت!", "كم دقيقة؟", "أين أنت؟", "شكراً جزيلاً", "هل أنت قريب؟"];
-const QUICK_REPLIES_PROVIDER = ["قادم إليك", "وصلت للموقع", "بانتظارك", "تم الإنجاز", "دقيقة واحدة"];
+const QUICK_REPLIES_CUSTOMER = ["وصلت!", "كم دقيقة وتوصل؟", "أين موقعك؟", "أنا بالموقع المحدد", "شكراً جزيلاً", "هل أنت قريب؟", "اتصل بي لو سمحت", "سأنتظرك", "الموقع واضح بالخريطة", "تمام، بانتظارك"];
+const QUICK_REPLIES_PROVIDER = ["أنا بالطريق إليك", "وصلت للموقع", "بانتظار صعودك", "دقيقة واحدة", "اتصل بي لو سمحت", "موقعي ظاهر بالخريطة", "أنا قريب منك", "هل تحتاج مساعدة؟", "تم الإنجاز", "شكراً لاختيارك ممنون"];
 
 export default function RequestChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,7 +48,7 @@ export default function RequestChatScreen() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const isCustomer = request?.customer_id === user?.id;
-  const quickReplies = language === "en" ? (isCustomer ? ["I arrived!", "How many minutes?", "Where are you?", "Thank you very much", "Are you nearby?"] : ["I am coming to you", "I have arrived", "Waiting for you", "Completed", "One minute"]) : language === "ku" ? (isCustomer ? ["گەیشتم!", "چەند خولەک؟", "لە کوێیت؟", "زۆر سوپاس", "نزیکیت؟"] : ["بەرەو لات دێم", "گەیشتمە شوێن", "چاوەڕێتم", "تەواو بوو", "یەک خولەک"]) : (isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER);
+  const quickReplies = language === "en" ? (isCustomer ? ["I arrived!", "How many minutes?", "Where are you?", "I am at the pickup point", "Thank you!", "Are you nearby?", "Please call me", "I will wait", "The map location is clear", "See you soon"] : ["I am on my way", "I have arrived", "Waiting for you", "One minute", "Please call me", "My location is on the map", "I am nearby", "Need any help?", "Completed", "Thank you for choosing Mamnoon"]) : language === "ku" ? (isCustomer ? ["گەیشتم!", "چەند خولەک و دێیت؟", "لە کوێیت؟", "لە شوێنی دیاریکراوم", "زۆر سوپاس", "نزیکیت؟", "تکایە پەیوەندیم پێوە بکە", "چاوەڕێت دەبم", "شوێنەکە لە نەخشەدا ڕوونە", "باشە، چاوەڕێتم"] : ["لە ڕێگام بۆ لات", "گەیشتمە شوێن", "چاوەڕێی سواربوونتم", "یەک خولەک", "تکایە پەیوەندیم پێوە بکە", "شوێنم لە نەخشەدا دیارە", "نزیکتم", "یارمەتییەکت دەوێت؟", "تەواو بوو", "سوپاس بۆ هەڵبژاردنی ممنون"]) : (isCustomer ? QUICK_REPLIES_CUSTOMER : QUICK_REPLIES_PROVIDER);
 
   useEffect(() => { void loadNotificationSoundPreference().then(setSoundEnabled); }, []);
 
@@ -177,7 +177,7 @@ export default function RequestChatScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "android" ? 0 : insets.top}>
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.headerAction}>
           <Text style={styles.headerActionText}>رجوع</Text>
