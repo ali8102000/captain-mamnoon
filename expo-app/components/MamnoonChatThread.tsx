@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
+  Animated,
+  Easing,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
@@ -8,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { palette, radius, space } from "@/styles/theme";
 import { useLanguage } from "@/lib/language-preference";
 
@@ -88,6 +91,8 @@ export default function MamnoonChatThread({
   readOnly = false,
 }: Props) {
   const { language } = useLanguage();
+  const insets = useSafeAreaInsets();
+  const shortcutPulse = useRef(new Animated.Value(1)).current;
   const effectivePlaceholder = placeholder ?? (language === "en" ? "Write a message..." : language === "ku" ? "نامەیەک بنووسە..." : "اكتب رسالة...");
   const effectiveEmptyText = emptyText ?? (language === "en" ? "Start the conversation 👋" : language === "ku" ? "گفتوگۆ دەست پێ بکە 👋" : "ابدأ المحادثة 👋");
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -100,6 +105,15 @@ export default function MamnoonChatThread({
       return { message, showDay };
     });
   }, [messages]);
+
+  useEffect(() => {
+    const animation = Animated.loop(Animated.sequence([
+      Animated.timing(shortcutPulse, { toValue: 1.035, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(shortcutPulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+    ]));
+    animation.start();
+    return () => animation.stop();
+  }, [shortcutPulse]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
@@ -175,15 +189,17 @@ export default function MamnoonChatThread({
           contentContainerStyle={styles.quickReplies}
         >
           {quickReplies.map(reply => (
-            <TouchableOpacity
-              key={reply}
-              activeOpacity={0.72}
-              style={styles.quickReply}
-              disabled={busy}
-              onPress={() => onSend(reply)}
-            >
-              <Text style={styles.quickReplyText}>{reply}</Text>
-            </TouchableOpacity>
+            <Animated.View key={reply} style={{ transform: [{ scale: shortcutPulse }] }}>
+              <TouchableOpacity
+                activeOpacity={0.78}
+                style={[styles.quickReply, styles.quickReplyVariants[quickReplies.indexOf(reply) % styles.quickReplyVariants.length]]}
+                disabled={busy}
+                onPress={() => onSend(reply)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.quickReplyText}>{reply}</Text>
+              </TouchableOpacity>
+            </Animated.View>
           ))}
         </ScrollView>
       )}
@@ -191,7 +207,7 @@ export default function MamnoonChatThread({
       {footer}
 
       {!readOnly && (
-      <View style={styles.composer}>
+      <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={styles.inputShell}>
           <TextInput
             value={draft}
@@ -254,10 +270,18 @@ const styles = StyleSheet.create({
   mineTime: { color: "rgba(255,255,255,0.72)" },
   status: { color: "rgba(255,255,255,0.72)", fontSize: 10, fontWeight: "900" },
   statusRead: { color: "#8DD7FF" },
-  quickReplies: { paddingHorizontal: 10, paddingVertical: 4, gap: 5, alignItems: "center" },
-  quickReply: { minHeight: 25, borderRadius: 8, borderWidth: 1, borderColor: "#D8E2F0", backgroundColor: "#F5F8FC", paddingHorizontal: 8, paddingVertical: 4, justifyContent: "center" },
-  quickReplyText: { color: "#52657D", fontSize: 9, fontWeight: "700" },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 11, paddingTop: 9, paddingBottom: 11, borderTopWidth: 1, borderTopColor: palette.line, backgroundColor: palette.surface },
+  quickReplies: { paddingHorizontal: 12, paddingVertical: 9, gap: 9, alignItems: "center" },
+  quickReply: { minHeight: 42, borderRadius: 21, borderWidth: 1, paddingHorizontal: 15, paddingVertical: 10, justifyContent: "center", elevation: 2 },
+  quickReplyVariants: [
+    { backgroundColor: "#E7F0FF", borderColor: "#9CC2FF" },
+    { backgroundColor: "#E5F8F0", borderColor: "#8BD9B7" },
+    { backgroundColor: "#FFF2D9", borderColor: "#F4CB78" },
+    { backgroundColor: "#F4EAFE", borderColor: "#C8A7F0" },
+    { backgroundColor: "#FFE9EC", borderColor: "#F2A6B2" },
+    { backgroundColor: "#E3F7FA", borderColor: "#8ED6E2" },
+  ],
+  quickReplyText: { color: "#17345C", fontSize: 13, fontWeight: "900" },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, borderTopWidth: 1, borderTopColor: palette.line, backgroundColor: palette.surface, elevation: 8 },
   inputShell: { flex: 1, minHeight: 44, maxHeight: 118, borderWidth: 1, borderColor: palette.line, borderRadius: 22, backgroundColor: palette.canvas, paddingHorizontal: 13, paddingVertical: 5, justifyContent: "center" },
   input: { minHeight: 32, maxHeight: 96, paddingVertical: 5, color: palette.ink, fontSize: 15, textAlignVertical: "center" },
   inputHint: { color: palette.muted, fontSize: 8, textAlign: "left", minHeight: 9 },
