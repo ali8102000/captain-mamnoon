@@ -5,9 +5,9 @@ const proxy=readFileSync(new URL("../../supabase/functions/maps-proxy/index.ts",
 const mapComponent = readFileSync(new URL("../src/components/mamnoon-map.tsx", import.meta.url), "utf8");
 const proxyOrMapsProxy = typeof mapsProxy === "string" ? mapsProxy : proxy;
 const checks=[
-  ["provider collapsed tracking sheet shows the customer's real profile photo and name", screen.includes("collapsedCustomerCard") && screen.includes("otherProfile.avatar_url") && screen.includes("otherProfile.full_name")],
-  ["provider collapsed tracking sheet has customer call and message actions", screen.includes("collapsedCustomerCall") && screen.includes("callMamnoonPhone(otherProfile.phone!)") && screen.includes("collapsedCustomerChat") && screen.includes('pathname: "/request/chat/[id]"')],
-  ["provider collapsed tracking sheet shows customer contact details instead of vehicle plate", screen.includes("collapsedCustomerPhone") && screen.includes("الزبون صاحب الطلب") && !screen.includes("collapsedCustomerPlate")],
+  ["provider tracking card shows the customer's real profile photo and name", screen.includes("<TripInfoCard") && screen.includes("avatarUrl={otherProfile?.avatar_url}") && screen.includes("otherProfile?.full_name")],
+  ["provider tracking card has customer call and message actions", screen.includes("callMamnoonPhone(otherProfile.phone!)") && screen.includes("onChat={") && screen.includes('pathname: "/request/chat/[id]"')],
+  ["provider tracking card shows no vehicle plate for the customer", screen.includes("الزبون صاحب الطلب") && screen.includes('plate={isCustomer && request.type === "taxi"')],
   ["live tracking fails closed instead of falling back from Google traffic routing", proxyOrMapsProxy.includes("if(includeGeometry&&!routed)") && proxyOrMapsProxy.includes("if(!includeGeometry&&!routed&&osrmBase)") && proxyOrMapsProxy.indexOf("if(includeGeometry&&!routed)") < proxyOrMapsProxy.indexOf("if(!routed)")],
   ["Waze remains available as external navigation", screen.includes('openTaxiNavigation("waze")') && screen.includes("https://waze.com/ul?ll=")],
  ["Google Routes API computes street geometry",proxy.includes("routes.googleapis.com/directions/v2:computeRoutes")&&proxy.includes("decodeGooglePolyline")],
