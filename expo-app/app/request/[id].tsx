@@ -2384,8 +2384,8 @@ export default function RequestDetail() {
         {(!acceptedMapMode || !trackingSheetHidden) && (
         <RNAnimated.ScrollView
           ref={scrollRef}
-          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: colorScheme === "dark" ? "#0E1824" : "#FCFEFF", borderColor: colorScheme === "dark" ? "#2D3948" : "#E2E8F0", borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: "hidden" }]}
-          contentContainerStyle={styles.requestScrollContent}
+          style={[styles.requestScroll, acceptedMapMode && styles.requestScrollOnMap, acceptedMapMode && { height: trackingSheetHeight, maxHeight: trackingSheetHeight, backgroundColor: colorScheme === "dark" ? "#0E1824" : "#FCFEFF", borderColor: colorScheme === "dark" ? "#2D3948" : "#E2E8F0", borderWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: "hidden" }, acceptedMapMode && { bottom: Math.max(insets.bottom, 18) }]}
+          contentContainerStyle={[styles.requestScrollContent, (acceptedMapMode || searchingMapMode) && { paddingBottom: Math.max(insets.bottom, 18) + 18 }]}
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
@@ -3310,12 +3310,12 @@ largeOfferAcceptText: { color: palette.white, fontWeight: "900", fontSize: 13 },
   infoRow: { fontSize: 13, color: "#CBD5E1", marginTop: 5 },
   requestAttachmentImage: { width: "100%", height: 240, alignSelf: "center", borderRadius: radius.md, backgroundColor: palette.surfaceSoft, borderWidth: 1, borderColor: palette.line },
   infoPrice: { fontSize: 18, fontWeight: "900", color: "#60A5FA", marginTop: 8 },
-  actionsRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 8 },
-  actionBtn: { flex: 1, minHeight: 40, backgroundColor: palette.brand, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  actionsRow: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12, marginBottom: 8 },
+  actionBtn: { flex: 1, minHeight: 68, backgroundColor: palette.brand, borderRadius: 22, paddingVertical: 17, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", elevation: 3 },
   navigationButton: { minHeight: 45, marginHorizontal: 16, marginBottom: 10, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "#1E293B", borderWidth: 1, borderColor: "#3B82F6", alignItems: "center", justifyContent: "center" },
   navigationButtonText: { color: "#93C5FD", fontSize: 14, fontWeight: "900" },
   navigationButtonHint: { color: "#CBD5E1", fontSize: 10, marginTop: 3 },
-  actionBtnText: { color: palette.white, fontSize: 14, fontWeight: "900" },
+  actionBtnText: { color: palette.white, fontSize: 17, lineHeight: 24, fontWeight: "900", textAlign: "center" },
   reportCard: { marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: "#D6A936", backgroundColor: palette.surface },
   reportButton: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   reportButtonText: { color: "#9A6811", fontSize: 13, fontWeight: "900" },
