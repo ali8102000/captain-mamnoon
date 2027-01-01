@@ -5,6 +5,7 @@ import { Animated, Easing, PanResponder } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import {
+  AppState,
   View,
   Text,
   Dimensions,
@@ -171,7 +172,7 @@ export default function HomeScreen() {
     // Native Android fallback: poll only on provider dashboards. Customer
     // home screens do not need an offer timer or repeated empty-state updates.
     void loadIncoming();
-    const refreshTimer = setInterval(() => { void loadIncoming(); }, 5_000);
+    const refreshTimer = setInterval(() => { if (AppState.currentState === "active") void loadIncoming(); }, 5_000);
     return () => clearInterval(refreshTimer);
   }, [loadIncoming, selectedRole, user]);
 
@@ -692,7 +693,7 @@ function CustomerHome({ userId, homeVisualUrl, homeVisualAnimated, homeVisualEna
     void load();
     // Native Android fallback: avoid Realtime channel lifecycle races while
     // keeping campaign/ad banner updates fresh.
-    const refreshTimer = setInterval(() => { void load(); }, 30_000);
+    const refreshTimer = setInterval(() => { if (AppState.currentState === "active") void load(); }, 30_000);
     return () => { active = false; clearInterval(refreshTimer); };
   }, []);
 
@@ -1006,11 +1007,18 @@ function HomeCustomContent({ userId, placementKey }: { userId: string | null; pl
         const ownMap: Record<string, string> = {};
         for (const row of own ?? []) ownMap[row.campaign_id] = row.option_id;
         setResponses(ownMap);
-        const resultPairs = await Promise.all(active.map(async (item: any) => {
-          const { data } = await (supabase as any).from("app_campaign_option_results").select("option_id,vote_count").eq("campaign_id", item.id);
-          return [item.id, data ?? []] as const;
-        }));
-        setResults(Object.fromEntries(resultPairs));
+        const { data: resultRows } = await (supabase as any)
+          .from("app_campaign_option_results")
+          .select("campaign_id,option_id,vote_count")
+          .in("campaign_id", ids);
+        const groupedResults: Record<string, any[]> = {};
+        for (const row of resultRows ?? []) {
+          (groupedResults[row.campaign_id] ??= []).push({
+            option_id: row.option_id,
+            vote_count: row.vote_count,
+          });
+        }
+        setResults(groupedResults);
       }
     }
   }, [userId, placementKey]);
@@ -1107,7 +1115,7 @@ function IncomingRequestList({ incoming }: { incoming: IncomingRequest[] }) {
   const [dispatchClock, setDispatchClock] = useState(Date.now());
   useEffect(() => {
     if (incoming.length === 0) return;
-    const timer = setInterval(() => setDispatchClock(Date.now()), 1000);
+    const timer = setInterval(() => { if (AppState.currentState === "active") setDispatchClock(Date.now()); }, 1000);
     return () => clearInterval(timer);
   }, [incoming.length]);
 
@@ -1235,7 +1243,7 @@ function ProviderHome({
       }
     };
     void loadWallet();
-    const refreshTimer = setInterval(() => { void loadWallet(); }, 15000);
+    const refreshTimer = setInterval(() => { if (AppState.currentState === "active") void loadWallet(); }, 15000);
     return () => { active = false; clearInterval(refreshTimer); };
   }, [userId]);
 
