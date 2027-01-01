@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { router } from "expo-router";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert } from "react-native";
 import { Image } from "expo-image";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
@@ -146,12 +146,11 @@ export default function HistoryScreen() {
   useEffect(() => {
     void load(0, false);
   }, [load]);
-  const tabRequests = tab === "active"
+  const visibleRequests = useMemo(() => tab === "active"
     ? requests.filter((request) => ["searching", "pending", "accepted", "in_progress"].includes(request.status))
     : tab === "done"
       ? requests.filter((request) => ["completed", "cancelled"].includes(request.status))
-      : requests;
-  const visibleRequests = tabRequests;
+      : requests, [requests, tab]);
 
   const loadMore = () => {
     if (hasMore && !loadingMore) void load(nextOffset, true);
@@ -193,83 +192,84 @@ export default function HistoryScreen() {
           </TouchableOpacity>
         ))}
       </View>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 104 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        {initialLoading && visibleRequests.length === 0 ? (
+      <FlatList
+        data={visibleRequests}
+        keyExtractor={(request) => request.id}
+        renderItem={({ item: req }) => (
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() => {
+              if (usingCachedData) {
+                Alert.alert(ui.offlineTitle, ui.offlineDetail);
+                return;
+              }
+              router.push({ pathname: "/request/[id]", params: { id: req.id } });
+            }}
+            activeOpacity={0.85}
+          >
+            <View style={styles.cardMedia}>
+              {req.person_avatar_url
+                ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} contentFit="cover" cachePolicy="memory-disk" transition={150} />
+                : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
+              {req.attachment_url
+                ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} contentFit="cover" cachePolicy="memory-disk" transition={150} />
+                : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{ui.photo}</Text></View>}
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={styles.cardType}>{req.type === "taxi" ? `🚕 ${ui.taxi}` : `🔧 ${req.type}`}</Text>
+              <Text style={styles.tripCode}>{ui.tripNumber} {req.request_code || req.id.slice(0, 8).toUpperCase()}</Text>
+              {!!req.pickup_text && <Text style={styles.cardDate} numberOfLines={1}>{ui.from} {req.pickup_text}</Text>}
+              {!!req.dest_text && <Text style={styles.cardDate} numberOfLines={1}>{ui.to} {req.dest_text}</Text>}
+              <Text style={styles.cardDate}>{new Date(req.created_at).toLocaleDateString("ar-IQ")}</Text>
+              {(req.status === "cancelled" || req.cancelled_by) && <Text style={styles.cardDate}>{req.status === "cancelled" ? ui.cancelled : ui.lastCancelled}: {!req.cancelled_by ? ui.system : req.cancelled_by === req.customer_id ? ui.customer : ui.provider} · {ui.reason} {req.cancellation_reason || ui.notRecorded}</Text>}
+              {req.price_estimate ? (
+                <Text style={styles.cardPrice}>{req.price_estimate.toLocaleString("en")} د.ع</Text>
+              ) : null}
+            </View>
+            <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[req.status] || "#64748b") + "20" }]}>
+              <Text style={[styles.statusText, { color: STATUS_COLORS[req.status] || "#64748b" }]}>
+                {statusLabels[req.status as keyof typeof statusLabels] || req.status}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+        ListEmptyComponent={initialLoading ? (
           <View style={{ gap: 10, paddingTop: 12 }}>
             {[0, 1, 2].map((item) => (
               <View key={item} style={[styles.card, { minHeight: 88 }]}>
                 <View style={{ width: 58, gap: 6 }}>
-                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155" }} />
-                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: "#334155" }} />
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ width: 58, height: 28, borderRadius: 7, backgroundColor: palette.surfaceSoft }} />
                 </View>
                 <View style={{ flex: 1, gap: 9 }}>
-                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: "#334155" }} />
-                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: "#334155" }} />
-                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: "#334155" }} />
+                  <View style={{ height: 13, width: "65%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "90%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
+                  <View style={{ height: 10, width: "42%", borderRadius: 6, backgroundColor: palette.surfaceSoft }} />
                 </View>
               </View>
             ))}
           </View>
-        ) : visibleRequests.length === 0 ? (
+        ) : (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>{ui.empty}</Text>
             <Text style={styles.emptySub}>{ui.emptyHint}</Text>
           </View>
-        ) : (
-          visibleRequests.map((req) => (
-            <TouchableOpacity
-              key={req.id}
-              style={styles.card}
-              onPress={() => {
-                if (usingCachedData) {
-                  Alert.alert(ui.offlineTitle, ui.offlineDetail);
-                  return;
-                }
-                router.push({ pathname: "/request/[id]", params: { id: req.id } });
-              }}
-              activeOpacity={0.85}
-            >
-              <View style={styles.cardMedia}>
-                {req.person_avatar_url
-                  ? <Image source={{ uri: req.person_avatar_url }} style={styles.personAvatar} contentFit="cover" cachePolicy="memory-disk" transition={150} />
-                  : <View style={styles.personAvatarFallback}><Text style={{ color: palette.brand, fontWeight: "900" }}>👤</Text></View>}
-                {req.attachment_url
-                  ? <Image source={{ uri: req.attachment_url }} style={styles.workPhoto} contentFit="cover" cachePolicy="memory-disk" transition={150} />
-                  : <View style={styles.workPhotoFallback}><Text style={{ color: palette.muted, fontSize: 10 }}>{ui.photo}</Text></View>}
-              </View>
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text style={styles.cardType}>{req.type === "taxi" ? `🚕 ${ui.taxi}` : `🔧 ${req.type}`}</Text>
-                <Text style={styles.tripCode}>{ui.tripNumber} {req.request_code || req.id.slice(0, 8).toUpperCase()}</Text>
-                {!!req.pickup_text && <Text style={styles.cardDate} numberOfLines={1}>{ui.from} {req.pickup_text}</Text>}
-                {!!req.dest_text && <Text style={styles.cardDate} numberOfLines={1}>{ui.to} {req.dest_text}</Text>}
-                <Text style={styles.cardDate}>{new Date(req.created_at).toLocaleDateString("ar-IQ")}</Text>
-                {(req.status === "cancelled" || req.cancelled_by) && <Text style={styles.cardDate}>{req.status === "cancelled" ? ui.cancelled : ui.lastCancelled}: {!req.cancelled_by ? ui.system : req.cancelled_by === req.customer_id ? ui.customer : ui.provider} · {ui.reason} {req.cancellation_reason || ui.notRecorded}</Text>}
-                {req.price_estimate && (
-                  <Text style={styles.cardPrice}>
-                    {req.price_estimate.toLocaleString("en")} د.ع
-                  </Text>
-                )}
-              </View>
-              <View
-                style={[
-                  styles.statusBadge,
-                  { backgroundColor: (STATUS_COLORS[req.status] || "#64748b") + "20" },
-                ]}
-              >
-                <Text
-                  style={[styles.statusText, { color: STATUS_COLORS[req.status] || "#64748b" }]}
-                >
-                  {statusLabels[req.status as keyof typeof statusLabels] || req.status}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))
         )}
-        {hasMore ? <TouchableOpacity disabled={loadingMore} onPress={loadMore} style={{ marginTop: 12, marginBottom: 18, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: palette.brand, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}><Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 طلباً إضافياً"}</Text></TouchableOpacity> : null}
-      </ScrollView>
+        ListFooterComponent={hasMore ? (
+          <TouchableOpacity disabled={loadingMore} onPress={loadMore} style={{ marginTop: 12, marginBottom: 18, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: palette.brand, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}>
+            <Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 طلباً إضافياً"}</Text>
+          </TouchableOpacity>
+        ) : null}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.45}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={40}
+        windowSize={7}
+        removeClippedSubviews
+        contentContainerStyle={{ paddingBottom: 104, flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      />
     </View>
   );
 }
