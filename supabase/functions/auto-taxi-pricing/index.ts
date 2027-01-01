@@ -176,8 +176,8 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   const distanceKm=Number(selected.distanceMeters)/1000;
   const durationMin=parseFloat(selected.duration)/60;
   const staticDurationMin=parseFloat(selected.staticDuration)/60;
-  const routePoints=decodeGooglePolyline(selected.polyline.encodedPolyline).filter(validPoint);
-  if(routePoints.length<2) throw new Error("سنصل إليك قريباً. تعذّر رسم الطريق على الخريطة.");
+  const roadGeometryPoints=decodeGooglePolyline(selected.polyline.encodedPolyline).filter(validPoint);
+  if(roadGeometryPoints.length<2) throw new Error("سنصل إليك قريباً. تعذّر رسم الطريق على الخريطة.");
   const routePoints=[from,...intermediates,to];
   const directPathKm=routePoints.slice(1).reduce((sum,point,index)=>sum+straightLineDistanceKm(routePoints[index],point),0);
   const plausible=intermediates.length===0
@@ -190,7 +190,7 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   return {
     distanceKm,durationMin,staticDurationMin,
     trafficRatio:durationMin/staticDurationMin,
-    routePoints,
+    routePoints:roadGeometryPoints,
     routeSource:"google_routes_traffic",cacheHit:false
   };
 }
