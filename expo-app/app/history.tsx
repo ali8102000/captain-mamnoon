@@ -259,7 +259,7 @@ export default function HistoryScreen() {
           <TouchableOpacity disabled={loadingMore} onPress={loadMore} style={{ marginTop: 12, marginBottom: 18, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: palette.brand, alignItems: "center", opacity: loadingMore ? 0.6 : 1 }}>
             <Text style={{ color: palette.brand, fontWeight: "900" }}>{loadingMore ? "جارٍ تحميل المزيد..." : "تحميل 20 طلباً إضافياً"}</Text>
           </TouchableOpacity>
-        ) : null}
+        ) : undefined}
         onEndReached={loadMore}
         onEndReachedThreshold={0.45}
         initialNumToRender={8}
