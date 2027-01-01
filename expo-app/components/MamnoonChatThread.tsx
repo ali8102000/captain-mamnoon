@@ -4,6 +4,7 @@ import {
   Easing,
   FlatList,
   type FlatList as FlatListType,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
