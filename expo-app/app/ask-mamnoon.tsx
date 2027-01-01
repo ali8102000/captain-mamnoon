@@ -63,7 +63,7 @@ export default function AskMamnoonScreen() {
         ListEmptyComponent={<Text style={styles.empty}>هلا بيك! اسألني عن خدمات ممنون أو الفنادق والمطاعم والمحلات المنشورة.</Text>}
         ListFooterComponent={sending ? (
           <View style={styles.loading}><ActivityIndicator color={palette.brand}/><Text style={styles.hint}>ممنون يفكر...</Text></View>
-        ) : null}
+        ) : undefined}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
         initialNumToRender={12}
