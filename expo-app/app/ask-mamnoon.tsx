@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { supabase } from "@/lib/supabase";
@@ -15,6 +15,12 @@ export default function AskMamnoonScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [supportHandoff, setSupportHandoff] = useState(false);
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [messages.length, sending]);
 
   async function send() {
     const message = draft.trim();
@@ -43,11 +49,27 @@ export default function AskMamnoonScreen() {
         <Text style={styles.title}>اسأل ممنون</Text>
         <Text style={styles.subtitle}>مساعدك لمعرفة خدمات ممنون والمنشآت والأسعار المنشورة</Text>
       </View>
-      <ScrollView style={styles.messages} contentContainerStyle={styles.messageContent}>
-        {messages.length === 0 && <Text style={styles.empty}>هلا بيك! اسألني عن خدمات ممنون أو الفنادق والمطاعم والمحلات المنشورة.</Text>}
-        {messages.map((item) => <View key={item.id} style={[styles.bubble, item.role === "user" ? styles.userBubble : styles.aiBubble]}><Text style={[styles.messageText, item.role === "user" && styles.userText]}>{item.text}</Text></View>)}
-        {sending && <View style={styles.loading}><ActivityIndicator color={palette.brand}/><Text style={styles.hint}>ممنون يفكر...</Text></View>}
-      </ScrollView>
+      <FlatList
+        ref={listRef}
+        style={styles.messages}
+        contentContainerStyle={styles.messageContent}
+        data={messages}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={[styles.bubble, item.role === "user" ? styles.userBubble : styles.aiBubble]}>
+            <Text style={[styles.messageText, item.role === "user" && styles.userText]}>{item.text}</Text>
+          </View>
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>هلا بيك! اسألني عن خدمات ممنون أو الفنادق والمطاعم والمحلات المنشورة.</Text>}
+        ListFooterComponent={sending ? (
+          <View style={styles.loading}><ActivityIndicator color={palette.brand}/><Text style={styles.hint}>ممنون يفكر...</Text></View>
+        ) : null}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+        initialNumToRender={12}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+      />
       {supportHandoff && <TouchableOpacity onPress={() => router.push("/support-chat")} style={styles.supportHandoff}><Text style={styles.supportHandoffText}>متابعة الاستفسار مع فريق الدعم ←</Text></TouchableOpacity>}
       {!!error && <Text style={styles.error}>{error}</Text>}
       <View style={styles.composer}>
