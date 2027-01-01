@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { router } from "expo-router";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert, AppState } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
@@ -28,6 +28,7 @@ export default function MessagesScreen() {
   const [usingCachedData, setUsingCachedData] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const realtimeRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadChats = useCallback(async (page = 0, append = false) => {
     if (!user?.id) {
@@ -38,16 +39,21 @@ export default function MessagesScreen() {
     }
     const cacheKey = `mamnoon-chats-v1_${user.id}`;
     try {
-      const { data: activeRequests, error: activeError } = await supabase
-        .from("service_requests")
-        .select("id")
-        .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
-        .in("status", ["pending", "searching", "accepted", "in_progress"]);
+      const [
+        { data: activeRequests, error: activeError },
+        { data: memberships, error: membershipError },
+      ] = await Promise.all([
+        supabase
+          .from("service_requests")
+          .select("id")
+          .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
+          .in("status", ["pending", "searching", "accepted", "in_progress"]),
+        (supabase as any)
+          .from("service_request_providers")
+          .select("request_id")
+          .eq("provider_id", user.id),
+      ]);
       if (activeError) throw activeError;
-      const { data: memberships, error: membershipError } = await (supabase as any)
-        .from("service_request_providers")
-        .select("request_id")
-        .eq("provider_id", user.id);
       if (membershipError) console.warn("[messages] Team chat memberships unavailable:", membershipError.message);
       const teamIds = [...new Set((memberships ?? []).map((row: any) => String(row.request_id)))];
       let activeTeamIds: string[] = [];
@@ -113,18 +119,36 @@ export default function MessagesScreen() {
     }
   }, [user?.id]);
 
+  const scheduleRealtimeRefresh = useCallback(() => {
+    if (realtimeRefreshTimer.current) clearTimeout(realtimeRefreshTimer.current);
+    realtimeRefreshTimer.current = setTimeout(() => {
+      realtimeRefreshTimer.current = null;
+      if (AppState.currentState === "active") void loadChats(0, false);
+    }, 250);
+  }, [loadChats]);
+
   useEffect(() => {
-    loadChats();
+    void loadChats();
+    if (!user?.id) return;
+    const userId = user.id;
     const sub = supabase
-      .channel(`chats-list:${user?.id ?? "guest"}:${Date.now()}:${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats" }, () => loadChats())
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests" }, () => loadChats())
-      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers" }, () => loadChats())
+      .channel(`chats-list:${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `customer_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `customer_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
       .subscribe();
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") scheduleRealtimeRefresh();
+    });
     return () => {
-      supabase.removeChannel(sub);
+      if (realtimeRefreshTimer.current) clearTimeout(realtimeRefreshTimer.current);
+      realtimeRefreshTimer.current = null;
+      appStateSubscription.remove();
+      void supabase.removeChannel(sub);
     };
-  }, [loadChats, user?.id]);
+  }, [loadChats, scheduleRealtimeRefresh, user?.id]);
 
   const onRefresh = async () => {
     setRefreshing(true);

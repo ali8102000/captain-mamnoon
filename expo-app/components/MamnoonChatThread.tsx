@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   Animated,
   Easing,
+  FlatList,
+  type FlatList as FlatListType,
   ScrollView,
-  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -104,7 +105,7 @@ export default function MamnoonChatThread({
   const shortcutPulse = useRef(new Animated.Value(1)).current;
   const effectivePlaceholder = placeholder ?? (language === "en" ? "Write a message..." : language === "ku" ? "نامەیەک بنووسە..." : "اكتب رسالة...");
   const effectiveEmptyText = emptyText ?? (language === "en" ? "Start the conversation 👋" : language === "ku" ? "گفتوگۆ دەست پێ بکە 👋" : "ابدأ المحادثة 👋");
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const listRef = useRef<FlatListType<{ message: MamnoonThreadMessage; showDay: boolean }>>(null);
   const groupedMessages = useMemo(() => {
     let previousDay = "";
     return messages.map((message) => {
@@ -125,32 +126,20 @@ export default function MamnoonChatThread({
   }, [shortcutPulse]);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    const frame = requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
     return () => cancelAnimationFrame(frame);
   }, [messages.length]);
 
   return (
     <View style={styles.thread}>
-      <ScrollView
-        ref={scrollRef}
-        style={styles.messages}
-        contentContainerStyle={[
-          styles.messagesContent,
-          messages.length === 0 && styles.messagesEmptyContent,
-        ]}
-        keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
-      >
-        {messages.length === 0 ? (
-          <View style={styles.empty}>
-            <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>م</Text></View>
-            <Text style={styles.emptyText}>{effectiveEmptyText}</Text>
-            <Text style={styles.emptyHint}>{language === "en" ? "Your conversation stays private within Mamnoon" : language === "ku" ? "گفتوگۆکەت لە ناو ممنوندا تایبەت دەمێنێتەوە" : "محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون"}</Text>
-          </View>
-        ) : groupedMessages.map(({ message, showDay }) => {
+      <FlatList
+        ref={listRef}
+        data={groupedMessages}
+        keyExtractor={({ message }) => message.id}
+        renderItem={({ item: { message, showDay } }) => {
           const mine = message.senderId === currentUserId && !message.isBot;
           return (
-            <View key={message.id}>
+            <View>
               {showDay && (
                 <View style={styles.dayDivider}>
                   <Text style={styles.dayLabel}>{dayLabel(message.createdAt, language)}</Text>
@@ -187,8 +176,27 @@ export default function MamnoonChatThread({
               </View>
             </View>
           );
-        })}
-      </ScrollView>
+        }}
+        ListEmptyComponent={(
+          <View style={styles.empty}>
+            <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>م</Text></View>
+            <Text style={styles.emptyText}>{effectiveEmptyText}</Text>
+            <Text style={styles.emptyHint}>{language === "en" ? "Your conversation stays private within Mamnoon" : language === "ku" ? "گفتوگۆکەت لە ناو ممنوندا تایبەت دەمێنێتەوە" : "محادثتك مع الطرف الآخر تبقى خاصة ضمن ممنون"}</Text>
+          </View>
+        )}
+        style={styles.messages}
+        contentContainerStyle={[
+          styles.messagesContent,
+          messages.length === 0 && styles.messagesEmptyContent,
+        ]}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+        initialNumToRender={18}
+        maxToRenderPerBatch={12}
+        updateCellsBatchingPeriod={40}
+        windowSize={9}
+        removeClippedSubviews
+      />
 
       {showQuickReplies && quickReplies.length > 0 && (
         <ScrollView

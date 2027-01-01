@@ -17,8 +17,9 @@ import {
   BackHandler,
   PanResponder,
   useWindowDimensions,
+  AppState,
 } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE, type MapViewHandle } from "@/components/mamnoon-map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { SvgXml } from "react-native-svg";
@@ -192,6 +193,14 @@ function ActiveRequestConfirmModal({
 }
 
 export default function NewRequest() {
+  const [isAppActive, setIsAppActive] = useState(AppState.currentState === "active");
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      setIsAppActive(nextState === "active");
+    });
+    return () => subscription.remove();
+  }, []);
+
   const insets = useSafeAreaInsets();
   const { language } = useLanguage();
   const ui = language === "en" ? { myLocation: "My location", chooseGovernorate: "Choose governorate", pickup: "Pickup", destination: "Destination", choosePickup: "Set pickup location", chooseDestination: "Set destination", movePickup: "Move the map until the pickup point is under the pin", moveDestination: "Move the map until your destination is under the pin", favorites: "My favorites", saveFavorite: "Save this destination to favorites", save: "Save", cancel: "Cancel", largeType: "Choose large vehicle type", cargo: "Cargo Kia", passenger: "Passenger Kia", bus: "Bus", tripOptions: "Optional trip options", hide: "Hide ▲", show: "Show ▼", defaultTrip: "One-way is selected by default. Enable an extra option if needed.", oneWay: "One way", roundTrip: "Round trip", secondTrip: "Second trip", stop: "Stop on the way", stopDuration: "Stop duration", noStop: "No stop", halfHour: "30 minutes", hour: "One hour", twoHours: "Two hours", coupon: "Have a discount coupon?", couponCode: "Enter coupon code", check: "Check", verified: "Coupon verified", loadDescription: "Cargo quantity or description (optional)", photo: "Request reference photo (optional)", changePhoto: "Change photo", choosePhoto: "Choose photo from device", deletePhoto: "Delete photo", notes: "Additional notes (optional)", orderNow: "Order now", confirmPickup: "Confirm pickup location", pickupConfirmed: "Pickup location confirmed", sendRequest: "Send request", actualDistance: "Actual route distance", estimatedPrice: "Estimated fare by category and request", } : language === "ku" ? { myLocation: "شوێنی من", chooseGovernorate: "پارێزگا هەڵبژێرە", pickup: "شوێنی دەستپێک", destination: "شوێنی گەیشتن", choosePickup: "شوێنی دەستپێک دیاری بکە", chooseDestination: "شوێنی گەیشتن دیاری بکە", movePickup: "نەخشەکە بجوڵێنە تا شوێنی دەستپێک لەژێر نیشانەکە بێت", moveDestination: "نەخشەکە بجوڵێنە تا شوێنی گەیشتن لەژێر نیشانەکە بێت", favorites: "شوێنە دڵخوازەکانم", saveFavorite: "ئەم شوێنە زیاد بکە بۆ دڵخوازەکان", save: "پاشەکەوت", cancel: "هەڵوەشاندنەوە", largeType: "جۆری ئۆتۆمبێلی گەورە هەڵبژێرە", cargo: "کیا بار", passenger: "کیا گەشتی", bus: "پاس", tripOptions: "هەڵبژاردە زیادەکانی گەشت", hide: "شاردنەوە ▲", show: "پیشاندان ▼", defaultTrip: "بە شێوەی بنەڕەت تەنها چوونە؛ ئەگەر پێویست بوو هەڵبژاردەیەکی تر چالاک بکە.", oneWay: "تەنها چوون", roundTrip: "چوون و گەڕانەوە", secondTrip: "گەشتی دووەم", stop: "وەستان لە ڕێگا", stopDuration: "ماوەی وەستان", noStop: "بێ وەستان", halfHour: "٣٠ خولەک", hour: "یەک کاتژمێر", twoHours: "دوو کاتژمێر", coupon: "کۆپۆنی داشکاندنت هەیە؟", couponCode: "کۆدی کۆپۆن بنووسە", check: "پشکنین", verified: "کۆپۆن پشتڕاستکرایەوە", loadDescription: "بڕ یان وەسفی بار (ئارەزوومەندانە)", photo: "وێنەی ڕوونکەرەوەی داواکاری (ئارەزوومەندانە)", changePhoto: "گۆڕینی وێنە", choosePhoto: "هەڵبژاردنی وێنە لە ئامێر", deletePhoto: "سڕینەوەی وێنە", notes: "تێبینی زیادە (ئارەزوومەندانە)", orderNow: "داوا بکە ئێستا", confirmPickup: "پشتڕاستکردنەوەی شوێنی دەستپێک", pickupConfirmed: "شوێنی دەستپێک پشتڕاستکرایەوە", sendRequest: "ناردنی داواکاری", actualDistance: "دووری ڕاستەقینەی ڕێگا", estimatedPrice: "کرێی خەمڵێنراو بەپێی جۆر و داواکاری" } : { myLocation: "موقعي", chooseGovernorate: "اختر المحافظة", pickup: "الانطلاق", destination: "الوجهة", choosePickup: "حدد موقع الانطلاق", chooseDestination: "حدد وجهة الوصول", movePickup: "حرّك الخريطة حتى تصبح نقطة الانطلاق تحت الدبوس", moveDestination: "حرّك الخريطة حتى تصبح وجهتك تحت الدبوس", favorites: "أماكني المفضلة", saveFavorite: "حفظ هذه الوجهة بالمفضلة", save: "حفظ", cancel: "إلغاء", largeType: "اختر نوع السيارة الكبيرة", cargo: "كيا حمل", passenger: "كيا ركاب", bus: "باص", tripOptions: "خيارات الرحلة الاختيارية", hide: "إخفاء ▲", show: "إظهار ▼", defaultTrip: "الاختيار الافتراضي ذهاب فقط. فعّل خياراً إضافياً عند الحاجة.", oneWay: "ذهاب فقط", roundTrip: "ذهاب وإياب", secondTrip: "رحلة ثانية", stop: "توقف بالطريق", stopDuration: "مدة التوقف", noStop: "بدون توقف", halfHour: "30 دقيقة", hour: "ساعة", twoHours: "ساعتان", coupon: "عندك كوبون خصم؟", couponCode: "اكتب رمز الكوبون", check: "تحقق", verified: "تم التحقق من الكوبون", loadDescription: "كمية الحمولة أو وصفها (اختياري)", photo: "صورة توضيحية للطلب (اختياري)", changePhoto: "تغيير الصورة", choosePhoto: "اختيار صورة من الجهاز", deletePhoto: "حذف الصورة", notes: "ملاحظات إضافية (اختياري)", orderNow: "اطلب الآن", confirmPickup: "تأكيد موقع الانطلاق", pickupConfirmed: "تم تأكيد موقع الانطلاق", sendRequest: "إرسال الطلب", actualDistance: "مسافة الطريق الفعلية", estimatedPrice: "السعر التقديري حسب الفئة والطلب" };
@@ -300,6 +309,7 @@ export default function NewRequest() {
   const [activeRequestChoice, setActiveRequestChoice] = useState<"keep" | "cancel">("keep");
   const [activeRequestPromptVisible, setActiveRequestPromptVisible] = useState(false);
   const [routeKm, setRouteKm] = useState<number | null>(null);
+  const [routeCoordinates, setRouteCoordinates] = useState<Coordinates[]>([]);
   const [serverTaxiFare, setServerTaxiFare] = useState<number | null>(null);
   const [serverTaxiFares, setServerTaxiFares] = useState<Partial<Record<"economy" | "premium" | "luxury", number>>>({});
   const [routeDurationMin, setRouteDurationMin] = useState<number | null>(null);
@@ -444,9 +454,9 @@ export default function NewRequest() {
     setCouponPreview(null);
   }, [customerPrice, pricingMode, routeKm, tripType, extraMinutes, vehicleCat, selectedService, isTaxi, isLargeVehicle, isIntercity, urgencyEnabled]);
 
-  function moveMap(nextRegion: typeof region) {
+  function moveMap(nextRegion: typeof region, duration = 520) {
     setRegion(nextRegion);
-    mapRef.current?.animateToRegion(nextRegion, 520);
+    mapRef.current?.animateToRegion(nextRegion, duration);
   }
 
   function handleTaxiBack() {
@@ -531,6 +541,7 @@ export default function NewRequest() {
       setNearbyDrivers([]);
       return;
     }
+    if (!isAppActive) return;
     let active = true;
     let inFlight = false;
     const loadNearbyDrivers = async () => {
@@ -571,13 +582,14 @@ export default function NewRequest() {
       active = false;
       clearInterval(timer);
     };
-  }, [pickupCoords?.latitude, pickupCoords?.longitude, isTaxi, isLargeVehicle, vehicleCat]);
+  }, [pickupCoords?.latitude, pickupCoords?.longitude, isTaxi, isLargeVehicle, vehicleCat, isAppActive]);
 
   useEffect(() => {
     if (!pickupCoords || isTaxi) {
       setNearbyWorkers((current) => current.length ? [] : current);
       return;
     }
+    if (!isAppActive) return;
     let active = true;
     let inFlight = false;
     const loadNearbyWorkers = async () => {
@@ -618,9 +630,10 @@ export default function NewRequest() {
       active = false;
       clearInterval(timer);
     };
-  }, [pickupCoords?.latitude, pickupCoords?.longitude, isTaxi, selectedServiceId]);
+  }, [pickupCoords?.latitude, pickupCoords?.longitude, isTaxi, selectedServiceId, isAppActive]);
   useEffect(() => {
     if (!pickupCoords || !destinationCoords || mapMode !== "destination" || !isTaxi || isLargeVehicle) {
+      setRouteCoordinates([]);
       setRouteKm(null);
       setRouteDurationMin(null);
       setRouteIsIntercity(false);
@@ -628,9 +641,14 @@ export default function NewRequest() {
       setRouteLoading(false);
       return;
     }
+    if (!isAppActive) {
+      setRouteLoading(false);
+      return;
+    }
 
     // Invalidate the previous quote immediately when either pin changes.
     // Never leave a stale route price tappable while the next route is loading.
+    setRouteCoordinates([]);
     setRouteKm(null);
     setServerTaxiFare(null);
     setServerTaxiFares({});
@@ -662,6 +680,17 @@ export default function NewRequest() {
         setPickupGovernorateKey(route.fromGovernorateKey);
         setDestinationGovernorateKey(route.toGovernorateKey);
         setRouteIsIntercity(Boolean(route.isIntercity));
+        const nextRouteCoordinates = Array.isArray(route.routePoints)
+          ? route.routePoints.flatMap((point: any) => {
+              const latitude = Number(point?.lat);
+              const longitude = Number(point?.lng);
+              return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+                Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+                ? [{ latitude, longitude }]
+                : [];
+            })
+          : [];
+        setRouteCoordinates(nextRouteCoordinates.length >= 2 ? nextRouteCoordinates : []);
         setRouteKm(route.distanceKm);
         setRouteDurationMin(route.durationMin);
         setServerTaxiFare(Number(route.priceEstimate));
@@ -680,6 +709,7 @@ export default function NewRequest() {
         }
       } catch (error) {
         if (!active) return;
+        setRouteCoordinates([]);
         setRouteKm(null);
         setRouteDurationMin(null);
         confirmDestinationPendingRef.current = false;
@@ -696,7 +726,7 @@ export default function NewRequest() {
       active = false;
       clearTimeout(timer);
     };
-  }, [pickupCoords, destinationCoords, mapMode, isTaxi, isLargeVehicle, vehicleCat, tripType, extraMinutes, urgencyEnabled, routeRetry]);
+  }, [pickupCoords, destinationCoords, mapMode, isTaxi, isLargeVehicle, vehicleCat, tripType, extraMinutes, urgencyEnabled, routeRetry, isAppActive]);
 
   useEffect(() => {
     if (!isTaxi || isLargeVehicle || !pickupGovernorateKey) return;
@@ -755,7 +785,7 @@ export default function NewRequest() {
           governorateKey: activeGovernorateKey,
         });
         if (active) {
-          const suggestions = (result.suggestions ?? []).slice(0, 30);
+          const suggestions = (result.suggestions ?? []).slice(0, 15);
           placeSearchCacheRef.current.set(cacheKey, suggestions);
           if (placeSearchCacheRef.current.size > 100) {
             const oldest = placeSearchCacheRef.current.keys().next().value;
@@ -771,7 +801,7 @@ export default function NewRequest() {
       } finally {
         if (active) setSearchingPlaces(false);
       }
-    }, 50);
+    }, 120);
     return () => {
       active = false;
       clearTimeout(timer);
@@ -1023,7 +1053,7 @@ export default function NewRequest() {
         setDestination(label);
       }
       const destinationZoom = mapMode === "destination" ? 0.0035 : 0.0045;
-      moveMap({ ...coords, latitudeDelta: destinationZoom, longitudeDelta: destinationZoom });
+      moveMap({ ...coords, latitudeDelta: destinationZoom, longitudeDelta: destinationZoom }, 280);
       setPlaceQuery("");
       setPlaceSuggestions([]);
       setServiceMapExpanded(false);
@@ -1370,6 +1400,9 @@ export default function NewRequest() {
           showsMyLocationButton={false}
           loadingEnabled
         >
+          {mapMode === "destination" && routeCoordinates.length > 1 && (
+            <Polyline coordinates={routeCoordinates} strokeColor="#0F9D75" strokeWidth={5} />
+          )}
           {mapMode === "destination" && pickupCoords && (
             <Marker coordinate={pickupCoords} title="نقطة الانطلاق" anchor={{ x: 0.5, y: 1 }}>
               <MapCenterPin color="#1687F8" />

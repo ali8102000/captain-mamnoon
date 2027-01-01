@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
@@ -87,7 +87,7 @@ export default function RequestChatScreen() {
       setLoading(true);
       const { data: req, error: requestError } = await supabase
         .from("service_requests")
-        .select("id, customer_id, provider_id, status, type")
+        .select("id, customer_id, provider_id, status, type, request_code")
         .eq("id", id)
         .maybeSingle();
       if (!active) return;
@@ -95,8 +95,7 @@ export default function RequestChatScreen() {
         setLoading(false);
         return;
       }
-      const { data: requestCodeRow } = await (supabase as any).from("service_requests").select("request_code").eq("id", id).maybeSingle();
-      setRequest({ ...req, request_code: (requestCodeRow as any)?.request_code ?? null });
+      setRequest({ ...req, request_code: req.request_code ?? null });
       if (["completed", "cancelled"].includes(req.status)) {
         setLoading(false);
         return;
@@ -132,6 +131,14 @@ export default function RequestChatScreen() {
     })();
     return () => { active = false; };
   }, [id, user?.id, loadMessages]);
+
+  const threadMessages = useMemo(() => messages.map(message => ({
+    id: message.id,
+    senderId: message.sender_id,
+    body: message.content,
+    createdAt: message.created_at,
+    senderLabel: message.sender_id === user?.id ? ui.you : (otherProfile?.full_name || (request?.type === "taxi" ? ui.driver : ui.customer)),
+  })), [messages, user?.id, otherProfile?.full_name, request?.type, ui.you, ui.driver, ui.customer]);
 
   useEffect(() => {
     if (!chatId) return;
@@ -216,13 +223,7 @@ export default function RequestChatScreen() {
       </View>
 
       <MamnoonChatThread
-        messages={messages.map(message => ({
-          id: message.id,
-          senderId: message.sender_id,
-          body: message.content,
-          createdAt: message.created_at,
-          senderLabel: message.sender_id === user?.id ? ui.you : (otherProfile?.full_name || (request.type === "taxi" ? ui.driver : ui.customer)),
-        }))}
+        messages={threadMessages}
         currentUserId={user?.id ?? ""}
         draft={draft}
         onDraftChange={setDraft}

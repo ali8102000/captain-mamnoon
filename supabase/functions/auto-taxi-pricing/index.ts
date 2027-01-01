@@ -155,7 +155,7 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   const response=await fetch("https://routes.googleapis.com/directions/v2:computeRoutes",{
     method:"POST",
     headers:{"Content-Type":"application/json","X-Goog-Api-Key":key,
-      "X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.staticDuration"},
+      "X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.staticDuration,routes.polyline.encodedPolyline"},
     body:JSON.stringify({
       origin:{location:{latLng:{latitude:from.lat,longitude:from.lng}}},
       destination:{location:{latLng:{latitude:to.lat,longitude:to.lng}}},
@@ -170,12 +170,14 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   const result=await response.json() as any;
   const selected=(result.routes??[]).find((r:any)=>
     Number.isFinite(r.distanceMeters)&&r.distanceMeters>0&&
-    typeof r.duration==="string"&&/^\\d+(\\.\\d+)?s$/.test(r.duration)&&parseFloat(r.duration)>0&&
-    typeof r.staticDuration==="string"&&/^\\d+(\\.\\d+)?s$/.test(r.staticDuration)&&parseFloat(r.staticDuration)>0);
+    typeof r.duration==="string"&&/^\d+(\.\d+)?s$/.test(r.duration)&&parseFloat(r.duration)>0&&
+    typeof r.staticDuration==="string"&&/^\d+(\.\d+)?s$/.test(r.staticDuration)&&parseFloat(r.staticDuration)>0&&typeof r.polyline?.encodedPolyline==="string");
   if(!selected) throw new Error("سنصل إليك قريباً. لم نعثر على طريق سيارة صالح ومؤكد بين الموقعين.");
   const distanceKm=Number(selected.distanceMeters)/1000;
   const durationMin=parseFloat(selected.duration)/60;
   const staticDurationMin=parseFloat(selected.staticDuration)/60;
+  const roadGeometryPoints=decodeGooglePolyline(selected.polyline.encodedPolyline).filter(validPoint);
+  if(roadGeometryPoints.length<2) throw new Error("سنصل إليك قريباً. تعذّر رسم الطريق على الخريطة.");
   const routePoints=[from,...intermediates,to];
   const directPathKm=routePoints.slice(1).reduce((sum,point,index)=>sum+straightLineDistanceKm(routePoints[index],point),0);
   const plausible=intermediates.length===0
@@ -188,6 +190,7 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   return {
     distanceKm,durationMin,staticDurationMin,
     trafficRatio:durationMin/staticDurationMin,
+    routePoints:roadGeometryPoints,
     routeSource:"google_routes_traffic",cacheHit:false
   };
 }
