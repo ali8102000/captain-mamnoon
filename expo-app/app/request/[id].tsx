@@ -37,6 +37,8 @@ import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import { getNotificationChannelId, loadNotificationPreferences } from "@/lib/notification-sound";
 import { supabase } from "@/lib/supabase";
+import { SlideToConfirm } from "@/components/trip-flow/slide-to-confirm";
+import { TripStepper } from "@/components/trip-flow/trip-stepper";
 import { useAuth } from "@/lib/auth-context";
 import service_build from "../../assets/services/build.jpg";
 import service_plaster from "../../assets/services/plaster.jpg";
@@ -2390,6 +2392,7 @@ export default function RequestDetail() {
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
         >
+          <TripStepper status={request.status} arrivedAt={request.provider_arrived_at} isService={request.type === "service"} />
         {acceptedMapMode && (
           <View style={[styles.expandedSheetHandle, { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14 }]} {...trackingSheetPanResponder.panHandlers}>
             <TouchableOpacity activeOpacity={0.85} onPress={() => { if (trackingSheetCompact) setTrackingSheetCompact(false); else setTrackingSheetExpanded((expanded) => !expanded); }} accessibilityRole="button" accessibilityLabel={trackingSheetCompact ? "إظهار تفاصيل التتبع" : trackingSheetExpanded ? "طي تفاصيل التتبع" : "توسيع تفاصيل التتبع"} style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 34 }}>
@@ -2802,15 +2805,11 @@ export default function RequestDetail() {
         )}
         <View style={styles.actionsRow}>
           {["pending", "searching"].includes(request.status) && canAccept && request.vehicle_category !== "large" && (
-            <TouchableOpacity style={styles.actionBtn} onPress={acceptRequest}>
-              <Text style={styles.actionBtnText}>قبول الطلب</Text>
-            </TouchableOpacity>
+            <SlideToConfirm label={"اسحب لقبول الطلب"} onConfirm={acceptRequest} />
           )}
           {request.status === "accepted" && isProvider &&
             !request.provider_arrived_at && (
-              <TouchableOpacity style={styles.actionBtn} onPress={markProviderArrived} disabled={transitionBusy}>
-                <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ التأكيد..." : request.type === "taxi" ? "وصلت لمكان الانطلاق" : "وصلت للموقع"}</Text>
-              </TouchableOpacity>
+              <SlideToConfirm label={request.type === "taxi" ? "اسحب: وصلت لمكان الانطلاق" : "اسحب: وصلت للموقع"} onConfirm={markProviderArrived} busy={transitionBusy} color="#0B63CE" />
           )}
           {request.status === "accepted" && isProvider &&
             !!request.provider_arrived_at && (
@@ -2830,9 +2829,7 @@ export default function RequestDetail() {
                     </TouchableOpacity>
                   )
                 )}
-                <TouchableOpacity style={[styles.actionBtn, { backgroundColor: palette.success, borderColor: "#16A34A", borderWidth: 1 }]} onPress={startRide} disabled={transitionBusy} activeOpacity={0.82}>
-                  <Text style={styles.actionBtnText}>{transitionBusy ? "جارٍ البدء..." : "✓ "}{!transitionBusy && (request.type === "taxi" ? "ركب الزبون" : "بدء تنفيذ الخدمة")}</Text>
-                </TouchableOpacity>
+                <SlideToConfirm label={request.type === "taxi" ? "اسحب: ركب الزبون" : "اسحب لبدء الخدمة"} onConfirm={startRide} busy={transitionBusy} />
               </>
           )}
           {isProvider && request.type === "taxi" && request.status === "accepted" &&
@@ -2851,13 +2848,7 @@ export default function RequestDetail() {
             </TouchableOpacity>
           )}
           {request.status === "in_progress" && isProvider && (
-            <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: palette.success }]}
-              onPress={completeRide}
-              disabled={transitionBusy}
-            >
-              <Text style={styles.actionBtnText}>تأكيد الإكمال</Text>
-            </TouchableOpacity>
+            <SlideToConfirm label={request.type === "taxi" ? "اسحب لإنهاء الرحلة" : "اسحب لإتمام الخدمة"} onConfirm={completeRide} busy={transitionBusy} color="#063D32" />
           )}
           <Modal
             visible={cashSettlementOpen && request.status === "in_progress" && isProvider}

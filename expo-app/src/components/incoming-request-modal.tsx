@@ -15,6 +15,7 @@ import {
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { supabase } from "@/lib/supabase";
+import { SlideToConfirm } from "@/components/trip-flow/slide-to-confirm";
 import { useAuth } from "@/lib/auth-context";
 import service_build from "../../assets/services/build.jpg";
 import service_plaster from "../../assets/services/plaster.jpg";
@@ -446,12 +447,10 @@ export function IncomingRequestModal() {
                 </Text>
               </View>
               <Text style={styles.expiry}>العرض مؤقت؛ اقبله قبل انتهاء المهلة.</Text>
-              <View style={styles.actions}>
-                <TouchableOpacity style={[styles.action, styles.reject]} onPress={() => void respond("reject")} disabled={Boolean(busy)}>
+              <View style={{ gap: 10, marginTop: 14 }}>
+                <SlideToConfirm label="اسحب لقبول الطلب" onConfirm={() => void respond("accept")} busy={busy === "accept"} disabled={busy === "reject" || remainingSeconds <= 0} />
+                <TouchableOpacity style={[styles.action, styles.reject, { flex: 0 }]} onPress={() => void respond("reject")} disabled={Boolean(busy)}>
                   <Text style={styles.rejectText}>رفض</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.action, styles.accept]} onPress={() => void respond("accept")} disabled={Boolean(busy) || remainingSeconds <= 0}>
-                  {busy === "accept" ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText}>قبول الطلب</Text>}
                 </TouchableOpacity>
               </View>
             </>
