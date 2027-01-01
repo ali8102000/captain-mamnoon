@@ -38,16 +38,21 @@ export default function MessagesScreen() {
     }
     const cacheKey = `mamnoon-chats-v1_${user.id}`;
     try {
-      const { data: activeRequests, error: activeError } = await supabase
-        .from("service_requests")
-        .select("id")
-        .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
-        .in("status", ["pending", "searching", "accepted", "in_progress"]);
+      const [
+        { data: activeRequests, error: activeError },
+        { data: memberships, error: membershipError },
+      ] = await Promise.all([
+        supabase
+          .from("service_requests")
+          .select("id")
+          .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
+          .in("status", ["pending", "searching", "accepted", "in_progress"]),
+        (supabase as any)
+          .from("service_request_providers")
+          .select("request_id")
+          .eq("provider_id", user.id),
+      ]);
       if (activeError) throw activeError;
-      const { data: memberships, error: membershipError } = await (supabase as any)
-        .from("service_request_providers")
-        .select("request_id")
-        .eq("provider_id", user.id);
       if (membershipError) console.warn("[messages] Team chat memberships unavailable:", membershipError.message);
       const teamIds = [...new Set((memberships ?? []).map((row: any) => String(row.request_id)))];
       let activeTeamIds: string[] = [];
@@ -114,15 +119,19 @@ export default function MessagesScreen() {
   }, [user?.id]);
 
   useEffect(() => {
-    loadChats();
+    void loadChats();
+    if (!user?.id) return;
+    const userId = user.id;
     const sub = supabase
-      .channel(`chats-list:${user?.id ?? "guest"}:${Date.now()}:${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats" }, () => loadChats())
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests" }, () => loadChats())
-      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers" }, () => loadChats())
+      .channel(`chats-list:${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `customer_id=eq.${userId}` }, () => loadChats())
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `provider_id=eq.${userId}` }, () => loadChats())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `customer_id=eq.${userId}` }, () => loadChats())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `provider_id=eq.${userId}` }, () => loadChats())
+      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers", filter: `provider_id=eq.${userId}` }, () => loadChats())
       .subscribe();
     return () => {
-      supabase.removeChannel(sub);
+      void supabase.removeChannel(sub);
     };
   }, [loadChats, user?.id]);
 
