@@ -170,8 +170,8 @@ async function route(from:Point,to:Point,admin:any,intermediates:Point[] = []) {
   const result=await response.json() as any;
   const selected=(result.routes??[]).find((r:any)=>
     Number.isFinite(r.distanceMeters)&&r.distanceMeters>0&&
-    typeof r.duration==="string"&&/^\\d+(\\.\\d+)?s$/.test(r.duration)&&parseFloat(r.duration)>0&&
-    typeof r.staticDuration==="string"&&/^\\d+(\\.\\d+)?s$/.test(r.staticDuration)&&parseFloat(r.staticDuration)>0&&typeof r.polyline?.encodedPolyline==="string");
+    typeof r.duration==="string"&&/^\d+(\.\d+)?s$/.test(r.duration)&&parseFloat(r.duration)>0&&
+    typeof r.staticDuration==="string"&&/^\d+(\.\d+)?s$/.test(r.staticDuration)&&parseFloat(r.staticDuration)>0&&typeof r.polyline?.encodedPolyline==="string");
   if(!selected) throw new Error("سنصل إليك قريباً. لم نعثر على طريق سيارة صالح ومؤكد بين الموقعين.");
   const distanceKm=Number(selected.distanceMeters)/1000;
   const durationMin=parseFloat(selected.duration)/60;
