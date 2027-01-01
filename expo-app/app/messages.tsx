@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { router } from "expo-router";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Alert, AppState } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
@@ -28,6 +28,7 @@ export default function MessagesScreen() {
   const [usingCachedData, setUsingCachedData] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const realtimeRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadChats = useCallback(async (page = 0, append = false) => {
     if (!user?.id) {
@@ -118,22 +119,36 @@ export default function MessagesScreen() {
     }
   }, [user?.id]);
 
+  const scheduleRealtimeRefresh = useCallback(() => {
+    if (realtimeRefreshTimer.current) clearTimeout(realtimeRefreshTimer.current);
+    realtimeRefreshTimer.current = setTimeout(() => {
+      realtimeRefreshTimer.current = null;
+      if (AppState.currentState === "active") void loadChats(0, false);
+    }, 250);
+  }, [loadChats]);
+
   useEffect(() => {
     void loadChats();
     if (!user?.id) return;
     const userId = user.id;
     const sub = supabase
       .channel(`chats-list:${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `customer_id=eq.${userId}` }, () => loadChats())
-      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `provider_id=eq.${userId}` }, () => loadChats())
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `customer_id=eq.${userId}` }, () => loadChats())
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `provider_id=eq.${userId}` }, () => loadChats())
-      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers", filter: `provider_id=eq.${userId}` }, () => loadChats())
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `customer_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `customer_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "service_requests", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "service_request_providers", filter: `provider_id=eq.${userId}` }, scheduleRealtimeRefresh)
       .subscribe();
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") scheduleRealtimeRefresh();
+    });
     return () => {
+      if (realtimeRefreshTimer.current) clearTimeout(realtimeRefreshTimer.current);
+      realtimeRefreshTimer.current = null;
+      appStateSubscription.remove();
       void supabase.removeChannel(sub);
     };
-  }, [loadChats, user?.id]);
+  }, [loadChats, scheduleRealtimeRefresh, user?.id]);
 
   const onRefresh = async () => {
     setRefreshing(true);
